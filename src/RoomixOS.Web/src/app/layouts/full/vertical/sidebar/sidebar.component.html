@@ -1,0 +1,23 @@
+<div class="d-flex align-items-center justify-content-between">
+  <div class="branding d-flex align-items-center gap-12">
+    <!-- Brand Logo/Icon -->
+    <div class="brand-logo d-flex align-items-center justify-content-center">
+      <i-tabler name="building" class="icon-24 text-primary"></i-tabler>
+    </div>
+    
+    <!-- Brand Name -->
+    <div class="brand-text">
+      <h4 class="brand-name f-s-20 f-w-700 text-primary mb-0">RoomixOS</h4>
+    </div>
+  </div>
+
+  @if(showToggle) {
+  <a
+    href="javascript:void(0)"
+    (click)="toggleMobileNav.emit()"
+    class="d-flex justify-content-center ng-star-inserted icon-40 align-items-center f-s-14"
+  >
+    <i-tabler name="x" class="icon-20 d-flex"></i-tabler>
+  </a>
+  }
+</div>

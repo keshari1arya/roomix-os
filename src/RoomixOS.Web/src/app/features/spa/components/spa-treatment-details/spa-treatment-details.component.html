@@ -1,0 +1,214 @@
+<div class="d-flex align-items-center m-b-10">
+    <button mat-flat-button (click)="goBack()" class="w-30">
+        <i-tabler name="arrow-left" class="icon-16 m-r-4"></i-tabler>
+        Back
+    </button>
+</div>
+
+@if(loading) {
+<div class="text-center p-4 m-t-30">
+    <mat-spinner diameter="40"></mat-spinner>
+    <div class="f-s-14 f-w-500 text-muted m-t-16">Loading treatment details...</div>
+</div>
+} @else if(treatment) {
+<mat-card class="cardWithShadow b-1 rounded p-30">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="treatment-image-container position-relative">
+                <!-- Primary/Selected Image -->
+                <div class="main-image-container m-b-16">
+                    <img [src]="getTreatmentImage(treatment)" [alt]="treatment.name || 'Treatment image'"
+                        class="rounded w-100" (error)="handleImageError($event)">
+                    <div class="treatment-badge position-absolute">
+                        <span class="bg-success rounded-pill p-x-8 text-white f-s-12">
+                            Available
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Image Gallery (if multiple images) -->
+                @if (treatment.imageUrls && treatment.imageUrls.length > 1) {
+                <div class="image-gallery">
+                    <div class="d-flex gap-8 overflow-x-auto p-y-8">
+                        @for (imageUrl of treatment.imageUrls; track $index) {
+                        <div class="gallery-thumbnail cursor-pointer" [class.active]="selectedImageIndex === $index"
+                            (click)="selectedImageIndex = $index">
+                            <img [src]="imageUrl" [alt]="'Treatment image ' + ($index + 1)" class="w-100 h-100"
+                                (error)="handleImageError($event)">
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="treatment-info">
+                <div class="d-flex align-items-center m-b-16">
+                    <span class="bg-light-primary text-primary f-s-12 m-r-10 p-x-8 p-y-4 rounded">
+                        {{ getTreatmentTypeName(treatment.treatmentType) }}
+                    </span>
+                    <span class="bg-light text-black f-s-12 p-x-8 p-y-4 rounded">
+                        {{ treatment.durationMinutes || 0 }} minutes
+                    </span>
+                </div>
+
+                <h3 class="m-b-8 f-w-600">{{ treatment.name || 'Unnamed Treatment' }}</h3>
+                <p class="m-b-16 f-s-14 f-w-500 text-muted">{{ treatment.description || 'No description available' }}
+                </p>
+
+                <div class="d-flex align-items-center m-b-24">
+                    <h4 class="f-s-24 f-w-600 m-b-0 m-r-16">${{ treatment.basePrice || 0 }}</h4>
+                    <span class="f-s-14 text-muted">{{ treatment.currencyCode }}</span>
+                </div>
+
+                <!-- Rating Section -->
+                <div class="m-b-24 d-flex align-items-center">
+                    <div class="d-flex gap-2 m-r-16">
+                        @for (star of [1, 2, 3, 4, 5]; track star) {
+                        <i-tabler name="star" class="icon-18 text-warning"
+                            [ngClass]="getStarClass(star, 4.5)"></i-tabler>
+                        }
+                    </div>
+                    <a href="#" class="text-primary f-s-14 f-w-600 text-decoration-none">
+                        12 reviews
+                    </a>
+                </div>
+
+                <mat-divider class="m-b-24"></mat-divider>
+
+                <!-- Admin Actions Section -->
+                <div class="admin-actions-section">
+                    <h6 class="f-s-16 f-w-600 m-b-16">Treatment Management</h6>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex align-items-center gap-16 m-b-16">
+                        <button mat-flat-button color="primary" class="flex-1 p-y-12" (click)="editTreatment()">
+                            <i-tabler name="edit" class="icon-16 m-r-4"></i-tabler>
+                            Edit Treatment
+                        </button>
+                        <button mat-stroked-button color="warn" class="p-y-12" (click)="deleteTreatment()">
+                            <i-tabler name="trash" class="icon-16 m-r-4"></i-tabler>
+                            Delete
+                        </button>
+                    </div>
+
+                    <!-- Treatment Status -->
+                    <div class="m-b-16">
+                        <label class="f-s-14 f-w-600 m-b-8 d-block">Status:</label>
+                        <mat-slide-toggle [checked]="true" (change)="toggleTreatmentStatus()">
+                            Active
+                        </mat-slide-toggle>
+                    </div>
+
+                    <p class="f-s-12 text-muted m-b-0">
+                        <i-tabler name="info-circle" class="icon-14 m-r-4"></i-tabler>
+                        Manage treatment details, pricing, and availability.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</mat-card>
+
+<!-- Treatment Information Tabs -->
+<mat-card class="cardWithShadow b-1 rounded p-30 m-t-24">
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" [(selectedIndex)]="selectedTabIndex">
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <span [class.text-primary]="selectedTabIndex === 0">Description</span>
+            </ng-template>
+            <div class="m-t-20">
+                <h5 class="f-s-16 f-w-600 m-b-16">Treatment Details</h5>
+                <div class="f-s-14 f-w-400 m-b-24">
+                    <p><strong>Duration:</strong> {{ treatment.durationMinutes || 0 }} minutes</p>
+                    <p><strong>Base Price:</strong> ${{ treatment.basePrice || 0 }} {{ treatment.currencyCode
+                        }}</p>
+                    <p><strong>Type:</strong> {{ getTreatmentTypeName(treatment.treatmentType) }}</p>
+                    <p><strong>Status:</strong>
+                        <span class="text-success">Active</span>
+                    </p>
+                </div>
+
+                <h5 class="f-s-16 f-w-600 m-b-16">Description</h5>
+                <p class="f-s-14 f-w-400 m-b-16">
+                    {{ treatment.description || 'No description available for this treatment.' }}
+                </p>
+
+                <h5 class="f-s-16 f-w-600 m-b-16">Management Notes</h5>
+                <ul class="f-s-14 f-w-400">
+                    <li>Treatment ID: {{ treatment.id }}</li>
+                    <li>Default Variant ID: {{ treatment.defaultVariantId || 'None' }}</li>
+                    <li>Variants Count: {{ treatment.variants?.length || 0 }}</li>
+                </ul>
+            </div>
+        </mat-tab>
+
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <span [class.text-primary]="selectedTabIndex === 1">Variants</span>
+            </ng-template>
+            <div class="m-t-24">
+                <div class="d-flex justify-content-between align-items-center m-b-16">
+                    <h5 class="f-s-16 f-w-600 m-b-0">Treatment Variants</h5>
+                    <button mat-flat-button color="primary" (click)="addVariant()">
+                        <i-tabler name="plus" class="icon-16 m-r-4"></i-tabler>
+                        Add Variant
+                    </button>
+                </div>
+
+                @if(treatment && treatment.variants && treatment.variants.length > 0) {
+                <div class="row">
+                    @for(variant of treatment.variants; track variant.id) {
+                    <div class="col-lg-6 m-b-16">
+                        <mat-card class="cardWithShadow b-1 rounded p-20">
+                            <div class="d-flex justify-content-between align-items-start m-b-8">
+                                <h6 class="f-s-16 f-w-600 m-b-0">{{ variant.name }}</h6>
+                                <div class="d-flex gap-8">
+                                    <button mat-icon-button matTooltip="Edit Variant" (click)="editVariant(variant)">
+                                        <i-tabler name="edit" class="icon-16"></i-tabler>
+                                    </button>
+                                    <button mat-icon-button matTooltip="Delete Variant"
+                                        (click)="deleteVariant(variant)">
+                                        <i-tabler name="trash" class="icon-16 text-danger"></i-tabler>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="f-s-14 text-muted m-b-8">{{ variant.durationMinutes }} minutes</p>
+                            <p class="f-s-16 f-w-600 text-primary">${{ variant.variantPrice || 0 }}</p>
+                            @if(variant.isDefault) {
+                            <span class="bg-primary text-white f-s-12 p-x-8 p-y-2 rounded">Default</span>
+                            }
+                        </mat-card>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <div class="text-center p-4">
+                    <i-tabler name="package" class="icon-48 text-muted m-b-16"></i-tabler>
+                    <div class="f-s-16 f-w-500 m-b-8">No Variants Available</div>
+                    <div class="f-s-14 text-muted m-b-16">Add treatment variants to offer different pricing and duration
+                        options.</div>
+                    <button mat-flat-button color="primary" (click)="addVariant()">
+                        <i-tabler name="plus" class="icon-16 m-r-4"></i-tabler>
+                        Add First Variant
+                    </button>
+                </div>
+                }
+            </div>
+        </mat-tab>
+    </mat-tab-group>
+</mat-card>
+
+} @else {
+<mat-card class="cardWithShadow">
+    <div class="text-center p-4 m-t-30">
+        <img src="assets/images/spa/treatment-not-found.svg" width="200" height="200" />
+        <div class="f-s-24 f-w-600 m-t-16">Treatment Not Found</div>
+        <div class="f-s-14 f-w-500 text-muted m-t-8">
+            The treatment you're looking for is not available.
+        </div>
+        <button mat-flat-button (click)="goBack()" class="m-t-16">Go Back</button>
+    </div>
+</mat-card>
+}

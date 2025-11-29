@@ -1,0 +1,62 @@
+<div class="edit-profile-dialog">
+  <div mat-dialog-title class="d-flex align-items-center gap-12">
+    <i-tabler name="edit" class="icon-20 text-primary"></i-tabler>
+    <h4 class="f-s-18 f-w-600 m-b-0">Edit Profile Information</h4>
+  </div>
+
+  <form [formGroup]="editForm" (ngSubmit)="onSave()">
+    <div mat-dialog-content class="dialog-content">
+      <div class="row">
+        <div class="col-12">
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <mat-label>Full Name</mat-label>
+            <input matInput formControlName="name" placeholder="Enter your full name">
+            <mat-icon matSuffix>person</mat-icon>
+            @if (editForm.get('name')?.hasError('required')) {
+              <mat-error>Name is required</mat-error>
+            }
+            @if (editForm.get('name')?.hasError('minlength')) {
+              <mat-error>Name must be at least 2 characters</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-12">
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <mat-label>Email Address</mat-label>
+            <input matInput formControlName="email" type="email" placeholder="Enter your email address">
+            <mat-icon matSuffix>email</mat-icon>
+            @if (editForm.get('email')?.hasError('required')) {
+              <mat-error>Email is required</mat-error>
+            }
+            @if (editForm.get('email')?.hasError('email')) {
+              <mat-error>Please enter a valid email address</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-12">
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <mat-label>Phone Number</mat-label>
+            <input matInput formControlName="phoneNumber" placeholder="Enter your phone number">
+            <mat-icon matSuffix>phone</mat-icon>
+            @if (editForm.get('phoneNumber')?.hasError('pattern')) {
+              <mat-error>Please enter a valid phone number</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+    <div mat-dialog-actions class="dialog-actions d-flex justify-content-end gap-12">
+      <button mat-button type="button" (click)="onCancel()">
+        <i-tabler name="x" class="icon-16 m-r-4"></i-tabler>
+        Cancel
+      </button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="editForm.invalid">
+        <i-tabler name="check" class="icon-16 m-r-4"></i-tabler>
+        Save Changes
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,26 @@
+<h3 mat-dialog-title>
+    {{ (data.titleKey || 'COMMON.DELETE') | translate }}
+</h3>
+
+<div mat-dialog-content class="f-s-14">
+    {{ (data.messageKey || 'Are you sure you want to delete?') | translate }}
+    <!-- @if (data.ids?.length) {
+    <div class="m-t-8">
+        {{ 'COMMON.COUNT' | translate }}: {{ data.ids?.length || 0 }}
+    </div>
+    }
+    @if (data.entityNameKey) {
+    <div class="m-t-4">
+        {{ data.entityNameKey! | translate }}
+    </div>
+    } -->
+    <!-- <div class="m-t-8 text-error">
+        {{ 'COMMON.ACTIONS' | translate }}: {{ 'COMMON.DELETE' | translate }}
+    </div> -->
+</div>
+
+<div mat-dialog-actions class="d-flex justify-content-end">
+    <button mat-button mat-dialog-close>{{ 'ACTIONS.CANCEL' | translate }}</button>
+    <button mat-flat-button color="warn" class="bg-error" (click)="onConfirm()">{{ 'COMMON.DELETE' |
+        translate }}</button>
+</div>

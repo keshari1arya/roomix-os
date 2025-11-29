@@ -1,0 +1,115 @@
+<div class="p-30">
+  <!-- Spa Settings Card -->
+  <mat-card class="cardWithShadow b-1 rounded p-30 m-b-24">
+    <div class="d-flex align-items-center justify-content-between m-b-16">
+      <div>
+        <h4 class="f-s-20 f-w-600 m-b-4">Spa Settings</h4>
+        <p class="f-s-14 text-muted m-b-0">Configure default capacity, booking lead time, and cancellation policies</p>
+      </div>
+    </div>
+    <form [formGroup]="spaSettingsForm" (ngSubmit)="saveSpaSettings()">
+      <div class="row">
+        <div class="col-lg-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Default Max Therapists</mat-label>
+            <input matInput type="number" formControlName="defaultMaxTherapists" min="1" max="100" />
+            <mat-hint>Applied when no day-specific capacity override exists</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="col-lg-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Booking Lead Time (Hours)</mat-label>
+            <input matInput type="number" formControlName="bookingLeadTimeHours" min="1" max="168" />
+            <mat-hint>Minimum hours before appointment start time that bookings are allowed</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="col-lg-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Cancellation Window (Hours)</mat-label>
+            <input matInput type="number" formControlName="cancellationWindowHours" min="0" max="168" />
+            <mat-hint>Minimum hours before appointment start time that cancellations are allowed (0 = same-day allowed)</mat-hint>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row m-t-16">
+        <div class="col-lg-12 d-flex justify-content-end">
+          <button mat-flat-button color="primary" type="submit" [disabled]="!spaSettingsForm.valid">
+            <i-tabler name="device-floppy" class="icon-16 m-r-4"></i-tabler>
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </form>
+  </mat-card>
+  <!-- Day Capacity Card -->
+  <mat-card class="cardWithShadow b-1 rounded p-30 m-b-24">
+    <div class="d-flex align-items-center justify-content-between m-b-16">
+      <div>
+        <h4 class="f-s-20 f-w-600 m-b-4">Day Capacity Override</h4>
+        <p class="f-s-14 text-muted m-b-0">Override capacity for specific dates or mark days as closed</p>
+      </div>
+    </div>
+
+    <form [formGroup]="dayCapacityForm" (ngSubmit)="saveDayCapacity()">
+      <div class="row">
+        <div class="col-lg-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Select Date</mat-label>
+            <input matInput [matDatepicker]="pickerDayCap" formControlName="date" required
+              (dateChange)="onDateSelected()" />
+            <mat-datepicker-toggle matIconSuffix [for]="pickerDayCap"></mat-datepicker-toggle>
+            <mat-datepicker #pickerDayCap></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-lg-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Max Therapists</mat-label>
+            <input matInput type="number" formControlName="maxTherapists" min="0" />
+            <mat-hint>Leave empty to use default</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="col-lg-3 d-flex align-items-center">
+          <mat-checkbox formControlName="isClosed">Mark as Closed</mat-checkbox>
+        </div>
+        <div class="col-lg-2 d-flex align-items-end gap-8">
+          <button mat-flat-button color="primary" type="submit"
+            [disabled]="!dayCapacityForm.valid || dayCapacityForm.value.date === ''">
+            Save
+          </button>
+          <button mat-stroked-button type="button" (click)="clearDayCapacityOverride()"
+            [disabled]="!(selectedDayCapacity$ | async)?.isOverride">
+            Clear Override
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Display Current Configuration -->
+    @if (selectedDayCapacity$ | async; as cap) {
+    <div class="m-t-24 p-16 bg-light rounded">
+      <div class="row">
+        <div class="col-lg-3">
+          <div class="f-s-12 text-muted">Effective Capacity</div>
+          <div class="f-s-16 f-w-600">{{ cap.isClosed ? 'Closed (0)' : cap.effectiveCap }}</div>
+        </div>
+        <div class="col-lg-3">
+          <div class="f-s-12 text-muted">Max Therapists</div>
+          <div class="f-s-16 f-w-600">{{ cap.maxTherapists ?? 'Default' }}</div>
+        </div>
+        <div class="col-lg-3">
+          <div class="f-s-12 text-muted">Default Capacity</div>
+          <div class="f-s-16 f-w-600">{{ (spaSettings$ | async)?.defaultMaxTherapists || 4 }}</div>
+        </div>
+        <div class="col-lg-3">
+          <div class="f-s-12 text-muted">Status</div>
+          <div class="f-s-16 f-w-600">
+            <span class="badge" [ngClass]="cap.isOverride ? 'bg-primary text-white' : 'bg-light text-muted'">
+              {{ cap.isOverride ? 'Override' : 'Default' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+  </mat-card>
+</div>

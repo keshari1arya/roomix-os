@@ -1,0 +1,67 @@
+.rating-dialog-container {
+    min-width: 400px;
+    padding: 8px;
+}
+
+.treatment-info {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+.treatment-name {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+}
+
+.treatment-date {
+    color: rgba(0, 0, 0, 0.54);
+    margin: 0;
+}
+
+.rating-section {
+    margin-bottom: 24px;
+}
+
+.rating-label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.stars-container {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.star-button {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    transition: transform 0.2s;
+
+    &:hover {
+        transform: scale(1.2);
+    }
+
+    .star-icon {
+        font-size: 32px;
+        color: rgba(0, 0, 0, 0.38);
+        transition: color 0.2s;
+    }
+
+    &.active .star-icon {
+        color: #ffc107;
+    }
+}
+
+.full-width {
+    width: 100%;
+}
+

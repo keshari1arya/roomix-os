@@ -1,0 +1,245 @@
+<!-- Header Section -->
+<div class="d-flex align-items-center justify-content-between m-b-24 p-x-24 p-t-24">
+  <div class="d-flex align-items-center">
+    <div class="cards-circle bg-light-primary m-r-12">
+      <i-tabler [name]="action === 'Add' ? 'user-plus' : 'user-edit'" class="theme-icon text-primary"></i-tabler>
+    </div>
+    <div>
+      <h3 class="f-s-18 f-w-600 m-b-0">{{ action === 'Add' ? ('USER_DIALOG.TITLE.ADD' | translate) :
+        ('USER_DIALOG.TITLE.UPDATE' | translate) }}</h3>
+      <p class="f-s-12 text-muted m-b-0">
+        {{ action === 'Add' ? ('USER_DIALOG.SECTIONS.PERSONAL_INFO' | translate) : ('USER_DIALOG.SECTIONS.WORK_INFO' |
+        translate) }}
+      </p>
+    </div>
+  </div>
+  <button mat-icon-button mat-dialog-close class="d-flex justify-content-center">
+    <i-tabler name="x" class="icon-20 d-flex"></i-tabler>
+  </button>
+</div>
+<mat-dialog-content class="p-x-24">
+  <form [formGroup]="userForm">
+    <!-- Personal Information Section -->
+    <mat-card class="cardWithShadow b-1 rounded p-24 m-b-24">
+      <div class="d-flex align-items-center m-b-20">
+        <div class="cards-circle bg-light-info m-r-12">
+          <i-tabler name="user" class="theme-icon text-info"></i-tabler>
+        </div>
+        <h4 class="f-s-16 f-w-600 m-b-0">{{ 'USER_DIALOG.SECTIONS.PERSONAL_INFO' | translate }}</h4>
+      </div>
+      <div class="row">
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.FIRST_NAME' | translate }} <span
+              class="text-error">*</span></mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input type="text" matInput formControlName="firstName"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.FIRST_NAME' | translate" />
+            <mat-error *ngIf="isFieldInvalid('firstName')">
+              {{ getFieldError('firstName') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.LAST_NAME' | translate }} <span
+              class="text-error">*</span></mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input type="text" matInput formControlName="lastName"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.LAST_NAME' | translate" />
+            <mat-error *ngIf="isFieldInvalid('lastName')">
+              {{ getFieldError('lastName') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.EMAIL' | translate }} <span
+              class="text-error">*</span></mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input type="email" matInput formControlName="email"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.EMAIL' | translate" />
+            <mat-error *ngIf="isFieldInvalid('email')">
+              {{ getFieldError('email') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.PHONE_NUMBER' | translate
+            }}</mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input type="tel" matInput formControlName="phoneNumber"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.PHONE_NUMBER' | translate" />
+            <mat-error *ngIf="isFieldInvalid('phoneNumber')">
+              {{ getFieldError('phoneNumber') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Gender Section (required for Spa Therapist) -->
+    <mat-card class="cardWithShadow b-1 rounded p-24 m-b-24">
+      <div class="d-flex align-items-center m-b-20">
+        <div class="cards-circle bg-light-primary m-r-12">
+          <i-tabler name="heart" class="theme-icon text-primary"></i-tabler>
+        </div>
+        <h4 class="f-s-16 f-w-600 m-b-0">Gender</h4>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+            Gender <span class="text-error" *ngIf="userForm.get('gender')?.hasError('required')">*</span>
+          </mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <mat-select formControlName="gender" placeholder="Select Gender">
+              <mat-option [value]="0">Unknown</mat-option>
+              <mat-option [value]="1">Male</mat-option>
+              <mat-option [value]="2">Female</mat-option>
+              <mat-option [value]="3">Other</mat-option>
+            </mat-select>
+            <mat-hint *ngIf="userForm.get('gender')?.hasError('required')" class="text-error">Required for Spa
+              Therapist</mat-hint>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card>
+
+
+
+    <!-- Security Section (only for Add action) -->
+    <mat-card class="cardWithShadow b-1 rounded p-24 m-b-24" *ngIf="action === 'Add'">
+      <div class="d-flex align-items-center m-b-20">
+        <div class="cards-circle bg-light-warning m-r-12">
+          <i-tabler name="lock" class="theme-icon text-warning"></i-tabler>
+        </div>
+        <h4 class="f-s-16 f-w-600 m-b-0">{{ 'USER_DIALOG.SECTIONS.SECURITY' | translate }}</h4>
+      </div>
+      <div class="row">
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.PASSWORD' | translate }} <span
+              class="text-error">*</span></mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input type="password" matInput formControlName="password"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.PASSWORD' | translate" />
+            <mat-error *ngIf="isFieldInvalid('password')">
+              {{ getFieldError('password') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.CONFIRM_PASSWORD' | translate }} <span
+              class="text-error">*</span></mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input type="password" matInput formControlName="confirmPassword"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.CONFIRM_PASSWORD' | translate" />
+            <mat-error *ngIf="isFieldInvalid('confirmPassword')">
+              {{ getFieldError('confirmPassword') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Role & Department Section -->
+    <mat-card class="cardWithShadow b-1 rounded p-24 m-b-24">
+      <div class="d-flex align-items-center m-b-20">
+        <div class="cards-circle bg-light-success m-r-12">
+          <i-tabler name="shield" class="theme-icon text-success"></i-tabler>
+        </div>
+        <h4 class="f-s-16 f-w-600 m-b-0">{{ 'USER_DIALOG.SECTIONS.WORK_INFO' | translate }}</h4>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'USER_DIALOG.FIELDS.DEPARTMENT' | translate }}</mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <mat-select formControlName="department"
+              [placeholder]="'USER_DIALOG.PLACEHOLDERS.SELECT_DEPARTMENT' | translate"
+              (selectionChange)="onDepartmentChange()">
+              <mat-option *ngFor="let dept of availableDepartments" [value]="dept.value">
+                {{ dept.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="isFieldInvalid('department')">
+              {{ getFieldError('department') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6">
+          <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+            {{ 'USER_DIALOG.FIELDS.ROLES' | translate }} <span class="text-error">*</span>
+            <span *ngIf="isLoadingRoles$ | async" class="text-muted f-s-12">
+              ({{ 'USER_DIALOG.LOADING_ROLES' | translate }})
+            </span>
+          </mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <mat-select formControlName="roleId" [placeholder]="'USER_DIALOG.LABELS.SELECT_ROLE_TYPE' | translate"
+              (selectionChange)="onRoleChange()">
+              <mat-option *ngFor="let role of filteredRoles" [value]="role.id" [matTooltip]="getRoleTooltipText(role)"
+                matTooltipPosition="above">
+                <div class="d-flex align-items-center justify-content-between w-100">
+                  <span>{{ role.name }}</span>
+                  <div class="d-flex align-items-center">
+                    <span *ngIf="role.isManagerRole" class="badge badge-outline-warning f-s-10 m-r-4">
+                      {{ 'USER_DIALOG.BADGES.MANAGER' | translate }}
+                    </span>
+                    <span *ngIf="role.departmentName" class="text-muted f-s-11">
+                      {{ role.departmentName }}
+                    </span>
+                  </div>
+                </div>
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="isFieldInvalid('roleId')">
+              {{ getFieldError('roleId') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card>
+    <!-- Status Section (only for Update action) -->
+    <mat-card class="cardWithShadow b-1 rounded p-24 m-b-24" *ngIf="action === 'Update'">
+      <div class="d-flex align-items-center m-b-20">
+        <div class="cards-circle bg-light-secondary m-r-12">
+          <i-tabler name="settings" class="theme-icon text-secondary"></i-tabler>
+        </div>
+        <h4 class="f-s-16 f-w-600 m-b-0">{{ 'COMMON.STATUS' | translate }}</h4>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-12">
+          <mat-checkbox formControlName="isActive" color="primary" class="f-s-14">
+            <div class="d-flex flex-column">
+              <span class="f-w-600 f-s-14">{{ 'COMMON.ACTIVE' | translate }}</span>
+              <span class="text-muted f-s-12 m-t-4">
+                {{ 'COMMON.DISABLE' | translate }} {{ 'COMMON.ACTIVE' | translate | lowercase }} {{ 'COMMON.STATUS' |
+                translate | lowercase }}. {{ 'COMMON.INACTIVE' | translate | lowercase }} {{ 'COMMON.USERS' | translate
+                | lowercase }} {{ 'COMMON.CANNOT' | translate | lowercase }} {{ 'COMMON.LOGIN' | translate | lowercase
+                }}.
+              </span>
+            </div>
+          </mat-checkbox>
+          <mat-error *ngIf="isFieldInvalid('isActive')">
+            {{ getFieldError('isActive') | translate }}
+          </mat-error>
+        </div>
+      </div>
+    </mat-card>
+  </form>
+</mat-dialog-content>
+<!-- Action Buttons -->
+<div mat-dialog-actions class="p-x-24 p-b-24 d-flex justify-content-end gap-12">
+  <button mat-flat-button (click)="closeDialog()" class="b-1 border-error text-error">
+    <i-tabler name="x" class="icon-16 m-r-4"></i-tabler>
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button mat-flat-button color="primary" (click)="doAction()" [disabled]="userForm.invalid">
+    <i-tabler [name]="action === 'Add' ? 'user-plus' : 'user-check'" class="icon-16 m-r-4"></i-tabler>
+    {{ action === 'Add' ? ('USER_DIALOG.BUTTONS.ADD_USER' | translate) : ('USER_DIALOG.BUTTONS.UPDATE_USER' | translate)
+    }}
+  </button>
+</div>

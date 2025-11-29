@@ -1,0 +1,43 @@
+<div class="p-3">
+  <!-- No Hotel Message -->
+  <app-no-hotel *ngIf="!(hasHotels$ | async)"></app-no-hotel>
+
+  <!-- Main Content -->
+  <ng-container *ngIf="hasHotels$ | async">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 i18n class="mb-0">Appointments</h2>
+  </div>
+
+  @if (loading$ | async) {
+  <p>Loading...</p>
+  } @else {
+  @if (error$ | async; as error) {
+  <div class="text-danger" role="alert">{{ error }}</div>
+  }
+
+  @if (appointments$ | async; as appointments) {
+  <p>Total: {{ appointments.length }}</p>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Start</th>
+        <th>End</th>
+        <th>Status</th>
+        <th>Therapist</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of appointments; track a.id) {
+      <tr>
+        <td>{{ a.startUtc | hotelDateTime }}</td>
+        <td>{{ a.endUtc | hotelTime }}</td>
+        <td>{{ a.status }}</td>
+        <td>{{ a.therapistId }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  }
+  }
+  </ng-container>
+</div>

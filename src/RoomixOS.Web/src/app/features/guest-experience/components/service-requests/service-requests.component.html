@@ -1,0 +1,207 @@
+<div class="service-requests">
+  <!-- Header -->
+  <div class="banner-portfolio p-y-56 bg-light">
+    <div class="container">
+      <div class="d-flex justify-content-between flex-wrap align-items-center height-row">
+        <div class="d-flex align-items-center gap-3">
+          <button mat-icon-button (click)="onBackToDashboard()">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div>
+            <h2 class="section-sub-title f-s-44 lh-normal f-w-700">
+              <span *ngIf="pageTitle$ | async as titleKey">
+                <ng-container *ngIf="titleKey.includes(' - '); else simpleTitle">
+                  {{ titleKey.split(' - ')[0] | translate }} - {{ titleKey.split(' - ')[1] | translate }}
+                </ng-container>
+                <ng-template #simpleTitle>
+                  {{ titleKey | translate }}
+                </ng-template>
+              </span>
+              <span *ngIf="!(pageTitle$ | async)">{{ 'GUEST.SERVICE_REQUESTS.TITLE' | translate }}</span>
+            </h2>
+            <p class="f-s-18 m-t-8">{{ 'GUEST.SERVICE_REQUESTS.SUBTITLE' | translate }}</p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button mat-icon-button (click)="onRefreshRequests()" matTooltip="{{ 'GUEST.SERVICE_REQUESTS.REFRESH' | translate }}">
+            <mat-icon>refresh</mat-icon>
+          </button>
+          <button mat-flat-button color="primary" (click)="onNewRequest()" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'GUEST.SERVICE_REQUESTS.NEW_REQUEST' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="cards-list p-y-48 p-x-0" *ngIf="isLoading$ | async">
+    <div class="container">
+      <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 400px;">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p class="m-t-16 f-s-16">{{ 'GUEST.SERVICE_REQUESTS.LOADING' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="cards-list p-y-48 p-x-0" *ngIf="!(isLoading$ | async) && (error$ | async) as error">
+    <div class="container">
+      <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 400px;">
+        <mat-icon class="text-error icon-80 m-b-24">error</mat-icon>
+        <h3 class="f-s-20 f-w-500 m-b-8">{{ 'GUEST.SERVICE_REQUESTS.ERROR_TITLE' | translate }}</h3>
+        <p class="f-s-16 text-muted m-b-24">{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="onRefreshRequests()">
+          <mat-icon>refresh</mat-icon>
+          {{ 'GUEST.SERVICE_REQUESTS.RETRY' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="cards-list p-y-48 p-x-0" *ngIf="!(isLoading$ | async) && !(error$ | async)">
+    <div class="container">
+
+      <!-- Filters -->
+      <div class="filters-section row g-3 mb-4">
+        <div class="col-12 col-md-6 col-lg-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'GUEST.SERVICE_REQUESTS.FILTER_BY_TYPE' | translate }}</mat-label>
+            <mat-select [(value)]="selectedType" (selectionChange)="onTypeFilterChange($event.value)">
+              <mat-option *ngFor="let type of requestTypes" [value]="type.value">
+                {{ type.label | translate }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'GUEST.SERVICE_REQUESTS.FILTER_BY_STATUS' | translate }}</mat-label>
+            <mat-select [(value)]="selectedStatus" (selectionChange)="onStatusFilterChange($event.value)">
+              <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                {{ status.label | translate }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Requests Grid -->
+      <div class="requests-grid" *ngIf="serviceRequests$ | async as requests">
+        <div class="no-requests text-center p-5 m-t-32" *ngIf="getFilteredRequests(requests).length === 0">
+          <mat-icon class="f-s-64 text-muted d-block m-b-16">inbox</mat-icon>
+          <h3 class="m-b-16 f-s-20 f-w-600">{{ 'GUEST.SERVICE_REQUESTS.NO_REQUESTS' | translate }}</h3>
+          <p class="text-muted m-b-24 f-s-16">{{ 'GUEST.SERVICE_REQUESTS.NO_REQUESTS_MESSAGE' | translate }}</p>
+          <button mat-raised-button color="primary" (click)="onNewRequest()" class="p-x-24">
+            <mat-icon>add</mat-icon>
+            {{ 'GUEST.SERVICE_REQUESTS.CREATE_FIRST_REQUEST' | translate }}
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-md-6 col-lg-4" *ngFor="let request of getFilteredRequests(requests)">
+            <mat-card class="request-card h-100 cardWithShadow b-1 rounded overflow-hidden">
+                <mat-card-header class="p-16 p-b-8">
+                <div class="d-flex align-items-start justify-content-between w-100">
+                  <div class="d-flex align-items-center gap-3 flex-1">
+                    <div class="request-icon d-flex align-items-center justify-content-center rounded-circle" 
+                         [style.background-color]="getStatusColor(request.status).backgroundColor"
+                         [style.color]="getStatusColor(request.status).color"
+                         style="width: 48px; height: 48px;">
+                      <mat-icon>{{ getTypeIcon(request.type) }}</mat-icon>
+                    </div>
+                    <div class="request-info flex-1">
+                      <mat-card-title class="request-title f-s-16 f-w-600 m-b-4 m-0">{{ request.title }}</mat-card-title>
+                      <mat-card-subtitle class="request-type f-s-12 text-muted m-0">{{ request.type }}</mat-card-subtitle>
+                    </div>
+                  </div>
+                  <div class="d-flex flex-column align-items-end gap-2">
+                    <mat-chip class="status-chip f-s-11" 
+                              [style.background-color]="getStatusColor(request.status).backgroundColor"
+                              [style.color]="getStatusColor(request.status).color">
+                      {{ request.status }}
+                    </mat-chip>
+                    <mat-chip *ngIf="request.priority !== ServiceRequestPriority.NORMAL"
+                      [color]="getPriorityColor(request.priority)" class="priority-chip f-s-11">
+                      {{ request.priority }}
+                    </mat-chip>
+                  </div>
+                </div>
+              </mat-card-header>
+
+              <mat-card-content class="p-16 p-t-8">
+                <p class="request-description f-s-14 text-muted m-b-16" style="min-height: 40px;">{{ request.description }}</p>
+
+                <div class="request-details d-flex flex-column gap-2 m-b-16">
+                  <div class="detail-item d-flex align-items-center gap-2 f-s-13" *ngIf="request.assignedToStaffName">
+                    <mat-icon class="icon-16 text-muted">person</mat-icon>
+                    <span class="text-muted">{{ 'GUEST.SERVICE_REQUESTS.ASSIGNED_TO' | translate }}:</span>
+                    <span class="f-w-500">{{ request.assignedToStaffName }}</span>
+                  </div>
+
+                  <div class="detail-item d-flex align-items-center gap-2 f-s-13" *ngIf="request.expectedCompletionAt">
+                    <mat-icon class="icon-16 text-muted">schedule</mat-icon>
+                    <span class="text-muted">{{ 'GUEST.SERVICE_REQUESTS.EXPECTED_COMPLETION' | translate }}:</span>
+                    <span class="f-w-500">
+                      @if (formatDate(request.expectedCompletionAt) | async; as expectedCompletion) {
+                        {{ expectedCompletion }}
+                      }
+                    </span>
+                  </div>
+
+                  <div class="detail-item d-flex align-items-center gap-2 f-s-13" *ngIf="request.estimatedDurationMinutes">
+                    <mat-icon class="icon-16 text-muted">timer</mat-icon>
+                    <span class="text-muted">{{ 'GUEST.SERVICE_REQUESTS.ESTIMATED_DURATION' | translate }}:</span>
+                    <span class="f-w-500">{{ getDurationText(request.estimatedDurationMinutes) }}</span>
+                  </div>
+
+                  <div class="detail-item d-flex align-items-center gap-2 f-s-13" *ngIf="request.createdAt">
+                    <mat-icon class="icon-16 text-muted">event</mat-icon>
+                    <span class="text-muted">{{ 'GUEST.SERVICE_REQUESTS.CREATED' | translate }}:</span>
+                    <span class="f-w-500">
+                      @if (formatDate(request.createdAt) | async; as createdAt) {
+                        {{ createdAt }}
+                      }
+                    </span>
+                  </div>
+                </div>
+
+                <div class="request-flags d-flex flex-wrap gap-2 m-b-16"
+                  *ngIf="request.isUrgent || request.isConfidential || request.requiresFollowUp">
+                  <mat-chip *ngIf="request.isUrgent" color="warn" class="flag-chip f-s-11">
+                    <mat-icon class="icon-16">priority_high</mat-icon>
+                    {{ 'GUEST.SERVICE_REQUESTS.URGENT' | translate }}
+                  </mat-chip>
+                  <mat-chip *ngIf="request.isConfidential" color="accent" class="flag-chip f-s-11">
+                    <mat-icon class="icon-16">lock</mat-icon>
+                    {{ 'GUEST.SERVICE_REQUESTS.CONFIDENTIAL' | translate }}
+                  </mat-chip>
+                  <mat-chip *ngIf="request.requiresFollowUp" color="primary" class="flag-chip f-s-11">
+                    <mat-icon class="icon-16">notification_important</mat-icon>
+                    {{ 'GUEST.SERVICE_REQUESTS.FOLLOW_UP' | translate }}
+                  </mat-chip>
+                </div>
+              </mat-card-content>
+
+              <mat-card-actions class="p-16 p-t-0 d-flex justify-content-end gap-2 border-top">
+                <button mat-button (click)="onViewRequestDetails(request)" class="f-s-13">
+                  <mat-icon class="icon-18 me-1">visibility</mat-icon>
+                  {{ 'GUEST.SERVICE_REQUESTS.VIEW_DETAILS' | translate }}
+                </button>
+                <button mat-button color="warn" class="f-s-13"
+                  *ngIf="request.status === ServiceRequestStatus.PENDING || request.status === ServiceRequestStatus.ASSIGNED"
+                  (click)="onCancelRequest(request.id!)">
+                  <mat-icon class="icon-18 me-1">cancel</mat-icon>
+                  {{ 'GUEST.SERVICE_REQUESTS.CANCEL' | translate }}
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

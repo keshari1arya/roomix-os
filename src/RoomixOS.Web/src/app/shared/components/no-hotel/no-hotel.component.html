@@ -1,0 +1,36 @@
+<div class="d-flex justify-content-center align-items-center min-vh-60 p-4">
+  <mat-card class="cardWithShadow" style="max-width: 600px; width: 100%;">
+    <mat-card-content>
+      <div class="text-center p-4">
+        <div class="d-flex justify-content-center m-b-24">
+          <i-tabler name="building-hotel" class="icon-80 text-muted"></i-tabler>
+        </div>
+        
+        <h2 class="f-s-28 f-w-600 text-dark m-b-16">{{ 'NO_HOTEL.TITLE' | translate }}</h2>
+        
+        <p class="f-s-16 text-muted lh-lg m-b-32">
+          {{ 'NO_HOTEL.MESSAGE' | translate }}
+        </p>
+        
+        <div class="m-b-32">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            routerLink="/tenant-management"
+            class="min-w-200">
+            <i-tabler name="plus" class="icon-16 m-r-8"></i-tabler>
+            {{ 'NO_HOTEL.CREATE_HOTEL' | translate }}
+          </button>
+        </div>
+        
+        <div class="d-flex align-items-center justify-content-center gap-8 p-3 bg-light rounded">
+          <i-tabler name="info-circle" class="icon-20 text-muted flex-shrink-0"></i-tabler>
+          <span class="f-s-14 text-muted text-start">
+            {{ 'NO_HOTEL.INFO_TEXT' | translate }}
+          </span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+

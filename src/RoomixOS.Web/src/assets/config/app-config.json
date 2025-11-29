@@ -1,0 +1,6 @@
+{
+  "production": true,
+  "apiBaseUrl": "http://localhost:5263",
+  "swaggerUrl": "/swagger/v1/swagger.json",
+  "guestAppUrl": "GUEST_APP_URL_PLACEHOLDER"
+}

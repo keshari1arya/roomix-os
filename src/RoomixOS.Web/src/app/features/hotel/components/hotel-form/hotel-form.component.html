@@ -1,0 +1,517 @@
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+        <div output>
+            <!-- Loading State -->
+            <div *ngIf="isCreating$ | async" class="loading-container text-center p-4">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p class="m-t-16">{{ 'HOTEL.CREATE.CREATING' | translate }}</p>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="error$ | async as error" class="alert alert-danger m-b-24">
+                <strong>{{ 'COMMON.ERROR' | translate }}:</strong> {{ error | translate }}
+            </div>
+
+            <form [formGroup]="hotelForm" (ngSubmit)="onSubmit()" *ngIf="!(isCreating$ | async)">
+                <!-- Handle form population for edit mode -->
+                <ng-container *ngIf="mode === 'edit' && (hotel$ | async) as hotel">
+                    <ng-container *ngIf="!formPopulated">
+                        <div style="display: none;">{{ populateForm(hotel) }}</div>
+                    </ng-container>
+                </ng-container>
+
+                <!-- Basic Information Section -->
+                <div class="p-16 bg-light-primary rounded">
+                    <h5 class="f-s-14 text-primary d-flex align-items-center f-w-600">
+                        <i-tabler name="building-hotel" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        {{ 'HOTEL.CREATE.SECTIONS.BASIC_INFO' | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-6">
+                        <!-- Hotel Name -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.NAME' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="name" placeholder="Grand Hotel San Francisco" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="building" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('name')">
+                                {{ getErrorMessage('name') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- Hotel Code -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.CODE' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="code" placeholder="GHSF" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="hash" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-hint>{{ 'HOTEL.CREATE.FIELDS.CODE_HINT' | translate }}</mat-hint>
+                            <mat-error *ngIf="hasError('code')">
+                                {{ getErrorMessage('code') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- Hotel Type -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.TYPE' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-select formControlName="type">
+                                <mat-option *ngFor="let type of hotelTypes" [value]="type">
+                                    {{ getHotelTypeDisplayName(type) }}
+                                </mat-option>
+                            </mat-select>
+                            <mat-icon matSuffix>
+                                <i-tabler name="building-skyscraper" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('type')">
+                                {{ getErrorMessage('type') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- Star Rating -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.STAR_RATING' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-select formControlName="starRating">
+                                <mat-option *ngFor="let rating of [1,2,3,4,5]" [value]="rating">
+                                    {{ rating }} {{ 'HOTEL.CREATE.FIELDS.STARS' | translate }}
+                                </mat-option>
+                            </mat-select>
+                            <mat-icon matSuffix>
+                                <i-tabler name="star" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('starRating')">
+                                {{ getErrorMessage('starRating') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <!-- Description -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'HOTEL.CREATE.FIELDS.DESCRIPTION' | translate
+                            }}</mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <textarea rows="3" matInput formControlName="description"
+                                [placeholder]="'HOTEL.CREATE.FIELDS.DESCRIPTION_PLACEHOLDER' | translate">
+                            </textarea>
+                            <mat-icon matSuffix>
+                                <i-tabler name="file-text" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-hint>{{ 'HOTEL.CREATE.FIELDS.DESCRIPTION_HINT' | translate }}</mat-hint>
+                            <mat-error *ngIf="hasError('description')">
+                                {{ getErrorMessage('description') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- Hotel Images Section -->
+                <div class="p-16 bg-light-info rounded m-y-20">
+                    <h5 class="f-s-14 text-info d-flex align-items-center f-w-600">
+                        <i-tabler name="photo" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        {{ 'HOTEL.CREATE.SECTIONS.IMAGES' | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-6">
+                        <!-- Hotel Logo -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.LOGO' | translate }}
+                        </mat-label>
+
+                        <ng-container *ngIf="mode === 'edit' && (hotel$ | async) as hotel; else createLogo">
+                            <app-asset-upload 
+                                [config]="logoConfig" 
+                                [existingImageUrl]="hotel.logoUrl ?? null"
+                                (assetUploaded)="onLogoUploaded($event)"
+                                (assetRemoved)="onLogoRemoved()">
+                            </app-asset-upload>
+                        </ng-container>
+                        <ng-template #createLogo>
+                            <app-asset-upload 
+                                [config]="logoConfig" 
+                                (assetUploaded)="onLogoUploaded($event)"
+                                (assetRemoved)="onLogoRemoved()">
+                            </app-asset-upload>
+                        </ng-template>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- Hotel Background -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.BACKGROUND' | translate }}
+                        </mat-label>
+
+                        <ng-container *ngIf="mode === 'edit' && (hotel$ | async) as hotel; else createBackground">
+                            <app-asset-upload 
+                                [config]="backgroundConfig" 
+                                [existingImageUrl]="hotel.backgroundUrl ?? null"
+                                (assetUploaded)="onBackgroundUploaded($event)"
+                                (assetRemoved)="onBackgroundRemoved()">
+                            </app-asset-upload>
+                        </ng-container>
+                        <ng-template #createBackground>
+                            <app-asset-upload 
+                                [config]="backgroundConfig" 
+                                (assetUploaded)="onBackgroundUploaded($event)"
+                                (assetRemoved)="onBackgroundRemoved()">
+                            </app-asset-upload>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <!-- Address Information Section -->
+                <div class="p-16 bg-light-warning rounded m-y-20">
+                    <h5 class="f-s-14 text-warning d-flex align-items-center f-w-600">
+                        <i-tabler name="map-pin" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        {{ 'HOTEL.CREATE.SECTIONS.ADDRESS' | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-12">
+                        <!-- Address Line 1 -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.ADDRESS_LINE_1' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="addressLine1" placeholder="123 Main Street" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="map-pin" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('addressLine1')">
+                                {{ getErrorMessage('addressLine1') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- Address Line 2 -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'HOTEL.CREATE.FIELDS.ADDRESS_LINE_2' |
+                            translate }}</mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="addressLine2" placeholder="Suite 100" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="map-pin" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('addressLine2')">
+                                {{ getErrorMessage('addressLine2') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- City -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.CITY' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="city" placeholder="San Francisco" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="building" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('city')">
+                                {{ getErrorMessage('city') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- State -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.STATE' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="state" placeholder="California" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="map" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('state')">
+                                {{ getErrorMessage('state') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- Country -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.COUNTRY' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="country" placeholder="United States" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="flag" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('country')">
+                                {{ getErrorMessage('country') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- Postal Code -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.POSTAL_CODE' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="postalCode" placeholder="94102" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="hash" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('postalCode')">
+                                {{ getErrorMessage('postalCode') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="p-16 bg-light-success rounded m-y-20">
+                    <h5 class="f-s-14 text-success d-flex align-items-center f-w-600">
+                        <i-tabler name="phone" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        {{ 'HOTEL.CREATE.SECTIONS.CONTACT' | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-6">
+                        <!-- Phone -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.PHONE' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="phone" placeholder="+1 (555) 123-4567" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="phone" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('phone')">
+                                {{ getErrorMessage('phone') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- Email -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.EMAIL' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput type="email" formControlName="email" placeholder="info@hotel.com" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="mail" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('email')">
+                                {{ getErrorMessage('email') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- Website -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'HOTEL.CREATE.FIELDS.WEBSITE' | translate
+                            }}</mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="website" placeholder="https://www.hotel.com" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="world" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('website')">
+                                {{ getErrorMessage('website') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- Operations & Services Section -->
+                <div class="p-16 bg-light-error rounded m-y-20">
+                    <h5 class="f-s-14 text-error d-flex align-items-center f-w-600">
+                        <i-tabler name="settings" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        {{ 'HOTEL.CREATE.SECTIONS.OPERATIONS' | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-4">
+                        <!-- Check-in Time -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.CHECK_IN_TIME' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <div class="d-flex gap-8 align-items-center">
+                            <mat-form-field appearance="outline" class="w-80" color="primary">
+                                <mat-select formControlName="checkInHour">
+                                    <mat-option *ngFor="let hour of hours" [value]="hour">{{ hour }}</mat-option>
+                                </mat-select>
+
+                            </mat-form-field>
+                            <mat-form-field appearance="outline" class="w-80" color="primary">
+                                <mat-select formControlName="checkInMinute">
+                                    <mat-option *ngFor="let minute of minutes" [value]="minute">{{ minute
+                                        }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline" class="w-80" color="primary">
+                                <mat-select formControlName="checkInAmPm">
+                                    <mat-option *ngFor="let amPm of amPmOptions" [value]="amPm">{{ amPm }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <div *ngIf="hasError('checkInHour') || hasError('checkInMinute') || hasError('checkInAmPm')"
+                            class="mat-error f-s-12 m-t-4">
+                            {{ 'HOTEL.VALIDATION.CHECKINTIME_REQUIRED' | translate }}
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <!-- Check-out Time -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.CHECK_OUT_TIME' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <div class="d-flex gap-8 align-items-center">
+                            <mat-form-field appearance="outline" class="w-80" color="primary">
+                                <mat-select formControlName="checkOutHour">
+                                    <mat-option *ngFor="let hour of hours" [value]="hour">{{ hour }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline" class="w-80" color="primary">
+                                <mat-select formControlName="checkOutMinute">
+                                    <mat-option *ngFor="let minute of minutes" [value]="minute">{{ minute
+                                        }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline" class="w-80" color="primary">
+                                <mat-select formControlName="checkOutAmPm">
+                                    <mat-option *ngFor="let amPm of amPmOptions" [value]="amPm">{{ amPm }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <div *ngIf="hasError('checkOutHour') || hasError('checkOutMinute') || hasError('checkOutAmPm')"
+                            class="mat-error f-s-12 m-t-4">
+                            {{ 'HOTEL.VALIDATION.CHECKOUTTIME_REQUIRED' | translate }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <!-- Currency -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.CURRENCY' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-select formControlName="currency">
+                                <mat-option value="INR">{{ 'CURRENCIES.INR' | translate }}</mat-option>
+                                <mat-option value="USD">{{ 'CURRENCIES.USD' | translate }}</mat-option>
+                                <mat-option value="EUR">{{ 'CURRENCIES.EUR' | translate }}</mat-option>
+                                <mat-option value="GBP">{{ 'CURRENCIES.GBP' | translate }}</mat-option>
+                                <mat-option value="CAD">{{ 'CURRENCIES.CAD' | translate }}</mat-option>
+                                <mat-option value="AUD">{{ 'CURRENCIES.AUD' | translate }}</mat-option>
+                                <mat-option value="JPY">{{ 'CURRENCIES.JPY' | translate }}</mat-option>
+                            </mat-select>
+                            <mat-icon matSuffix>
+                                <i-tabler name="currency-rupee" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('currency')">
+                                {{ getErrorMessage('currency') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- Timezone -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'HOTEL.CREATE.FIELDS.TIMEZONE' | translate }}
+                            <span class="text-danger">*</span>
+                        </mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-select formControlName="timeZone">
+                                <mat-option value="Asia/Kolkata">{{ 'TIMEZONES.ASIA_KOLKATA' | translate }}</mat-option>
+                                <mat-option value="America/New_York">{{ 'TIMEZONES.AMERICA_NEW_YORK' | translate
+                                    }}</mat-option>
+                                <mat-option value="America/Chicago">{{ 'TIMEZONES.AMERICA_CHICAGO' | translate
+                                    }}</mat-option>
+                                <mat-option value="America/Denver">{{ 'TIMEZONES.AMERICA_DENVER' | translate
+                                    }}</mat-option>
+                                <mat-option value="America/Los_Angeles">{{ 'TIMEZONES.AMERICA_LOS_ANGELES' | translate
+                                    }}</mat-option>
+                                <mat-option value="Europe/London">{{ 'TIMEZONES.EUROPE_LONDON' | translate
+                                    }}</mat-option>
+                                <mat-option value="Europe/Paris">{{ 'TIMEZONES.EUROPE_PARIS' | translate }}</mat-option>
+                                <mat-option value="Asia/Tokyo">{{ 'TIMEZONES.ASIA_TOKYO' | translate }}</mat-option>
+                                <mat-option value="Asia/Shanghai">{{ 'TIMEZONES.ASIA_SHANGHAI' | translate
+                                    }}</mat-option>
+                            </mat-select>
+                            <mat-icon matSuffix>
+                                <i-tabler name="world" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('timeZone')">
+                                {{ getErrorMessage('timeZone') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- Services Selection -->
+                <div class="row m-y-20">
+                    <div class="col-lg-12">
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'HOTEL.CREATE.FIELDS.SERVICES' | translate
+                            }}</mat-label>
+                        <mat-chip-listbox aria-label="Service selection" multiple>
+                            <mat-chip-option *ngFor="let service of serviceDepartments" class="f-s-14" [value]="service"
+                                [selected]="isServiceSelected(service)" (click)="toggleService(service)">
+                                {{ getServiceDepartmentName(service) }}
+                            </mat-chip-option>
+                        </mat-chip-listbox>
+                    </div>
+                </div>
+
+
+
+
+                <div class="d-flex">
+                    <button mat-flat-button class="bg-error text-white" (click)="onCancel()">
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                    <button mat-flat-button class="m-l-8" (click)="onSubmit()">
+                        {{ submitButtonText | translate }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </mat-card-content>
+</mat-card>

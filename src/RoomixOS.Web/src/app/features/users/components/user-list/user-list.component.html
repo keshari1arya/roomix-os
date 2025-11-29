@@ -1,0 +1,131 @@
+<!-- Kitchen Sink Pattern: Search Card -->
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+        <div class="row justify-content-between">
+            <div class="col-lg-4">
+                <mat-form-field appearance="outline" class="w-100 hide-hint">
+                    <input 
+                        matInput 
+                        [placeholder]="'USERS.SEARCH_PLACEHOLDER' | translate" 
+                        (keyup)="applyFilter($any($event.target).value)" 
+                    />
+                    <mat-icon matSuffix>
+                        <i-tabler name="search" class="icon-20"></i-tabler>
+                    </mat-icon>
+                </mat-form-field>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end">
+                <button mat-flat-button color="primary" (click)="openDialog('Add')">
+                    <i-tabler name="plus" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'USERS.ADD_USER' | translate }}
+                </button>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>
+
+<!-- Kitchen Sink Pattern: Table Card -->
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+        <!-- Loading State -->
+        <div *ngIf="isLoading$ | async" class="d-flex justify-content-center p-y-32">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">{{ 'USERS.LOADING_USERS' | translate }}</span>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error$ | async as error" class="alert alert-danger" role="alert">
+            <strong>{{ 'COMMON.ERROR' | translate }}:</strong> {{ error }}
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-responsive" *ngIf="!(isLoading$ | async)">
+            <table mat-table [dataSource]="dataSource" class="w-100">
+                
+                <!-- Name Column -->
+                <ng-container matColumnDef="name">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'COMMON.NAME' | translate }}</th>
+                    <td mat-cell *matCellDef="let user">
+                        <div class="d-flex align-items-center">
+                            <span class="avatar me-2 bg-light-primary text-primary">{{ getUserInitials(user) }}</span>
+                            <div class="m-l-16">
+                                <p class="f-w-600 f-s-16 m-b-4 m-t-0">
+                                    {{ getUserDisplayName(user) }}
+                                </p>
+                                <small class="f-s-14 text-muted" *ngIf="user.department">{{ user.department }}</small>
+                            </div>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <!-- Email Column -->
+                <ng-container matColumnDef="email">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'COMMON.EMAIL' | translate }}</th>
+                    <td mat-cell *matCellDef="let user" class="f-s-14">{{ user.email || ('USERS.NO_EMAIL' | translate) }}</td>
+                </ng-container>
+
+                <!-- Roles Column -->
+                <ng-container matColumnDef="roles">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'USERS.ROLES' | translate }}</th>
+                    <td mat-cell *matCellDef="let user" class="f-s-14">
+                        <span 
+                            *ngFor="let roleName of getRoleNames(user)" 
+                            class="badge bg-primary text-white me-1"
+                        >
+                            {{ roleName }}
+                        </span>
+                        <span *ngIf="getRoleNames(user).length === 0" class="text-muted">
+                            {{ 'USERS.NO_ROLES' | translate }}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'COMMON.STATUS' | translate }}</th>
+                    <td mat-cell *matCellDef="let user" class="f-s-14">
+                        <mat-slide-toggle 
+                            [checked]="user.isActive"
+                            [disabled]="isLoading$ | async"
+                            (change)="onToggleUserStatus(user.id!, $event.checked)"
+                            [color]="'primary'"
+                            class="status-toggle"
+                            style="transform: scale(0.8);">
+                        </mat-slide-toggle>
+                    </td>
+                </ng-container>
+
+                <!-- Action Column -->
+                <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'COMMON.ACTIONS' | translate }}</th>
+                    <td mat-cell *matCellDef="let user" class="action-link">
+                        <a (click)="openDialog('Update', user)" class="m-r-10 cursor-pointer" [title]="'USERS.EDIT_USER' | translate">
+                            <i-tabler name="edit" class="icon-18"></i-tabler>
+                        </a>
+                        <a (click)="onDeleteUser(user.id)" class="m-r-10 cursor-pointer text-danger" [title]="'USERS.DELETE_USER' | translate">
+                            <i-tabler name="trash" class="icon-18"></i-tabler>
+                        </a>
+                    </td>
+                </ng-container>
+
+                <!-- Header and Row Definitions -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+            
+            <!-- Pagination -->
+            <mat-paginator 
+                [pageSizeOptions]="[5, 10, 20, 50]" 
+                [pageSize]="pageSize"
+                [length]="totalCount"
+                [pageIndex]="pageIndex"
+                (page)="onPageChange($event)"
+                showFirstLastButtons
+                [aria-label]="'USERS.SELECT_PAGE_ARIA_LABEL' | translate">
+            </mat-paginator>
+        </div>
+    </mat-card-content>
+</mat-card>
+
+

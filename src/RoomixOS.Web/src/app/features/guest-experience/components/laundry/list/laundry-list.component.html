@@ -1,0 +1,156 @@
+<div class="laundry-list">
+    <!-- Header -->
+    <div class="banner-portfolio p-y-56">
+        <div class="container">
+            <div class="d-flex justify-content-between flex-wrap align-items-center height-row">
+                <div class="d-flex align-items-center gap-3">
+                    <button mat-icon-button (click)="router.navigate(['/guest/dashboard'])">
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                    <div>
+                        <h2 class="section-sub-title f-s-44 lh-normal f-w-700">Laundry Services</h2>
+                        <p class="f-s-18 m-t-8">Request laundry services for your room</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button mat-icon-button (click)="loadRequests()" matTooltip="Refresh">
+                        <mat-icon>refresh</mat-icon>
+                    </button>
+                    <button mat-flat-button color="primary" (click)="onCreateRequest()">
+                        <mat-icon>add</mat-icon>
+                        Create Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="loading$ | async">
+        <div class="container">
+            <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 400px;">
+                <mat-spinner diameter="50"></mat-spinner>
+                <p class="m-t-16 f-s-16">Loading laundry requests...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="!(loading$ | async) && (error$ | async) as error">
+        <div class="container">
+            <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 400px;">
+                <mat-icon class="text-error icon-80 m-b-24">error</mat-icon>
+                <h3 class="f-s-20 f-w-500 m-b-8">Error Loading Requests</h3>
+                <p class="f-s-16 text-muted m-b-24">{{ error }}</p>
+                <button mat-raised-button color="primary" (click)="loadRequests()">
+                    <mat-icon>refresh</mat-icon>
+                    Retry
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="!(loading$ | async) && !(error$ | async)">
+        <div class="container">
+            <!-- Tabs Section -->
+            <div class="m-b-24">
+                <mat-tab-group [selectedIndex]="activeTab === 'active' ? 0 : 1" 
+                               (selectedIndexChange)="onTabChange($event === 0 ? 'active' : 'completed')">
+                    <mat-tab>
+                        <ng-template mat-tab-label>
+                            <div class="d-flex align-items-center gap-2">
+                                <mat-icon>schedule</mat-icon>
+                                <span>Active Requests</span>
+                            </div>
+                        </ng-template>
+                    </mat-tab>
+                    <mat-tab>
+                        <ng-template mat-tab-label>
+                            <div class="d-flex align-items-center gap-2">
+                                <mat-icon>check_circle</mat-icon>
+                                <span>Completed</span>
+                            </div>
+                        </ng-template>
+                    </mat-tab>
+                </mat-tab-group>
+            </div>
+
+            <!-- Requests List -->
+            <div *ngIf="filteredRequests$ | async as requests">
+                <div *ngIf="requests.length > 0; else emptyStateTemplate" class="requests-grid">
+                    <div *ngFor="let request of requests" class="request-card">
+                        <mat-card class="cardWithShadow">
+                            <mat-card-header>
+                                <div class="d-flex justify-content-between align-items-start w-100">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <mat-icon class="text-primary">local_laundry_service</mat-icon>
+                                        <div>
+                                            <mat-card-title class="f-s-18 f-w-600">
+                                                Room {{ request.roomNumber }}
+                                            </mat-card-title>
+                                            <mat-card-subtitle class="m-t-4">
+                                                {{ getServiceTypeLabel(request.serviceType) }} - {{ getExpressOptionLabel(request.expressOption) }}
+                                            </mat-card-subtitle>
+                                        </div>
+                                    </div>
+                                    <mat-chip [color]="getStatusColor(request.status)">
+                                        {{ getStatusLabel(request.status) }}
+                                    </mat-chip>
+                                </div>
+                            </mat-card-header>
+
+                            <mat-card-content>
+                                <div class="request-details d-flex flex-wrap gap-3 m-b-16">
+                                    <div class="detail-item" *ngIf="request.pickupScheduledFor">
+                                        <mat-icon class="icon-16">schedule</mat-icon>
+                                        <span>Pickup: {{ request.pickupScheduledFor | date:'short' }}</span>
+                                    </div>
+                                    <div class="detail-item" *ngIf="request.totalItems">
+                                        <mat-icon class="icon-16">inventory</mat-icon>
+                                        <span>{{ request.totalItems }} items</span>
+                                    </div>
+                                    <div class="detail-item" *ngIf="request.assignedToUserName">
+                                        <mat-icon class="icon-16">person</mat-icon>
+                                        <span>Assigned to {{ request.assignedToUserName }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="request-actions d-flex gap-2">
+                                    <button mat-stroked-button (click)="onViewRequest(request)">
+                                        <mat-icon>visibility</mat-icon>
+                                        View Details
+                                    </button>
+                                    <button mat-stroked-button color="warn" 
+                                            *ngIf="canCancelRequest(request)"
+                                            (click)="onCancelRequest(request)">
+                                        <mat-icon>cancel</mat-icon>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </mat-card-content>
+                        </mat-card>
+                    </div>
+                </div>
+
+                <!-- Empty State Template -->
+                <ng-template #emptyStateTemplate>
+                    <div class="d-flex flex-column align-items-center justify-content-center text-center p-y-80">
+                        <mat-icon class="icon-80 text-muted m-b-24">
+                            {{ activeTab === 'active' ? 'schedule' : 'check_circle' }}
+                        </mat-icon>
+                        <h2 class="f-s-24 f-w-600 m-b-16">No Laundry Requests</h2>
+                        <p class="f-s-16 text-muted m-b-32" style="max-width: 500px;">
+                            {{ activeTab === 'active' ? 'You don\'t have any active laundry requests. Create one to get started!' : 'You don\'t have any completed laundry requests yet.' }}
+                        </p>
+                        <button *ngIf="activeTab === 'active'" mat-raised-button color="primary" (click)="onCreateRequest()">
+                            <mat-icon>add</mat-icon>
+                            <span class="m-l-8">Create Laundry Request</span>
+                        </button>
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+    </div>
+</div>
+

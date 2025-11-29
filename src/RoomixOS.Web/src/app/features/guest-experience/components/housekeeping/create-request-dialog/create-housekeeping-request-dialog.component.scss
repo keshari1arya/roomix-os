@@ -1,0 +1,83 @@
+.create-request-dialog {
+    min-width: 500px;
+    max-width: 600px;
+}
+
+.type-selection {
+    text-align: center;
+    padding: 24px 0;
+}
+
+.type-chip {
+    padding: 16px 24px !important;
+    font-size: 16px !important;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent !important;
+}
+
+.type-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.type-chip.selected {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.request-form {
+    padding: 16px 0;
+}
+
+.form-section {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.cleaning-form mat-chip,
+.amenity-form mat-chip {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cleaning-form mat-chip:hover,
+.amenity-form mat-chip:hover {
+    transform: scale(1.05);
+}
+
+.cleaning-form mat-chip.selected,
+.amenity-form mat-chip.selected {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+.loading-state,
+.error-state {
+    padding: 40px 20px;
+}
+
+.error-state mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+
+@media (max-width: 600px) {
+    .create-request-dialog {
+        min-width: 90vw;
+        max-width: 95vw;
+    }
+
+    .type-chip {
+        padding: 12px 16px !important;
+        font-size: 14px !important;
+    }
+}

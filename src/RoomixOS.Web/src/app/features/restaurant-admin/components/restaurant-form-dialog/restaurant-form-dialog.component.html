@@ -1,0 +1,316 @@
+<div class="restaurant-form-dialog">
+  <!-- Dialog Header -->
+  <div mat-dialog-title class="bg-dark d-flex align-items-center text-white p-8 m-0">
+    <div class="d-flex align-items-center">
+      <div class="m-r-16">
+        <mat-icon class="text-white icon-32">{{ data.isEditing ? 'edit' : 'add' }}</mat-icon>
+      </div>
+        <div>
+          <h4 class="f-w-500 m-0 text-white">{{ data.isEditing ? ('RESTAURANT.FORM.EDIT_TITLE' | translate) : ('RESTAURANT.FORM.CREATE_TITLE' | translate) }}</h4>
+          <p class="f-s-14 m-0 text-white-70">{{ data.isEditing ? ('RESTAURANT.FORM.EDIT_SUBTITLE' | translate) : ('RESTAURANT.FORM.CREATE_SUBTITLE' | translate) }}</p>
+        </div>
+    </div>
+  </div>
+
+  <!-- Dialog Content -->
+  <div mat-dialog-content class="p-0">
+    <form [formGroup]="restaurantForm" (ngSubmit)="onSubmit()" class="p-16">
+      
+      <!-- Basic Information Card -->
+      <mat-card class="cardWithShadow m-b-16"> 
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">info</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.BASIC_INFO' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-12 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.RESTAURANT_NAME' | translate }}</mat-label>
+                <input matInput formControlName="name" [placeholder]="'RESTAURANT.FORM.RESTAURANT_NAME_PLACEHOLDER' | translate" maxlength="100">
+                <mat-icon matSuffix>restaurant</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.RESTAURANT_NAME_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('name')">{{ getFieldError('name') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.RESTAURANT_CODE' | translate }}</mat-label>
+                <input matInput formControlName="code" [placeholder]="'RESTAURANT.FORM.RESTAURANT_CODE_PLACEHOLDER' | translate" maxlength="10" style="text-transform: uppercase;">
+                <mat-icon matSuffix>label</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.RESTAURANT_CODE_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('code')">{{ getFieldError('code') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.DISPLAY_ORDER' | translate }}</mat-label>
+                <input matInput type="number" formControlName="displayOrder" min="1" max="999">
+                <mat-icon matSuffix>sort</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.DISPLAY_ORDER_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('displayOrder')">{{ getFieldError('displayOrder') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.DESCRIPTION' | translate }}</mat-label>
+                <textarea matInput formControlName="description" 
+                         [placeholder]="'RESTAURANT.FORM.DESCRIPTION_PLACEHOLDER' | translate" 
+                         rows="3" maxlength="500"></textarea>
+                <mat-icon matSuffix>description</mat-icon>
+                <mat-hint align="end">{{ (restaurantForm.get('description')?.value?.length || 0) }}/500</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('description')">{{ getFieldError('description') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Classification Card -->
+      <mat-card class="cardWithShadow m-b-16">
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">category</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.CLASSIFICATION' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.RESTAURANT_TYPE' | translate }}</mat-label>
+                <mat-select formControlName="type">
+                  <mat-option *ngFor="let type of restaurantTypes" [value]="type.value">
+                    <div class="d-flex align-items-center">
+                      <!-- <mat-icon class="m-r-8">{{ type.icon }}</mat-icon> -->
+                      <span>{{ type.label }}</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-icon matSuffix>restaurant_menu</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.RESTAURANT_TYPE_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('type')">{{ getFieldError('type') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.CUISINE_TYPE' | translate }}</mat-label>
+                <mat-select formControlName="cuisineType">
+                  <mat-option *ngFor="let cuisine of cuisineTypes" [value]="cuisine.value">
+                    <div class="d-flex align-items-center">
+                      <!-- <mat-icon class="m-r-8">{{ cuisine.icon }}</mat-icon> -->
+                      <span>{{ cuisine.label }}</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-icon matSuffix>public</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.CUISINE_TYPE_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('cuisineType')">{{ getFieldError('cuisineType') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Location & Capacity Card -->
+      <mat-card class="cardWithShadow m-b-16">
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">place</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.LOCATION_CAPACITY' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.LOCATION' | translate }}</mat-label>
+                <input matInput formControlName="location" [placeholder]="'RESTAURANT.FORM.LOCATION_PLACEHOLDER' | translate" maxlength="100">
+                <mat-icon matSuffix>location_on</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.LOCATION_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('location')">{{ getFieldError('location') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.SEATING_CAPACITY' | translate }}</mat-label>
+                <input matInput type="number" formControlName="seatingCapacity" min="1" max="1000">
+                <mat-icon matSuffix>event_seat</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.SEATING_CAPACITY_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('seatingCapacity')">{{ getFieldError('seatingCapacity') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Operating Hours Card -->
+      <mat-card class="cardWithShadow m-b-16">
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">schedule</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.OPERATING_HOURS' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.OPENING_TIME' | translate }}</mat-label>
+                <input matInput type="time" formControlName="openingTime">
+                <mat-icon matSuffix>schedule</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.OPENING_TIME_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('openingTime')">{{ getFieldError('openingTime') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.CLOSING_TIME' | translate }}</mat-label>
+                <input matInput type="time" formControlName="closingTime">
+                <mat-icon matSuffix>schedule</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.CLOSING_TIME_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('closingTime')">{{ getFieldError('closingTime') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+          
+          <div class="bg-info-light p-12 rounded d-flex align-items-center">
+            <mat-icon class="m-r-8 text-info">info</mat-icon>
+            <span class="f-s-14 text-info">{{ 'RESTAURANT.FORM.HOURS_INFO' | translate }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Contact Information Card -->
+      <mat-card class="cardWithShadow m-b-16">
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">contact_phone</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.CONTACT_INFO' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.PHONE_NUMBER' | translate }}</mat-label>
+                <input matInput formControlName="contactPhone" [placeholder]="'RESTAURANT.FORM.PHONE_PLACEHOLDER' | translate" type="tel">
+                <mat-icon matSuffix>phone</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.PHONE_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('contactPhone')">{{ getFieldError('contactPhone') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'RESTAURANT.FORM.EMAIL_ADDRESS' | translate }}</mat-label>
+                <input matInput formControlName="contactEmail" [placeholder]="'RESTAURANT.FORM.EMAIL_PLACEHOLDER' | translate" type="email">
+                <mat-icon matSuffix>email</mat-icon>
+                <mat-hint>{{ 'RESTAURANT.FORM.EMAIL_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="isFieldInvalid('contactEmail')">{{ getFieldError('contactEmail') | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Images Card -->
+      <mat-card class="cardWithShadow m-b-16">
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">image</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.IMAGES' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-lg-6 m-b-16">
+              <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.FORM.RESTAURANT_IMAGE' | translate }}</mat-label>
+              <app-asset-upload
+                [config]="imageConfig"
+                [existingImageUrl]="existingImageUrl"
+                (assetUploaded)="onImageUploaded($event)"
+                (assetRemoved)="onImageRemoved()">
+              </app-asset-upload>
+            </div>
+            
+            <div class="col-lg-6 m-b-16">
+              <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.FORM.RESTAURANT_LOGO' | translate }}</mat-label>
+              <app-asset-upload
+                [config]="logoConfig"
+                [existingImageUrl]="existingLogoUrl"
+                (assetUploaded)="onLogoUploaded($event)"
+                (assetRemoved)="onLogoRemoved()">
+              </app-asset-upload>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Services Card -->
+      <mat-card class="cardWithShadow m-b-16">
+        <mat-card-header class="p-16">
+          <div class="d-flex align-items-center">
+            <mat-icon class="m-r-8 text-primary">room_service</mat-icon>
+            <h5 class="f-w-500 f-s-16">{{ 'RESTAURANT.FORM.SERVICES' | translate }}</h5>
+          </div>
+        </mat-card-header>
+        <mat-card-content class="p-16">
+          <div class="row">
+            <div class="col-md-6 m-b-16">
+              <mat-checkbox formControlName="acceptsReservations" class="w-100">
+                <div class="d-flex align-items-center">
+                  <mat-icon class="m-r-8 text-success">event_available</mat-icon>
+                  <div>
+                    <div class="f-w-500">{{ 'RESTAURANT.FORM.ACCEPTS_RESERVATIONS' | translate }}</div>
+                    <div class="f-s-12 text-muted">{{ 'RESTAURANT.FORM.ACCEPTS_RESERVATIONS_DESC' | translate }}</div>
+                  </div>
+                </div>
+              </mat-checkbox>
+            </div>
+            
+            <div class="col-md-6 m-b-16">
+              <mat-checkbox formControlName="allowsRoomService" class="w-100">
+                <div class="d-flex align-items-center">
+                  <mat-icon class="m-r-8 text-success">room_service</mat-icon>
+                  <div>
+                    <div class="f-w-500">{{ 'RESTAURANT.FORM.ROOM_SERVICE_AVAILABLE' | translate }}</div>
+                    <div class="f-s-12 text-muted">{{ 'RESTAURANT.FORM.ROOM_SERVICE_DESC' | translate }}</div>
+                  </div>
+                </div>
+              </mat-checkbox>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </form>
+  </div>
+
+  <!-- Dialog Actions -->
+  <div mat-dialog-actions class="bg-light p-16 m-0 d-flex justify-content-end gap-12">
+    <button mat-button type="button" (click)="onCancel()" class="d-flex align-items-center">
+      <mat-icon class="m-r-8">cancel</mat-icon>
+      {{ 'RESTAURANT.FORM.CANCEL' | translate }}
+    </button>
+    
+    <button mat-raised-button 
+            color="primary" 
+            type="submit"
+            [disabled]="restaurantForm.invalid"
+            (click)="onSubmit()"
+            class="d-flex align-items-center">
+      <mat-spinner *ngIf="loading$ | async" diameter="20" class="m-r-8"></mat-spinner>
+      <mat-icon *ngIf="!(loading$ | async)" class="m-r-8">{{ data.isEditing ? 'save' : 'add' }}</mat-icon>
+      <span>{{ data.isEditing ? ('RESTAURANT.FORM.UPDATE' | translate) : ('RESTAURANT.FORM.CREATE' | translate) }}</span>
+    </button>
+  </div>
+</div>

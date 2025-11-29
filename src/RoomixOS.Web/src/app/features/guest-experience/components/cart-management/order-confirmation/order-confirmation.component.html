@@ -1,0 +1,108 @@
+<div class="order-confirmation">
+  <!-- Mobile-Optimized Order Summary -->
+  <div class="mobile-order-summary">
+    <mat-card class="cardWithShadow m-b-16">
+      <mat-card-content class="p-16">
+        <div class="d-flex align-items-center m-b-16">
+          <mat-icon class="me-2 text-primary">receipt</mat-icon>
+          <h3 class="f-s-18 f-w-600 m-0">{{ 'GUEST.CONFIRMATION.ORDER_SUMMARY' | translate }}</h3>
+        </div>
+        
+        <!-- Order Items -->
+        <div class="order-items">
+          <div class="order-item d-flex justify-content-between align-items-center p-y-8" 
+               *ngFor="let item of cart?.items">
+            <div class="flex-grow-1">
+              <div class="f-s-14 f-w-500">{{ item.menuItemName }}</div>
+              <div class="f-s-12 text-muted">{{ item.quantity }}x {{ item.unitPrice | currency:'USD':'symbol':'1.2-2' }}</div>
+            </div>
+            <div class="f-s-14 f-w-600 text-primary">{{ item.totalPrice | currency:'USD':'symbol':'1.2-2' }}</div>
+          </div>
+        </div>
+        
+        <mat-divider class="m-y-12"></mat-divider>
+        
+        <!-- Total -->
+        <div class="d-flex justify-content-between align-items-center m-b-16">
+          <span class="f-s-16 f-w-600">{{ 'GUEST.CONFIRMATION.TOTAL' | translate }}</span>
+          <span class="f-s-18 f-w-600 text-primary">{{ total | currency:'USD':'symbol':'1.2-2' }}</span>
+        </div>
+        
+        <!-- Estimated Delivery -->
+        <div class="delivery-info bg-light rounded p-12">
+          <div class="d-flex align-items-center">
+            <mat-icon class="me-2 f-s-16 text-primary">schedule</mat-icon>
+            <span class="f-s-12 text-muted">
+              {{ 'GUEST.CONFIRMATION.ESTIMATED_DELIVERY' | translate }}: {{ estimatedDeliveryTime | date:'short' }}
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Mobile-Optimized Order Details Form -->
+  <div class="mobile-order-form">
+    <mat-card class="cardWithShadow">
+      <mat-card-content class="p-16">
+        <div class="d-flex align-items-center m-b-16">
+          <mat-icon class="me-2 text-primary">edit_note</mat-icon>
+          <h3 class="f-s-18 f-w-600 m-0">{{ 'GUEST.CONFIRMATION.ORDER_DETAILS' | translate }}</h3>
+        </div>
+        
+        <form [formGroup]="orderForm" (ngSubmit)="onSubmitOrder()">
+          <!-- Order Type -->
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'GUEST.CONFIRMATION.ORDER_TYPE' | translate }}</mat-label>
+            <mat-select formControlName="orderType">
+              <mat-option value="RoomService">{{ 'GUEST.CONFIRMATION.ROOM_SERVICE' | translate }}</mat-option>
+              <mat-option value="DineIn">{{ 'GUEST.CONFIRMATION.DINE_IN' | translate }}</mat-option>
+              <mat-option value="Takeout">{{ 'GUEST.CONFIRMATION.TAKEOUT' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Special Instructions -->
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'GUEST.CONFIRMATION.SPECIAL_INSTRUCTIONS' | translate }}</mat-label>
+            <textarea matInput 
+                      formControlName="specialInstructions" 
+                      rows="3"
+                      placeholder="{{ 'GUEST.CONFIRMATION.SPECIAL_INSTRUCTIONS_PLACEHOLDER' | translate }}">
+            </textarea>
+          </mat-form-field>
+
+          <!-- Contact Phone -->
+          <mat-form-field appearance="outline" class="w-100 m-b-24">
+            <mat-label>{{ 'GUEST.CONFIRMATION.CONTACT_PHONE' | translate }}</mat-label>
+            <input matInput 
+                   formControlName="contactPhone" 
+                   placeholder="{{ 'GUEST.CONFIRMATION.CONTACT_PHONE_PLACEHOLDER' | translate }}">
+          </mat-form-field>
+        </form>
+      </mat-card-content>
+
+      <!-- Mobile Action Buttons -->
+      <mat-card-actions class="mobile-actions p-16">
+        <div class="d-flex flex-column gap-12">
+          <button mat-raised-button 
+                  color="primary" 
+                  (click)="onSubmitOrder()"
+                  [disabled]="orderForm.invalid || isPlacing"
+                  class="w-100 p-y-12">
+            <mat-spinner diameter="20" class="me-2" *ngIf="isPlacing"></mat-spinner>
+            <mat-icon class="me-2" *ngIf="!isPlacing">check_circle</mat-icon>
+            {{ 'GUEST.CONFIRMATION.PLACE_ORDER' | translate }}
+          </button>
+          
+          <button mat-button 
+                  (click)="onGoBack()" 
+                  [disabled]="isPlacing"
+                  class="w-100 p-y-8">
+            <mat-icon class="me-2">arrow_back</mat-icon>
+            {{ 'GUEST.CONFIRMATION.BACK_TO_CART' | translate }}
+          </button>
+        </div>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

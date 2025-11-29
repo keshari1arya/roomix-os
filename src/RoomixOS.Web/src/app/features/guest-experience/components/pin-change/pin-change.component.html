@@ -1,0 +1,92 @@
+<div class="blank-layout-container justify-content-center align-items-center">
+  <div class="position-relative row w-100 h-100vh bg-gredient justify-content-center">
+    <div class="col-lg-4 d-flex align-items-center">
+      <mat-card class="cardWithShadow boxed-auth">
+        <mat-card-content>
+          <!-- Heading -->
+          <div class="text-center">{{ 'GUEST.PIN_CHANGE.TITLE' | translate }}</div>
+          
+          <form class="m-t-30 pin-form" [formGroup]="pinChangeForm" (ngSubmit)="onSubmit()">
+            <!-- Current PIN Field -->
+            <mat-form-field appearance="outline" class="w-100 m-b-16" color="primary">
+              <mat-label>{{ 'GUEST.PIN_CHANGE.CURRENT_PIN' | translate }}</mat-label>
+              <input 
+                matInput 
+                formControlName="currentPin" 
+                type="password"
+                placeholder="{{ 'GUEST.PIN_CHANGE.PIN_PLACEHOLDER' | translate }}"
+                maxlength="4"
+                autocomplete="off"
+                (keypress)="onKeyPress($event)"
+                (input)="onPinInput($event, 'currentPin')">
+              <mat-error *ngIf="currentPin?.hasError('required')">
+                {{ 'GUEST.PIN_CHANGE.CURRENT_PIN_REQUIRED' | translate }}
+              </mat-error>
+              <mat-error *ngIf="currentPin?.hasError('pattern')">
+                {{ 'GUEST.PIN_CHANGE.PIN_FORMAT' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <!-- New PIN Field -->
+            <mat-form-field appearance="outline" class="w-100 m-b-16" color="primary">
+              <mat-label>{{ 'GUEST.PIN_CHANGE.NEW_PIN' | translate }}</mat-label>
+              <input 
+                matInput 
+                formControlName="newPin" 
+                type="password"
+                placeholder="{{ 'GUEST.PIN_CHANGE.PIN_PLACEHOLDER' | translate }}"
+                maxlength="4"
+                autocomplete="off"
+                (keypress)="onKeyPress($event)"
+                (input)="onPinInput($event, 'newPin')">
+              <mat-error *ngIf="newPin?.hasError('required')">
+                {{ 'GUEST.PIN_CHANGE.NEW_PIN_REQUIRED' | translate }}
+              </mat-error>
+              <mat-error *ngIf="newPin?.hasError('pattern')">
+                {{ 'GUEST.PIN_CHANGE.PIN_FORMAT' | translate }}
+              </mat-error>
+              <mat-error *ngIf="pinChangeForm.hasError('samePin') && newPin?.touched">
+                {{ 'GUEST.PIN_CHANGE.SAME_PIN_ERROR' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Confirm PIN Field -->
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <mat-label>{{ 'GUEST.PIN_CHANGE.CONFIRM_PIN' | translate }}</mat-label>
+              <input 
+                matInput 
+                formControlName="confirmPin" 
+                type="password"
+                placeholder="{{ 'GUEST.PIN_CHANGE.PIN_PLACEHOLDER' | translate }}"
+                maxlength="4"
+                autocomplete="off"
+                (keypress)="onKeyPress($event)"
+                (input)="onPinInput($event, 'confirmPin')">
+              <mat-error *ngIf="confirmPin?.hasError('required')">
+                {{ 'GUEST.PIN_CHANGE.CONFIRM_PIN_REQUIRED' | translate }}
+              </mat-error>
+              <mat-error *ngIf="confirmPin?.hasError('pattern')">
+                {{ 'GUEST.PIN_CHANGE.PIN_FORMAT' | translate }}
+              </mat-error>
+              <mat-error *ngIf="pinChangeForm.hasError('pinMismatch') && confirmPin?.touched">
+                {{ 'GUEST.PIN_CHANGE.PIN_MISMATCH' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <button 
+              mat-flat-button 
+              color="primary" 
+              type="submit"
+              [disabled]="pinChangeForm.invalid || (isLoading$ | async)"
+              class="validate-button w-100">
+              <mat-spinner *ngIf="isLoading$ | async" diameter="20"></mat-spinner>
+              <mat-icon *ngIf="!(isLoading$ | async)">lock_reset</mat-icon>
+              {{ 'GUEST.PIN_CHANGE.CHANGE_BUTTON' | translate }}
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+

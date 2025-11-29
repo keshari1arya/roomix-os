@@ -1,0 +1,276 @@
+<!-- Dialog Header -->
+<div class="d-flex align-items-center justify-content-between m-b-16 p-x-24 p-t-16">
+  <div class="d-flex align-items-center gap-8">
+    @if (isSuccess) {
+      <mat-icon class="text-success">check_circle</mat-icon>
+    } @else {
+      <mat-icon class="text-error">error</mat-icon>
+    }
+    <h3 class="m-0">
+      {{ (isSuccess ? 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.SUCCESS_TITLE' : 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.FAILURE_TITLE') | translate }}
+    </h3>
+  </div>
+  <button mat-icon-button (click)="close()" class="d-flex justify-content-center">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="p-x-24 p-b-24">
+  <!-- Summary Message -->
+  <mat-card class="cardWithShadow b-1 rounded m-b-20" [ngClass]="isSuccess ? 'bg-light-success' : 'bg-light-error'">
+    <mat-card-content class="p-16">
+      <p class="f-s-14 f-w-500 m-0">{{ data.message }}</p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Statistics Section -->
+  <mat-card class="cardWithShadow b-1 rounded m-b-20">
+    <mat-card-content class="p-24">
+      <label class="f-s-14 f-w-600 m-b-16 d-block">
+        {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.STATISTICS_TITLE' | translate }}
+      </label>
+
+      <div class="row">
+        <div class="col-md-6 m-b-16">
+          <div class="cardWithShadow b-1 rounded bg-light-primary p-16 h-100">
+            <div class="d-flex align-items-center gap-8 m-b-12">
+              <mat-icon class="text-primary icon-20">restaurant_menu</mat-icon>
+              <span class="f-w-500 f-s-14">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.MENUS' | translate }}
+              </span>
+            </div>
+            <div class="d-flex flex-column gap-8">
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.CREATED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.menusCreated ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.UPDATED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.menusUpdated ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.SKIPPED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.menusSkipped ?? 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 m-b-16">
+          <div class="cardWithShadow b-1 rounded bg-light-info p-16 h-100">
+            <div class="d-flex align-items-center gap-8 m-b-12">
+              <mat-icon class="text-info icon-20">category</mat-icon>
+              <span class="f-w-500 f-s-14">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.CATEGORIES' | translate }}
+              </span>
+            </div>
+            <div class="d-flex flex-column gap-8">
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.CREATED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.categoriesCreated ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.UPDATED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.categoriesUpdated ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.SKIPPED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.categoriesSkipped ?? 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 m-b-16">
+          <div class="cardWithShadow b-1 rounded bg-light-warning p-16 h-100">
+            <div class="d-flex align-items-center gap-8 m-b-12">
+              <mat-icon class="text-warning icon-20">fastfood</mat-icon>
+              <span class="f-w-500 f-s-14">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.ITEMS' | translate }}
+              </span>
+            </div>
+            <div class="d-flex flex-column gap-8">
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.CREATED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.itemsCreated ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.UPDATED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.itemsUpdated ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.SKIPPED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.itemsSkipped ?? 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 m-b-16">
+          <div class="cardWithShadow b-1 rounded bg-light-success p-16 h-100">
+            <div class="d-flex align-items-center gap-8 m-b-12">
+              <mat-icon class="text-success icon-20">summarize</mat-icon>
+              <span class="f-w-500 f-s-14">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.TOTALS' | translate }}
+              </span>
+            </div>
+            <div class="d-flex flex-column gap-8">
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.TOTAL_PROCESSED' | translate }}
+                </span>
+                <span class="f-w-500">{{ data.statistics?.totalProcessed ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.TOTAL_ERRORS' | translate }}
+                </span>
+                <span class="f-w-500 text-error">{{ data.statistics?.totalErrors ?? 0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between f-s-13">
+                <span class="text-muted">
+                  {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.TOTAL_WARNINGS' | translate }}
+                </span>
+                <span class="f-w-500 text-warning">{{ data.statistics?.totalWarnings ?? 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Errors Section -->
+  @if (hasErrors) {
+    <div class="m-b-20">
+      <mat-expansion-panel [expanded]="true" class="cardWithShadow">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="d-flex align-items-center gap-8">
+            <mat-icon class="text-error icon-20">error</mat-icon>
+            <span>
+              {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.ERRORS_TITLE' | translate:{count: data.errors!.length} }}
+            </span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="data.errors!" class="w-100">
+            <ng-container matColumnDef="rowNumber">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.ROW' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let error" class="f-s-13">{{ error.rowNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="sheetName">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.SHEET' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let error" class="f-s-13">{{ error.sheetName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="field">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.FIELD' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let error" class="f-s-13">{{ error.field }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="errorMessage">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.ERROR_MESSAGE' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let error" class="f-s-13 text-error f-w-500">{{ error.errorMessage }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="value">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.VALUE' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let error" class="f-s-12 text-muted font-monospace">{{ error.value }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="errorColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: errorColumns;" class="hover-row"></tr>
+          </table>
+        </div>
+      </mat-expansion-panel>
+    </div>
+  }
+
+  <!-- Warnings Section -->
+  @if (hasWarnings) {
+    <div class="m-b-20">
+      <mat-expansion-panel class="cardWithShadow">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="d-flex align-items-center gap-8">
+            <mat-icon class="text-warning icon-20">warning</mat-icon>
+            <span>
+              {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.WARNINGS_TITLE' | translate:{count: data.warnings!.length} }}
+            </span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="data.warnings!" class="w-100">
+            <ng-container matColumnDef="rowNumber">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.ROW' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let warning" class="f-s-13">{{ warning.rowNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="sheetName">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.SHEET' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let warning" class="f-s-13">{{ warning.sheetName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="field">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.FIELD' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let warning" class="f-s-13">{{ warning.field }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="warningMessage">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600">
+                {{ 'RESTAURANT.ADMIN.MENUS.BULK_UPLOAD.RESULTS.WARNING_MESSAGE' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let warning" class="f-s-13 text-warning">{{ warning.warningMessage }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="warningColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: warningColumns;" class="hover-row"></tr>
+          </table>
+        </div>
+      </mat-expansion-panel>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-divider></mat-divider>
+<mat-dialog-actions class="p-16">
+  <button mat-flat-button color="primary" (click)="close()">
+    {{ 'COMMON.CLOSE' | translate }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "http://localhost:5263/swagger/v1/swagger.json",
+  "output": "src/app/api-client",
+  "ignoreUnusedModels": false,
+  "services": true,
+  "apiService": "Api",
+  "indexFile": true,
+  "comment": "Update input URL based on environment: dev=http://localhost:5263, prod=https://api.roomixos.com"
+}

@@ -1,0 +1,349 @@
+<div>
+    <form [formGroup]="treatmentForm" (ngSubmit)="onSubmit()">
+        <div class="row">
+            <div class="col-lg-8">
+                <mat-card class="cardWithShadow b-1 rounded p-30">
+                    <h4 Ctitle>General</h4>
+                    <mat-label class="f-s-14 f-w-600 m-b-8 d-block m-t-20">Treatment Name <span
+                            class="text-error">*</span></mat-label>
+                    <mat-form-field appearance="outline" class="w-100 p-0" color="primary">
+                        <input type="text" matInput placeholder="Treatment name" formControlName="name" />
+                        <mat-hint class="f-s-12">A treatment name is required and recommended to be unique.
+                        </mat-hint>
+                    </mat-form-field>
+
+                    <div class="f-s-14 f-w-600 m-b-8 d-block m-t-20">Description</div>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <textarea matInput placeholder="Treatment description" formControlName="description"
+                            rows="4"></textarea>
+                        <mat-hint class="f-s-12">Set a description to the treatment for better visibility.
+                        </mat-hint>
+                    </mat-form-field>
+                </mat-card>
+
+                <!-- Treatment Images Section -->
+                <mat-card class="cardWithShadow b-1 rounded p-30 m-t-24">
+                    <div class="p-16 bg-light-info rounded m-b-20">
+                        <h5 class="f-s-14 text-info d-flex align-items-center f-w-600">
+                            <i-tabler name="photo" class="icon-20 m-r-8 d-flex"></i-tabler>
+                            Treatment Images
+                        </h5>
+                    </div>
+
+                    <!-- Primary Image -->
+                    <div class="m-b-24">
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            Primary Image
+                        </mat-label>
+                        <p class="f-s-12 text-muted m-b-12">This image will be displayed as the main treatment image</p>
+
+                        <app-asset-upload 
+                            [config]="primaryImageConfig" 
+                            [existingImageUrl]="primaryImageUrl"
+                            (assetUploaded)="onPrimaryImageUploaded($event)"
+                            (assetRemoved)="onPrimaryImageRemoved()">
+                        </app-asset-upload>
+                    </div>
+
+                    <!-- Additional Images -->
+                    <div class="m-b-16">
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            Additional Images
+                        </mat-label>
+                        <p class="f-s-12 text-muted m-b-12">Add multiple images to showcase the treatment</p>
+
+                        <!-- Existing Images Gallery -->
+                        @if (existingImages.length > 0) {
+                        <div class="existing-images-grid m-b-16">
+                            @for (image of existingImages; track image.id) {
+                            <div class="image-item position-relative">
+                                <img [src]="image.url || ''"
+                                    [alt]="'Treatment image ' + image.id" class="existing-image"
+                                    (error)="handleImageError($event)">
+                                <div class="image-overlay">
+                                    @if (!image.isPrimary && uploadedImageAssetIds.includes(image.id)) {
+                                    <button mat-icon-button (click)="setPrimaryImage(image.id)"
+                                        matTooltip="Set as primary" class="overlay-btn">
+                                        <i-tabler name="star"></i-tabler>
+                                    </button>
+                                    }
+                                    @if (image.isPrimary) {
+                                    <button mat-icon-button matTooltip="Primary image" class="overlay-btn primary-btn">
+                                        <i-tabler name="star-filled"></i-tabler>
+                                    </button>
+                                    }
+                                    <button mat-icon-button (click)="removeImage(image.id)" matTooltip="Remove image"
+                                        class="overlay-btn remove-btn">
+                                        <i-tabler name="x"></i-tabler>
+                                    </button>
+                                </div>
+                                @if (image.isPrimary) {
+                                <span class="primary-badge">Primary</span>
+                                }
+                            </div>
+                            }
+                        </div>
+                        }
+
+                        <!-- Upload Additional Image Button -->
+                        <div class="m-b-16">
+                            <app-asset-upload [config]="additionalImageConfig"
+                                (assetUploaded)="onAdditionalImageUploaded($event)"
+                                (assetRemoved)="removeLastUploadedImage()">
+                            </app-asset-upload>
+                        </div>
+
+                        <!-- Recently Uploaded Images (Preview) -->
+                        @if (uploadedImageAssetIds.length > (existingImages.length)) {
+                        <div class="uploaded-images-list m-t-16">
+                            <p class="f-s-12 text-muted m-b-8">
+                                <i-tabler name="info-circle" class="icon-14"></i-tabler>
+                                {{ uploadedImageAssetIds.length - existingImages.length }} new image(s) ready to save
+                            </p>
+                        </div>
+                        }
+                    </div>
+                </mat-card>
+
+                <mat-card class="cardWithShadow b-1 rounded p-30 m-t-24">
+                    <h4 Ctitle>Treatment Details</h4>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <mat-label class="f-s-14 f-w-600 m-b-8 d-block m-t-20">Duration (minutes) <span
+                                    class="text-error">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="w-100">
+                                <input type="number" matInput placeholder="Duration"
+                                    formControlName="durationMinutes" />
+                                <mat-hint class="f-s-12">
+                                    Duration must be a multiple of 15 minutes (e.g., 15, 30, 45, 60, 90, 120, 180 minutes). Maximum: 180 minutes (3 hours).
+                                </mat-hint>
+                                @if (treatmentForm.get('durationMinutes')?.hasError('spaDurationAlignment')) {
+                                <mat-error class="f-s-12">
+                                    Duration must be a multiple of 15 minutes (e.g., 15, 30, 45, 60 minutes).
+                                </mat-error>
+                                }
+                            </mat-form-field>
+                        </div>
+                        <div class="col-lg-6">
+                            <mat-label class="f-s-14 f-w-600 m-b-8 d-block m-t-20">Treatment Type <span
+                                    class="text-error">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-select formControlName="treatmentType" disableOptionCentering
+                                    placeholder="Treatment Type">
+                                    @for (type of treatmentTypes; track type) {
+                                    <mat-option [value]="type.value">
+                                        {{ type.label }}
+                                    </mat-option>
+                                    }
+                                </mat-select>
+                                <mat-hint class="f-s-12">Select the type of treatment.</mat-hint>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </mat-card>
+
+                <mat-card class="cardWithShadow b-1 rounded p-30 m-t-24">
+                    <h4 Ctitle>Pricing</h4>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <mat-label class="f-s-14 f-w-600 m-b-8 d-block m-t-20">Base Price <span
+                                    class="text-error">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="w-100 p-0" color="primary">
+                                <input type="number" formControlName="basePrice" placeholder="Base Price" matInput />
+                                <mat-hint class="f-s-12">Set the treatment base price.</mat-hint>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </mat-card>
+            </div>
+
+            <div class="col-lg-4">
+                <mat-card class="cardWithShadow b-1 rounded p-30">
+                    <div class="d-flex justify-content-between">
+                        <h4 Ctitle>Status</h4>
+                        <div class="cards-circle">
+                            <tabler-icon name="home" class="theme-icon"></tabler-icon>
+                        </div>
+                    </div>
+
+                    <mat-form-field appearance="outline" class="w-100 m-t-20">
+                        <mat-select formControlName="isActive" disableOptionCentering placeholder="Select status">
+                            @for (status of treatmentStatuses; track status) {
+                            <mat-option [value]="status.value">
+                                {{ status.label }}
+                            </mat-option>
+                            }
+                        </mat-select>
+                        <mat-hint>Set the treatment status.</mat-hint>
+                    </mat-form-field>
+                </mat-card>
+
+                <mat-card class="cardWithShadow b-1 rounded p-30 m-t-24">
+                    <h4 Ctitle>Treatment Summary</h4>
+                    <div class="f-s-14 f-w-600 m-b-8 d-block m-t-20">Name</div>
+                    <div class="f-s-12 text-muted m-b-16">{{ treatmentForm.get('name')?.value || 'Not specified' }}
+                    </div>
+
+                    <div class="f-s-14 f-w-600 m-b-8 d-block">Type</div>
+                    <div class="f-s-12 text-muted m-b-16">{{
+                        getTreatmentTypeName(treatmentForm.get('treatmentType')?.value) }}</div>
+
+                    <div class="f-s-14 f-w-600 m-b-8 d-block">Duration</div>
+                    <div class="f-s-12 text-muted m-b-16">{{ treatmentForm.get('durationMinutes')?.value || 0 }} minutes
+                    </div>
+
+                    <div class="f-s-14 f-w-600 m-b-8 d-block">Price</div>
+                    <div class="f-s-12 text-muted m-b-16">
+                        @if (hotelCurrency$ | async; as currency) {
+                        {{ currency }} {{ treatmentForm.get('basePrice')?.value || 0 }}
+                        }
+                    </div>
+
+                    <div class="f-s-14 f-w-600 m-b-8 d-block">Status</div>
+                    <div class="f-s-12" [class]="treatmentForm.get('isActive')?.value ? 'text-success' : 'text-danger'">
+                        {{ treatmentForm.get('isActive')?.value ? 'Active' : 'Inactive' }}
+                    </div>
+
+                    <div class="f-s-14 f-w-600 m-b-8 d-block m-t-16">Images</div>
+                    <div class="f-s-12 text-muted">
+                        Primary: {{ primaryImageAssetId ? 'Set' : 'Not set' }}<br>
+                        Additional: {{ uploadedImageAssetIds.length + existingImages.length }} image(s)
+                    </div>
+                </mat-card>
+            </div>
+        </div>
+
+        <div class="d-flex gap-20 m-t-24">
+            <button mat-flat-button color="primary" type="submit" [disabled]="loading || treatmentForm.invalid">
+                @if (!loading) {
+                <i-tabler name="check" class="m-r-8"></i-tabler>
+                } @else {
+                <mat-spinner diameter="20" class="m-r-8"></mat-spinner>
+                }
+                {{ isEditMode ? "Update Treatment" : "Create Treatment" }}
+            </button>
+            <button mat-button class="b-1 border-error text-error" type="button" (click)="onCancel()">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+<style scoped>
+    .existing-images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .image-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+        background: #f5f5f5;
+    }
+
+    .existing-image {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .image-item:hover .image-overlay {
+        opacity: 1;
+    }
+
+    .overlay-btn {
+        color: white !important;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .overlay-btn.primary-btn {
+        color: #ffc107 !important;
+    }
+
+    .overlay-btn.remove-btn:hover {
+        background: rgba(244, 67, 54, 0.8);
+    }
+
+    .primary-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #4CAF50;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        z-index: 1;
+    }
+
+    .uploaded-images-list {
+        padding: 12px;
+        background: #f5f5f5;
+        border-radius: 4px;
+    }
+
+    .m-r-8 {
+        margin-right: 8px;
+    }
+
+    .m-t-24 {
+        margin-top: 24px;
+    }
+
+    .m-t-16 {
+        margin-top: 16px;
+    }
+
+    .m-b-16 {
+        margin-bottom: 16px;
+    }
+
+    .m-b-20 {
+        margin-bottom: 20px;
+    }
+
+    .m-b-24 {
+        margin-bottom: 24px;
+    }
+
+    .m-b-8 {
+        margin-bottom: 8px;
+    }
+
+    .m-b-12 {
+        margin-bottom: 12px;
+    }
+
+    .m-t-8 {
+        margin-top: 8px;
+    }
+
+    .position-relative {
+        position: relative;
+    }
+
+    .d-inline-block {
+        display: inline-block;
+    }
+</style>

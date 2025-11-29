@@ -1,0 +1,258 @@
+name: Build and Push to ECR
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - master-test
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  DOTNET_VERSION: '9.0.x'
+  NODE_VERSION: '20'
+
+jobs:
+  generate-api-spec:
+    name: Generate OpenAPI Specification
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache .NET dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Generate OpenAPI specification
+        run: |
+          chmod +x scripts/generate-api-spec.sh
+          ./scripts/generate-api-spec.sh
+
+      - name: Validate OpenAPI spec
+        run: |
+          if [ ! -f "src/RoomixOS.Web/src/assets/api-specs/openapi.json" ]; then
+            echo "❌ Error: OpenAPI spec file not found"
+            exit 1
+          fi
+          echo "✅ OpenAPI spec generated successfully"
+
+      - name: Upload OpenAPI spec artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-spec
+          path: src/RoomixOS.Web/src/assets/api-specs/openapi.json
+          retention-days: 1
+
+  build-and-push-api:
+    name: Build and Push API Image
+    runs-on: ubuntu-latest
+    needs: generate-api-spec
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Get ECR repository URL
+        id: ecr-api
+        run: |
+          # Get repository URL from terraform output or use default pattern
+          REPO_NAME="${ECR_API_REPO:-roomixos-api}"
+          REGISTRY_ID=$(aws ecr describe-repositories --repository-names $REPO_NAME --region ${{ env.AWS_REGION }} --query 'repositories[0].registryId' --output text 2>/dev/null || echo "")
+          if [ -z "$REGISTRY_ID" ] || [ "$REGISTRY_ID" = "None" ]; then
+            echo "⚠️  Repository may not exist, will try to create or use provided ECR URL"
+          fi
+          echo "repository=${{ secrets.ECR_API_REPO_URL }}" >> $GITHUB_OUTPUT
+        continue-on-error: true
+
+      - name: Build API Docker image
+        run: |
+          docker build \
+            -f src/RoomixOS.Api/Dockerfile \
+            -t roomixos-api:latest \
+            .
+
+      - name: Tag API image
+        run: |
+          ECR_URI="${{ secrets.ECR_API_REPO_URL }}"
+          if [ -z "$ECR_URI" ]; then
+            echo "❌ Error: ECR_API_REPO_URL secret not set"
+            exit 1
+          fi
+          docker tag roomixos-api:latest ${ECR_URI}:latest
+          docker tag roomixos-api:latest ${ECR_URI}:${{ github.sha }}
+
+      - name: Push API image to ECR
+        run: |
+          ECR_URI="${{ secrets.ECR_API_REPO_URL }}"
+          docker push ${ECR_URI}:latest
+          docker push ${ECR_URI}:${{ github.sha }}
+
+  build-and-push-frontend:
+    name: Build and Push Frontend Image
+    runs-on: ubuntu-latest
+    needs: generate-api-spec
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download OpenAPI spec artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: openapi-spec
+          path: src/RoomixOS.Web/src/assets/api-specs/
+
+      - name: Verify OpenAPI spec exists
+        run: |
+          if [ ! -f "src/RoomixOS.Web/src/assets/api-specs/openapi.json" ]; then
+            echo "❌ Error: OpenAPI spec file not found after download"
+            exit 1
+          fi
+          echo "✅ OpenAPI spec verified"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'yarn'
+          cache-dependency-path: src/RoomixOS.Web/yarn.lock
+
+      - name: Build Frontend Docker image
+        run: |
+          docker build \
+            -f src/RoomixOS.Web/Dockerfile \
+            -t roomixos-ui:latest \
+            src/RoomixOS.Web/
+
+      - name: Tag Frontend image
+        run: |
+          ECR_URI="${{ secrets.ECR_UI_REPO_URL }}"
+          if [ -z "$ECR_URI" ]; then
+            echo "❌ Error: ECR_UI_REPO_URL secret not set"
+            exit 1
+          fi
+          docker tag roomixos-ui:latest ${ECR_URI}:latest
+          docker tag roomixos-ui:latest ${ECR_URI}:${{ github.sha }}
+
+      - name: Push Frontend image to ECR
+        run: |
+          ECR_URI="${{ secrets.ECR_UI_REPO_URL }}"
+          docker push ${ECR_URI}:latest
+          docker push ${ECR_URI}:${{ github.sha }}
+
+  # Deployment job - COMMENTED OUT: Will deploy manually via CLI/SSH
+  # Uncomment when ready to enable automated deployment
+  # deploy-to-ec2:
+  #   name: Deploy to EC2
+  #   runs-on: ubuntu-latest
+  #   needs: [build-and-push-api, build-and-push-frontend]
+  #   environment:
+  #     name: production
+  #   if: github.event_name != 'workflow_dispatch' || github.event.inputs.deploy == 'true'
+  #   
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
+  #
+  #     - name: Configure AWS credentials
+  #       uses: aws-actions/configure-aws-credentials@v4
+  #       with:
+  #         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  #         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  #         aws-region: ${{ env.AWS_REGION }}
+  #
+  #     - name: Setup SSH key
+  #       run: |
+  #         mkdir -p ~/.ssh
+  #         echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+  #         chmod 600 ~/.ssh/deploy_key
+  #         ssh-keyscan -H ${{ secrets.EC2_SERVER_IP }} >> ~/.ssh/known_hosts
+  #
+  #     - name: Deploy to EC2
+  #       run: |
+  #         SSH_KEY="~/.ssh/deploy_key"
+  #         SERVER_IP="${{ secrets.EC2_SERVER_IP }}"
+  #         AWS_REGION="${{ env.AWS_REGION }}"
+  #         
+  #         # Login to ECR on server and pull images
+  #         ssh -i $SSH_KEY -o StrictHostKeyChecking=no ubuntu@$SERVER_IP << EOF
+  #           set -e
+  #           echo "🔐 Logging into ECR..."
+  #           aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin ${{ secrets.ECR_REGISTRY }}
+  #           
+  #           echo "📥 Pulling latest images..."
+  #           docker pull ${{ secrets.ECR_API_REPO_URL }}:latest || true
+  #           docker pull ${{ secrets.ECR_UI_REPO_URL }}:latest || true
+  #           
+  #           echo "🔄 Restarting services..."
+  #           cd /opt/roomixos
+  #           
+  #           # Update docker-compose to use latest images
+  #           if [ -f docker-compose.yml ]; then
+  #             docker-compose down
+  #             docker-compose pull
+  #             docker-compose up -d
+  #             
+  #             echo "⏳ Waiting for services to start..."
+  #             sleep 10
+  #             
+  #             echo "✅ Deployment completed!"
+  #             docker-compose ps
+  #           else
+  #             echo "⚠️  docker-compose.yml not found, using manual deployment script"
+  #             /usr/local/bin/deploy-roomixos.sh || true
+  #           fi
+  #         EOF
+  #
+  #     - name: Verify deployment
+  #       run: |
+  #         SERVER_IP="${{ secrets.EC2_SERVER_IP }}"
+  #         SSH_KEY="~/.ssh/deploy_key"
+  #         
+  #         echo "🔍 Verifying deployment health..."
+  #         ssh -i $SSH_KEY -o StrictHostKeyChecking=no ubuntu@$SERVER_IP << EOF
+  #           # Check API health
+  #           if curl -f http://localhost:8080/health > /dev/null 2>&1; then
+  #             echo "✅ API is healthy"
+  #           else
+  #             echo "⚠️  API health check failed"
+  #           fi
+  #           
+  #           # Check containers
+  #           echo "📊 Container status:"
+  #           docker ps --format "table {{.Names}}\t{{.Status}}"
+  #         EOF

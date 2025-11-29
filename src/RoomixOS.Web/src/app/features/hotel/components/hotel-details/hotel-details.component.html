@@ -1,0 +1,341 @@
+<div class="profileContent">
+  <div class="profileCard">
+    <mat-card class="cardWithShadow overflow-hidden">
+      <!-- Loading State -->
+      <!-- @if (loading$ | async) {
+        <div class="d-flex justify-content-center align-items-center p-4">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+      } -->
+
+      <!-- Error State -->
+      @if (error$ | async; as error) {
+      <div class="alert alert-danger m-3">
+        <h5>Error Loading Hotel</h5>
+        <p>{{ error }}</p>
+        <button mat-button color="primary" (click)="onBackToList()">
+          <tabler-icon name="arrow-left" class="m-r-8"></tabler-icon>
+          Back to Hotels
+        </button>
+      </div>
+      }
+
+      <!-- Hotel Details -->
+      @if (hotel$ | async; as hotel) {
+      <!-- Cover Image -->
+      <img mat-card-image src="assets/images/backgrounds/profilebg.jpg" alt="Hotel Cover" class="w-100" />
+
+      <div class="row align-items-center">
+        <div class="col-lg-4 order-1">
+          <div class="d-flex align-items-center justify-content-around m-24">
+            <div class="text-center">
+              <tabler-icon class="icon-20 m-b-4" name="building"></tabler-icon>
+              <h6 class="mb-0 f-s-21 f-w-500">{{ totalRoomsCount$ | async }}</h6>
+              <p class="m-y-0 f-s-14">Total Rooms</p>
+            </div>
+            <div class="text-center">
+              <tabler-icon class="icon-20 m-b-4" name="users"></tabler-icon>
+              <h6 class="mb-0 f-s-21 f-w-500">{{ occupiedRoomsCount$ | async }}</h6>
+              <p class="m-y-0 f-s-14">Occupied</p>
+            </div>
+            <div class="text-center">
+              <tabler-icon class="icon-20 m-b-4" name="settings"></tabler-icon>
+              <h6 class="mb-0 f-s-21 f-w-500">{{ getServiceCount(hotel) }}</h6>
+              <p class="m-y-0 f-s-14">Services</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 order-2">
+          <div class="profile-img-container text-center m-t--48">
+            <div class="profile-border-bg d-flex align-items-center justify-content-center rounded-circle m-x-auto">
+              <div class="profile-border d-flex align-items-center justify-content-center rounded-circle">
+                <img [src]="hotel.logoUrl || 'assets/images/logos/default-hotel-logo.png'"
+                  class="profile-pic rounded-circle w-100 h-100 object-cover" alt="hotel" />
+              </div>
+            </div>
+            <div class="text-center m-t-2">
+              <h4 class="f-s-18 f-w-600">{{ hotel.name }}</h4>
+              <p class="m-y-0">{{ getHotelTypeDisplayName(hotel.type) }}</p>
+              <mat-chip [class]="'status-' + getHotelStatusColor(hotel.status)">
+                {{ getHotelStatusDisplayName(hotel.status) }}
+              </mat-chip>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 order-3">
+          <div class="d-flex align-items-center justify-content-center gap-16 social-btns m-y-16">
+            <button mat-mini-fab class="bg-primary text-white icon-32" aria-label="Edit hotel">
+              <i-tabler class="icon-18 d-flex" name="edit" (click)="onEditHotel(hotel)"></i-tabler>
+            </button>
+            <button mat-mini-fab class="bg-secondary text-white icon-32" aria-label="View rooms"
+              (click)="onManageRooms(hotel)">
+              <i-tabler class="icon-18 d-flex" name="bed"></i-tabler>
+            </button>
+            <button mat-mini-fab class="bg-error text-white icon-32" aria-label="Back to list" (click)="onBackToList()">
+              <i-tabler class="icon-18 d-flex" name="arrow-left"></i-tabler>
+            </button>
+            <button mat-flat-button (click)="onAddRoom(hotel)">
+              <i-tabler name="plus" class="m-r-8"></i-tabler>
+              Add Room
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="profileTabs m-t-16">
+        <mat-tab-group [(selectedIndex)]="selectedTab" mat-stretch-tabs="false" mat-align-tabs="end">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <tabler-icon name="info-circle" class="m-r-8 icon-20"></tabler-icon>
+              Overview
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <tabler-icon name="bed" class="m-r-8 icon-20"></tabler-icon>
+              Rooms
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <tabler-icon name="qr-code" class="m-r-8 icon-20"></tabler-icon>
+              QR Codes
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <tabler-icon name="users" class="m-r-8 icon-20"></tabler-icon>
+              Guests
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <tabler-icon name="settings" class="m-r-8 icon-20"></tabler-icon>
+              Services
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <tabler-icon name="photo" class="m-r-8 icon-20"></tabler-icon>
+              Gallery
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
+      </div>
+      }
+    </mat-card>
+    @if (hotel$ | async; as hotel) {
+    <div class="tabContent">
+      @switch (selectedTab) {
+      @case (0) {
+      <div>
+        <mat-card class="cardWithShadow m-3">
+          <mat-card-header>
+            <mat-card-title>Hotel Overview</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="row">
+              <div class="col-md-6">
+                <h6>Basic Information</h6>
+                <p><strong>Name:</strong> {{ (hotel$ | async)?.name }}</p>
+                <p><strong>Code:</strong> {{ (hotel$ | async)?.code }}</p>
+                <p><strong>Type:</strong> {{ (hotel$ | async) ? getHotelTypeDisplayName((hotel$ | async)!.type) : '' }}
+                </p>
+                <p><strong>Status:</strong>
+                  @if (hotel$ | async; as hotel) {
+                  <mat-chip [class]="'status-' + getHotelStatusColor(hotel.status)">
+                    {{ getHotelStatusDisplayName(hotel.status) }}
+                  </mat-chip>
+                  }
+                </p>
+                <p><strong>Star Rating:</strong> {{ (hotel$ | async)?.starRating }} ⭐</p>
+                <p><strong>Description:</strong> {{ (hotel$ | async)?.description || 'No description available' }}</p>
+              </div>
+              <div class="col-md-6">
+                <h6>Contact Information</h6>
+                <p><strong>Email:</strong> {{ (hotel$ | async)?.email || 'Not provided' }}</p>
+                <p><strong>Phone:</strong> {{ (hotel$ | async)?.phone || 'Not provided' }}</p>
+                <p><strong>Phone 2:</strong> {{ (hotel$ | async)?.phone2 || 'Not provided' }}</p>
+                <p><strong>Manager:</strong> {{ (hotel$ | async)?.managerName || 'Not assigned' }}</p>
+                <p><strong>Manager Email:</strong> {{ (hotel$ | async)?.managerEmail || 'Not provided' }}</p>
+                <p><strong>Manager Phone:</strong> {{ (hotel$ | async)?.managerPhone || 'Not provided' }}</p>
+              </div>
+            </div>
+            <div class="row mt-3">
+              <div class="col-12">
+                <h6>Address</h6>
+                @if (hotel$ | async; as hotel) {
+                <p>{{ getFullAddress(hotel) }}</p>
+                }
+                <p><strong>Timezone:</strong> {{ (hotel$ | async)?.timeZone || 'Not set' }}</p>
+                <p><strong>Currency:</strong> {{ (hotel$ | async)?.currency || 'Not set' }}</p>
+              </div>
+            </div>
+            <div class="row mt-3">
+              <div class="col-md-6">
+                <h6>Check-in/Check-out Times</h6>
+                <p><strong>Check-in:</strong> {{ (hotel$ | async)?.checkInTimeFormatted || (hotel$ | async)?.checkInTime
+                  }}</p>
+                <p><strong>Check-out:</strong> {{ (hotel$ | async)?.checkOutTimeFormatted || (hotel$ |
+                  async)?.checkOutTime }}</p>
+              </div>
+              <div class="col-md-6">
+                <h6>Room Statistics</h6>
+                <p><strong>Total Rooms:</strong> {{ (hotel$ | async)?.totalRooms || 0 }}</p>
+                <p><strong>Available Rooms:</strong> {{ (hotel$ | async)?.availableRooms || 0 }}</p>
+                <p><strong>Occupied Rooms:</strong> {{ (hotel$ | async)?.occupiedRooms || 0 }}</p>
+                <p><strong>Occupancy Rate:</strong> {{ (hotel$ | async)?.occupancyRate || 0 }}%</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      }
+      @case (1) {
+      <div>
+
+        <!-- Room Management -->
+        <app-room-list [hotelId]="hotel.id" class="m-3"></app-room-list>
+      </div>
+      }
+      @case (2) {
+      <div>
+        <mat-card class="cardWithShadow m-3">
+          <mat-card-header>
+            <mat-card-title>QR Code Management</mat-card-title>
+            <mat-card-subtitle>Manage QR codes for all rooms in this hotel</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="row">
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6>Bulk QR Code Operations</h6>
+                  <div class="d-flex gap-2">
+                    <button mat-raised-button color="primary" (click)="onGenerateAllQRCodes(hotel)"
+                      [disabled]="bulkOperationInProgress !== null">
+                      <ng-container *ngIf="bulkOperationInProgress === 'generate'; else generateIcon">
+                        <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                      </ng-container>
+                      <ng-template #generateIcon>
+                        <tabler-icon name="qr-code" class="m-r-8 icon-16"></tabler-icon>
+                      </ng-template>
+                      <span>Generate All QR Codes</span>
+                    </button>
+                    <button mat-raised-button color="accent" (click)="onRegenerateAllQRCodes(hotel)"
+                      [disabled]="bulkOperationInProgress !== null">
+                      <ng-container *ngIf="bulkOperationInProgress === 'regenerate'; else regenerateIcon">
+                        <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                      </ng-container>
+                      <ng-template #regenerateIcon>
+                        <tabler-icon name="refresh" class="m-r-8 icon-16"></tabler-icon>
+                      </ng-template>
+                      <span>Regenerate All</span>
+                    </button>
+                    <button mat-raised-button color="warn" (click)="onRevokeAllQRCodes(hotel)"
+                      [disabled]="bulkOperationInProgress !== null">
+                      <ng-container *ngIf="bulkOperationInProgress === 'revoke'; else revokeIcon">
+                        <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                      </ng-container>
+                      <ng-template #revokeIcon>
+                        <tabler-icon name="block" class="m-r-8 icon-16"></tabler-icon>
+                      </ng-template>
+                      <span>Revoke All</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="text-muted">Use bulk operations to manage QR codes for all rooms at once. Individual room QR
+                  codes can be managed from the Rooms tab.</p>
+                @if (lastBulkResult) {
+                <div class="bulk-result-summary">
+                  <div class="d-flex flex-column gap-4">
+                    <div>
+                      <span class="f-w-600">Last operation:</span>
+                      <span class="text-capitalize">{{ lastBulkResult.operation }}</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-16">
+                      @if (lastBulkResult) {
+                      <div>Updated: {{ lastBulkResult.successful ?? 0 }}</div>
+                      <div>Skipped: {{ lastBulkResult.skipped ?? 0 }}</div>
+                      <div>Failed: {{ lastBulkResult.failed ?? 0 }}</div>
+                      }
+                    </div>
+                  </div>
+                  <button mat-stroked-button color="primary" (click)="viewBulkResultDetails()">
+                    View Details
+                  </button>
+                </div>
+                }
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      }
+      @case (3) {
+      <div>
+        <!-- Guest Administration -->
+        <app-guest-administration class="m-3"></app-guest-administration>
+      </div>
+      }
+      @case (4) {
+      <div>
+        <mat-card class="cardWithShadow m-3">
+          <mat-card-header>
+            <mat-card-title>Hotel Services</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (hotel$ | async; as hotel) {
+            <div class="row">
+              @for (service of getServiceDepartmentsList(hotel.services); track service) {
+              <div class="col-md-6 mb-2">
+                <div class="d-flex align-items-center p-2 border rounded">
+                  <mat-icon class="m-r-8 text-success">check_circle</mat-icon>
+                  <span>{{ service }}</span>
+                </div>
+              </div>
+              }
+            </div>
+            @if (getServiceCount(hotel) === 0) {
+            <div class="text-center p-4">
+              <p class="text-muted">No services configured for this hotel.</p>
+              <button mat-flat-button color="primary">
+                <tabler-icon name="plus" class="m-r-8"></tabler-icon>
+                Add Services
+              </button>
+            </div>
+            }
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+      }
+      @case (5) {
+      <div>
+        <mat-card class="cardWithShadow m-3">
+          <mat-card-header>
+            <mat-card-title>Hotel Gallery</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="text-center p-4">
+              <tabler-icon name="photo" class="icon-48 text-muted mb-3"></tabler-icon>
+              <p class="text-muted">Hotel gallery will be implemented here.</p>
+              <button mat-flat-button color="primary">
+                <tabler-icon name="upload" class="m-r-8"></tabler-icon>
+                Upload Images
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      }
+      }
+    </div>
+    }
+  </div>
+</div>

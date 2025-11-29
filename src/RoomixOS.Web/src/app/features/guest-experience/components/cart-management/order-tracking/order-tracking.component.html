@@ -1,0 +1,128 @@
+<div class="order-tracking">
+  <!-- Header (only for standalone mode) -->
+  <mat-toolbar class="order-tracking-header" color="primary" *ngIf="isStandalone">
+    <button mat-icon-button (click)="onBackToOrders()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1 class="header-title">
+      <mat-icon>track_changes</mat-icon>
+      {{ 'GUEST.ORDER_TRACKING.TITLE' | translate }}
+    </h1>
+    <span class="spacer"></span>
+  </mat-toolbar>
+  
+  <!-- Current Order Status -->
+  <div class="mb-4" *ngIf="order || (orderDetails$ | async) as displayOrder">
+    <mat-card class="elevation-3 order-status-card">
+      <mat-card-header>
+        <mat-card-title class="mat-headline-6 text-center w-100">
+          <mat-icon class="display-1 text-success mb-2">check_circle</mat-icon>
+          <div>{{ 'GUEST.TRACKING.ORDER_PLACED' | translate }}</div>
+          <div class="mat-subtitle-2 text-muted mt-2">
+            {{ 'GUEST.TRACKING.ORDER_NUMBER' | translate }}: {{ (order || displayOrder)?.orderNumber || (order || displayOrder)?.orderId }}
+          </div>
+        </mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content class="text-center">
+        <div class="order-status-info mb-4">
+          <mat-chip [color]="getStatusColor((order || displayOrder)?.status)" class="status-chip mb-3">
+            <mat-icon class="me-2">{{ getStatusIcon((order || displayOrder)?.status) }}</mat-icon>
+            {{ (order || displayOrder)?.status || 'PENDING' }}
+          </mat-chip>
+          
+          <div class="status-message mb-3">
+            <p class="mat-body-1">{{ getDisplayMessage(order || displayOrder) }}</p>
+          </div>
+          
+          <div class="order-details">
+            <div class="row">
+              <div class="col-sm-6 mb-2">
+                <small class="text-muted d-block">{{ 'GUEST.TRACKING.ORDER_TIME' | translate }}</small>
+                <span class="mat-body-2">{{ (order || displayOrder)?.placedAt | date:'short' }}</span>
+              </div>
+              <div class="col-sm-6 mb-2">
+                <small class="text-muted d-block">{{ 'GUEST.TRACKING.ESTIMATED_READY' | translate }}</small>
+                <span class="mat-body-2">{{ getEstimatedTime(order || displayOrder) | date:'short' }}</span>
+              </div>
+              <div class="col-sm-6 mb-2" *ngIf="getRoomNumber(order || displayOrder)">
+                <small class="text-muted d-block">{{ 'GUEST.TRACKING.ROOM_NUMBER' | translate }}</small>
+                <span class="mat-body-2">{{ getRoomNumber(order || displayOrder) }}</span>
+              </div>
+              <div class="col-sm-6 mb-2">
+                <small class="text-muted d-block">{{ 'GUEST.TRACKING.TOTAL_AMOUNT' | translate }}</small>
+                <span class="mat-subtitle-2 text-primary">{{ (order || displayOrder)?.totalAmount | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="order-actions d-flex justify-content-center gap-3">
+          <button mat-button *ngIf="isStandalone" (click)="onBackToOrders()">
+            <mat-icon class="me-1">list</mat-icon>
+            {{ 'GUEST.TRACKING.BACK_TO_ORDERS' | translate }}
+          </button>
+          
+          <button mat-button (click)="onBackToDashboard()">
+            <mat-icon class="me-1">home</mat-icon>
+            {{ 'GUEST.TRACKING.BACK_TO_DASHBOARD' | translate }}
+          </button>
+          
+          <button mat-raised-button color="primary" routerLink="/guest/room-service">
+            <mat-icon class="me-1">restaurant_menu</mat-icon>
+            {{ 'GUEST.TRACKING.ORDER_MORE' | translate }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+  
+  <!-- Order History -->
+  <div *ngIf="orderHistory$ | async as orders">
+    <h3 class="mat-subtitle-1 mb-3" *ngIf="orders.length > 0">
+      <mat-icon class="me-2">history</mat-icon>
+      {{ 'GUEST.TRACKING.ORDER_HISTORY' | translate }}
+    </h3>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3" *ngFor="let order of orders.slice(0, 4)">
+        <mat-card class="elevation-2 h-100">
+          <mat-card-header class="pb-2">
+            <mat-card-title class="mat-subtitle-2 d-flex justify-content-between align-items-center">
+              <span>Order #{{ order.orderNumber }}</span>
+              <mat-chip [color]="getStatusColor(order.status)" class="mat-caption">
+                {{ order.status }}
+              </mat-chip>
+            </mat-card-title>
+            <mat-card-subtitle class="mat-caption text-muted">
+              {{ order.placedAt | date:'short' }}
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content class="py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="mat-body-2">
+                <mat-icon class="small me-1">restaurant</mat-icon>
+                {{ order.itemCount }} items
+              </span>
+              <span class="mat-subtitle-2 text-primary">
+                {{ order.totalAmount | currency:'USD':'symbol':'1.2-2' }}
+              </span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+    
+    <!-- Empty State -->
+    <div class="text-center py-5" *ngIf="orders.length === 0">
+      <mat-icon class="display-1 text-muted mb-3">receipt</mat-icon>
+      <h3 class="mat-subtitle-1 text-muted">{{ 'GUEST.TRACKING.NO_ORDERS' | translate }}</h3>
+      <p class="mat-body-2 text-muted mb-4">{{ 'GUEST.TRACKING.NO_ORDERS_MESSAGE' | translate }}</p>
+      <button mat-raised-button color="primary" routerLink="/guest/room-service">
+        <mat-icon class="me-2">restaurant_menu</mat-icon>
+        {{ 'GUEST.TRACKING.START_ORDERING' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

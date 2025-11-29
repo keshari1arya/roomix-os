@@ -1,0 +1,70 @@
+<div class="container p-24">
+    <div class="d-flex align-items-center justify-content-between m-b-24">
+        <h4 class="f-s-20 f-w-600 m-0">{{ 'GUEST.SPA.SELECT_TREATMENT' | translate }}</h4>
+        <button mat-stroked-button (click)="goBack()">
+            <mat-icon class="m-r-4">arrow_back</mat-icon>
+            {{ 'COMMON.BACK' | translate: { default: 'Back' } }}
+        </button>
+    </div>
+
+    @if (treatments$ | async; as treatments) {
+    <div class="row">
+        @for (t of treatments; track t.id) {
+        <div class="col-sm-6 col-lg-4 m-b-16">
+            <mat-card class="cardWithShadow productcard overflow-hidden b-1 rounded cursor-pointer">
+                <a (click)="openDetails(t)">
+                    <img [src]="(t.imageUrls && t.imageUrls.length > 0 ? t.imageUrls[0] : 'assets/images/products/s1.jpg')"
+                        alt="Treatment Image" class="w-100 object-cover" height="220" mat-card-image />
+                </a>
+                <mat-card-content class="p-b-24 p-t-12 position-relative">
+                    <mat-card-title class="mat-headline-2 f-s-16 m-b-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="f-s-16 lh-sm f-w-600">{{ t.name }}</h6>
+                                <p class="f-s-12 f-w-400 m-y-0">{{ t.description }}</p>
+                            </div>
+                            <button mat-stroked-button color="primary" (click)="bookNow(t)">Book Now</button>
+                        </div>
+                    </mat-card-title>
+                </mat-card-content>
+            </mat-card>
+        </div>
+        }
+    </div>
+    }
+
+    <div class="m-t-24">
+        <div class="d-flex align-items-center justify-content-between m-b-12">
+            <h5 class="f-s-16 f-w-600 m-0">{{ 'GUEST.SPA.RECENT_APPOINTMENTS' | translate: { default: 'Recent
+                Appointments' }
+                }}</h5>
+            <a mat-button color="primary" [routerLink]="['/guest/spa/appointments']">{{ 'GUEST.SPA.VIEW_ALL' |
+                translate: {
+                default: 'View All' } }}</a>
+        </div>
+        @if (myAppointments$ | async; as appts) {
+        @if (appts.length > 0) {
+        <div class="row">
+            @for (a of appts | slice:0:3; track a.id) {
+            <div class="col-lg-4">
+                <mat-card class="cardWithShadow b-1 rounded">
+                    <mat-card-content class="p-16">
+                        <div class="f-w-600">{{ a.treatmentName || ('GUEST.SPA.TREATMENT' | translate: {
+                            default: 'Treatment' })
+                            }}</div>
+                        <div class="text-muted f-s-12">{{ a.startUtc | date:'short' }}</div>
+                        <div class="text-muted f-s-12">{{ a.therapistName || ('GUEST.SPA.UNASSIGNED' |
+                            translate: { default:
+                            'Unassigned' }) }}</div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            }
+        </div>
+        } @else {
+        <div class="text-muted">{{ 'GUEST.SPA.NO_RECENT' | translate: { default: 'No recent appointments' } }}
+        </div>
+        }
+        }
+    </div>
+</div>

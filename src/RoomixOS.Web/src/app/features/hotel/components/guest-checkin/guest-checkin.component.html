@@ -1,0 +1,226 @@
+<div class="guest-checkin-container">
+  <mat-card class="checkin-card">
+    <mat-card-header>
+      <mat-card-title>
+        <i-tabler name="user-plus" class="title-icon"></i-tabler>
+        {{ 'GUEST_CHECKIN.TITLE' | translate }}
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ 'GUEST_CHECKIN.SUBTITLE' | translate }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="guestForm" (ngSubmit)="onSubmitCheckIn()">
+
+        <!-- Room Selection Section -->
+        <div class="p-16 bg-light-primary rounded">
+          <h5 class="f-s-14 text-primary d-flex align-items-center f-w-600">
+            <i-tabler name="bed" class="icon-20 m-r-8 d-flex"></i-tabler>Room Selection
+          </h5>
+        </div>
+
+        <div class="m-t-20 row">
+          @if(rooms$ | async; as rooms) {
+          <div class="col-lg-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>{{ 'GUEST_CHECKIN.SELECT_ROOM' | translate }}</mat-label>
+              <mat-select formControlName="roomId" (selectionChange)="onRoomChange(rooms, $event.value)">
+                <mat-option *ngFor="let room of rooms" [value]="room.id">
+                  <div class="room-option">
+                    <span class="room-number">{{ room.roomNumber }}</span>
+                    <mat-chip>
+                      <span class="room-type">{{ getRoomTypeDisplayName(room.type!) }}</span>
+                    </mat-chip>
+                    <!-- <mat-chip [color]="getRoomStatusColor(room.status)" class="status-chip">
+                    <i-tabler [name]="getRoomStatusIcon(room.status)" class="chip-icon"></i-tabler>
+                    {{ getRoomStatusDisplayName(room.status) }}
+                  </mat-chip> -->
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>bed</mat-icon>
+            </mat-form-field>
+          </div>
+          }
+        </div>
+
+        <!-- Guest Information Section -->
+        <div class="p-16 bg-light-primary rounded m-t-24">
+          <h5 class="f-s-14 text-primary d-flex align-items-center f-w-600">
+            <i-tabler name="user" class="icon-20 m-r-8 d-flex"></i-tabler>Guest Information
+          </h5>
+        </div>
+
+        <!-- First Name & Last Name Row -->
+        <div class="row m-t-20">
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">First Name</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput type="text" formControlName="firstName" />
+              <mat-error *ngIf="guestForm.get('firstName')?.invalid && guestForm.get('firstName')?.touched">
+                First name must be 2-50 characters if provided
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Last Name</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput type="text" formControlName="lastName" />
+              <mat-error *ngIf="guestForm.get('lastName')?.invalid && guestForm.get('lastName')?.touched">
+                Last name must be 2-50 characters if provided
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Email & Phone Number Row -->
+        <div class="row">
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Email</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="email" formControlName="email" />
+              <mat-error *ngIf="guestForm.get('email')?.invalid && guestForm.get('email')?.touched">
+                Please enter a valid email address
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Phone Number</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="tel" formControlName="phoneNumber" />
+              <mat-error *ngIf="guestForm.get('phoneNumber')?.invalid && guestForm.get('phoneNumber')?.touched">
+                Please enter a valid phone number
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Check-in & Check-out Date and Time Row -->
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="row">
+              <div class="col-8">
+                <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Check-in Date *</mat-label>
+                <mat-form-field appearance="outline" class="w-100">
+                  <input matInput [matDatepicker]="checkinPicker" formControlName="checkInDate" />
+                  <mat-datepicker-toggle matIconSuffix [for]="checkinPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #checkinPicker></mat-datepicker>
+                </mat-form-field>
+              </div>
+              <div class="col-4">
+                <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Time *</mat-label>
+                <mat-form-field appearance="outline" class="w-100">
+                  <input matInput type="time" formControlName="checkInTime" />
+                  <mat-icon matSuffix>schedule</mat-icon>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="row">
+              <div class="col-8">
+                <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Check-out Date *</mat-label>
+                <mat-form-field appearance="outline" class="w-100">
+                  <input matInput [matDatepicker]="checkoutPicker" formControlName="checkOutDate" />
+                  <mat-datepicker-toggle matIconSuffix [for]="checkoutPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #checkoutPicker></mat-datepicker>
+                </mat-form-field>
+              </div>
+              <div class="col-4">
+                <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Time *</mat-label>
+                <mat-form-field appearance="outline" class="w-100">
+                  <input matInput type="time" formControlName="checkOutTime" />
+                  <mat-icon matSuffix>schedule</mat-icon>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Number of Guests Row (3 columns) -->
+        <div class="row">
+          <div class="col-lg-4">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Number of Adults *</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="number" formControlName="numberOfAdults" min="1" max="8" />
+            </mat-form-field>
+          </div>
+          <div class="col-lg-4">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Number of Kids</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="number" formControlName="numberOfKids" min="0" max="6" />
+            </mat-form-field>
+          </div>
+          <div class="col-lg-4">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Number of Pets</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="number" formControlName="numberOfPets" min="0" max="3" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Additional Information Section -->
+        <div class="p-16 bg-light-primary rounded m-t-24">
+          <h5 class="f-s-14 text-primary d-flex align-items-center f-w-600">
+            <i-tabler name="info-circle" class="icon-20 m-r-8 d-flex"></i-tabler>Additional Information
+          </h5>
+        </div>
+
+        <!-- Emergency Contact Row -->
+        <div class="row m-t-20">
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Emergency Contact Name</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="text" formControlName="emergencyContactName" />
+            </mat-form-field>
+          </div>
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Emergency Contact Phone</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput type="tel" formControlName="emergencyContactPhone" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Special Requests & Dietary Restrictions Row -->
+        <div class="row">
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Special Requests</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <textarea matInput formControlName="specialRequests" rows="3" maxlength="500"
+                placeholder="Any special requests or preferences..."></textarea>
+            </mat-form-field>
+          </div>
+          <div class="col-lg-6">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Dietary Restrictions</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <textarea matInput formControlName="dietaryRestrictions" rows="3" maxlength="200"
+                placeholder="Any dietary restrictions or allergies..."></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons m-t-24">
+          <button type="button" mat-flat-button class="bg-error text-white" (click)="onCancel()">
+            <i-tabler name="x" class="icon-16 m-r-4"></i-tabler>
+            Cancel
+          </button>
+          <button type="submit" mat-flat-button class="m-l-8"
+            [disabled]="!guestForm.valid || !selectedRoom || isSubmitting">
+            <mat-spinner diameter="20" *ngIf="isSubmitting" class="m-r-8"></mat-spinner>
+            <i-tabler name="user-plus" class="icon-16 m-r-4" *ngIf="!isSubmitting"></i-tabler>
+            {{ 'GUEST_CHECKIN.CHECK_IN_GUEST' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading$ | async">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>{{ 'COMMON.LOADING' | translate }}</p>
+  </div>
+</div>

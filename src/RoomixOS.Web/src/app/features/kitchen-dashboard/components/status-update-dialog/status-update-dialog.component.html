@@ -1,0 +1,112 @@
+<div class="status-update-dialog">
+  <!-- Dialog Header -->
+  <div mat-dialog-title class="dialog-title">
+    <mat-icon>edit</mat-icon>
+    <span>{{ 'KITCHEN.DIALOG.UPDATE_ORDER_STATUS' | translate }}</span>
+  </div>
+
+  <!-- Dialog Content -->
+  <div mat-dialog-content class="dialog-content">
+    <!-- Current Order Info -->
+    <div class="current-order-info">
+      <h4>{{ 'KITCHEN.DIALOG.ORDER_INFO' | translate }}</h4>
+      <div class="order-details">
+        <div class="detail-item">
+          <span class="label">{{ 'KITCHEN.ORDER.ORDER_ID' | translate }}:</span>
+          <span class="value">#{{ data.order.id?.substring(0, 8) }}</span>
+        </div>
+        
+        <div class="detail-item">
+          <span class="label">{{ 'KITCHEN.DIALOG.CURRENT_STATUS' | translate }}:</span>
+          <div class="current-status">
+            <mat-icon>{{ getCurrentStatusIcon() }}</mat-icon>
+            <span>{{ getCurrentStatusLabel() | translate }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="data.order.items && data.order.items.length > 0">
+          <span class="label">{{ 'KITCHEN.ORDER.TOTAL_ITEMS' | translate }}:</span>
+          <span class="value">{{ data.order.items.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Update Form -->
+    <form [formGroup]="statusForm" class="status-form">
+      <!-- New Status Selection -->
+      <mat-form-field appearance="outline" class="status-field">
+        <mat-label>{{ 'KITCHEN.DIALOG.NEW_STATUS' | translate }}</mat-label>
+        <mat-select formControlName="status" required>
+          <mat-option 
+            *ngFor="let option of statusOptions" 
+            [value]="option.value"
+            class="status-option">
+            <div class="status-option-content">
+              <mat-icon [style.color]="getStatusColor(option.value)">{{ option.icon }}</mat-icon>
+              <span>{{ option.label | translate }}</span>
+            </div>
+          </mat-option>
+        </mat-select>
+        <mat-error>{{ 'KITCHEN.DIALOG.STATUS_REQUIRED' | translate }}</mat-error>
+      </mat-form-field>
+
+      <!-- Reason Field (optional, required for rejection) -->
+      <mat-form-field appearance="outline" class="reason-field">
+        <mat-label>
+          {{ (isReasonRequired() ? 'KITCHEN.DIALOG.REJECTION_REASON' : 'KITCHEN.DIALOG.OPTIONAL_REASON') | translate }}
+        </mat-label>
+        <textarea 
+          matInput 
+          formControlName="reason" 
+          rows="3"
+          [placeholder]="'KITCHEN.DIALOG.REASON_PLACEHOLDER' | translate"
+          [required]="isReasonRequired()">
+        </textarea>
+        <mat-hint *ngIf="!isReasonRequired()">
+          {{ 'KITCHEN.DIALOG.REASON_HINT' | translate }}
+        </mat-hint>
+        <mat-error *ngIf="isReasonRequired()">
+          {{ 'KITCHEN.DIALOG.REJECTION_REASON_REQUIRED' | translate }}
+        </mat-error>
+      </mat-form-field>
+    </form>
+
+    <!-- Status Change Preview -->
+    <div class="status-preview" *ngIf="statusForm.get('status')?.value">
+      <h4>{{ 'KITCHEN.DIALOG.PREVIEW' | translate }}</h4>
+      <div class="status-transition">
+        <div class="status-item current">
+          <mat-icon>{{ getCurrentStatusIcon() }}</mat-icon>
+          <span>{{ getCurrentStatusLabel() | translate }}</span>
+        </div>
+        
+        <mat-icon class="arrow">arrow_forward</mat-icon>
+        
+        <div class="status-item new">
+          <mat-icon [style.color]="getStatusColor(statusForm.get('status')?.value)">
+            {{ getStatusIcon(statusForm.get('status')?.value) }}
+          </mat-icon>
+          <span>{{ ('KITCHEN.STATUS.' + statusForm.get('status')?.value) | translate }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog Actions -->
+  <div mat-dialog-actions class="dialog-actions">
+    <button mat-button (click)="onCancel()" class="cancel-btn">
+      <mat-icon>cancel</mat-icon>
+      {{ 'KITCHEN.DIALOG.CANCEL' | translate }}
+    </button>
+    
+    <button 
+      mat-raised-button 
+      [color]="getStatusColor(statusForm.get('status')?.value)"
+      [disabled]="!statusForm.valid"
+      (click)="onSubmit()"
+      class="submit-btn">
+      <mat-icon>check</mat-icon>
+      {{ 'KITCHEN.DIALOG.UPDATE_STATUS' | translate }}
+    </button>
+  </div>
+</div>

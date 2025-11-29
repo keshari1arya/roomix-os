@@ -1,0 +1,60 @@
+<div class="token-refresh-dialog">
+  <div class="dialog-header">
+    <h2 mat-dialog-title class="dialog-title">
+      <mat-icon class="warning-icon">lock_clock</mat-icon>
+      {{ 'GUEST.TOKEN_REFRESH.TITLE' | translate }}
+    </h2>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <p class="dialog-message">
+      {{ 'GUEST.TOKEN_REFRESH.MESSAGE' | translate }}
+    </p>
+
+    <form [formGroup]="pinForm" (ngSubmit)="onSubmit()" class="pin-form">
+      <mat-form-field appearance="outline" class="w-100" color="primary">
+        <mat-label>{{ 'GUEST.TOKEN_REFRESH.PIN_LABEL' | translate }}</mat-label>
+        <input 
+          matInput 
+          formControlName="pinCode" 
+          type="password"
+          placeholder="{{ 'GUEST.TOKEN_REFRESH.PIN_PLACEHOLDER' | translate }}"
+          maxlength="4"
+          autocomplete="off"
+          (keypress)="onKeyPress($event)"
+          (input)="onPinInput($event)">
+        <mat-error *ngIf="pinForm.get('pinCode')?.hasError('required')">
+          {{ 'GUEST.TOKEN_REFRESH.PIN_REQUIRED' | translate }}
+        </mat-error>
+        <mat-error *ngIf="pinForm.get('pinCode')?.hasError('minlength') || pinForm.get('pinCode')?.hasError('maxlength')">
+          {{ 'GUEST.TOKEN_REFRESH.PIN_LENGTH' | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <div *ngIf="error$ | async as error" class="error-message">
+        <mat-icon class="error-icon">error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button 
+      mat-button 
+      (click)="onCancel()"
+      [disabled]="isRefreshing$ | async">
+      {{ 'GUEST.TOKEN_REFRESH.CANCEL' | translate }}
+    </button>
+    <button 
+      mat-flat-button 
+      color="primary" 
+      (click)="onSubmit()"
+      [disabled]="pinForm.invalid || (isRefreshing$ | async)"
+      class="submit-button">
+      <mat-spinner *ngIf="isRefreshing$ | async" diameter="20" class="spinner"></mat-spinner>
+      <mat-icon *ngIf="!(isRefreshing$ | async)">refresh</mat-icon>
+      {{ 'GUEST.TOKEN_REFRESH.SUBMIT' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>
+

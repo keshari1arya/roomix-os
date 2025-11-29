@@ -1,0 +1,91 @@
+<mat-card class="cardWithShadow overflow-hidden" [class.overdue-flash]="isOverdue || isOrderTimedOut()"
+  [class.timed-out-flash]="isOrderTimedOut()">
+
+  <!-- Order Header - Courses Style -->
+  <div class="course-header text-white p-12 bg-{{ getHeaderColorTheme() }} d-flex justify-content-between">
+    <mat-card-title class="m-b-0 f-s-16">
+      <div class="d-flex align-items-center gap-4">
+        <span>#{{ order.id?.substring(0, 8) }} ({{ order.items?.length || 0 }})</span>
+        <i-tabler *ngIf="isOverdue || isOrderTimedOut()" name="alert-triangle" class="icon-16 d-flex"></i-tabler>
+      </div>
+    </mat-card-title>
+    <span class="d-flex align-items-center gap-4 f-s-14">
+      <i-tabler name="clock" class="icon-16 d-flex"></i-tabler>
+      {{ orderAge }} min
+    </span>
+  </div>
+
+  <!-- Order Content - Courses Style -->
+  <mat-card-content class="text-center">
+
+    <!-- Order Items -->
+    <div class="m-b-12">
+      <!-- Always visible items (first 3) -->
+      <div *ngFor="let item of getDisplayItems(); let i = index"
+        class="d-flex justify-content-between align-items-center p-y-3">
+        <h5 class="m-b-0 f-s-13 f-w-500 text-start flex-1">{{ item.name }}</h5>
+        <span class="f-s-11 bg-light p-x-6 p-y-1 rounded-pill f-w-500">× {{ item.quantity }}</span>
+      </div>
+
+      <!-- Expandable additional items -->
+      <div *ngIf="isExpanded && shouldShowExpandButton()">
+        <div *ngFor="let item of getRemainingItems(); let i = index"
+          class="d-flex justify-content-between align-items-center p-y-3">
+          <h5 class="m-b-0 f-s-13 f-w-500 text-start flex-1">{{ item.name }}</h5>
+          <span class="f-s-11 bg-light p-x-6 p-y-1 rounded-pill f-w-500">× {{ item.quantity }}</span>
+        </div>
+      </div>
+
+      <!-- Smart summary with expand/collapse button -->
+      <div *ngIf="shouldShowExpandButton()" class="m-t-8">
+        <button mat-button (click)="toggleExpanded()" class="f-s-12 p-x-8 p-y-4" [class.text-primary]="!isExpanded"
+          [class.text-muted]="isExpanded">
+          <span *ngIf="!isExpanded">
+            {{ getRemainingItemsCount() }} more items ({{ getCategorySummary() }})
+          </span>
+          <span *ngIf="isExpanded">Show less</span>
+          <mat-icon class="icon-16 m-l-4">{{ isExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- Order Notes -->
+    <div class="m-t-12">
+      <div class="d-flex align-items-center justify-content-center gap-4 f-s-12 text-muted">
+        <i-tabler name="note" class="icon-16 d-flex"></i-tabler>
+        <span>{{ order.notes || 'no special instruction' }}</span>
+      </div>
+    </div>
+
+  </mat-card-content>
+
+  <!-- Action Area - Courses Style -->
+  <mat-divider></mat-divider>
+  <div class="text-center p-y-8 p-x-12">
+    <!-- Ready Status Message (Kitchen Dashboard Only) -->
+    <div *ngIf="workflow === 'kitchen' && order.status === OrderStatus.$4" class="ready-status-message">
+      <div class="d-flex align-items-center justify-content-center gap-4 text-success f-s-14 f-w-500">
+        <i-tabler name="package" class="icon-18 d-flex"></i-tabler>
+        <span>{{ 'KITCHEN.ORDER.READY_FOR_SHIPPING' | translate }}</span>
+      </div>
+    </div>
+
+    <!-- Main Action Button (Show only if not Ready status in kitchen dashboard) -->
+    <button *ngIf="!(workflow === 'kitchen' && order.status === OrderStatus.$4)" 
+            mat-button 
+            [disabled]="!canUpdateStatus(order.status) || (isUpdating$ | async)" 
+            (click)="onStatusUpdate()"
+            class="w-100">
+
+      <!-- Loading Spinner -->
+      <mat-spinner diameter="16" *ngIf="isUpdating$ | async"></mat-spinner>
+
+      <!-- Action Icon -->
+      <mat-icon *ngIf="!(isUpdating$ | async)">{{ getStatusIcon(order.status) }}</mat-icon>
+
+      <!-- Action Text -->
+      <span class="m-l-8">{{ getNextStatusAction(order.status) | translate }}</span>
+    </button>
+  </div>
+</mat-card>

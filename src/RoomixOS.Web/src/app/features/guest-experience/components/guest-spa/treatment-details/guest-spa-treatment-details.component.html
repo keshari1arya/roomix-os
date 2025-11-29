@@ -1,0 +1,30 @@
+@if (treatment$ | async; as t) {
+<div class="container p-24">
+    <div class="d-flex align-items-center justify-content-between m-b-8">
+        <h4 class="f-s-20 f-w-600 m-0">{{ t.name }}</h4>
+        <button mat-stroked-button (click)="goBack()">
+            <mat-icon class="m-r-4">arrow_back</mat-icon>
+            {{ 'COMMON.BACK' | translate: { default: 'Back' } }}
+        </button>
+    </div>
+    <p class="text-muted m-b-16">{{ t.description }}</p>
+    @if (t.durationMinutes) {
+    <div class="d-flex align-items-center gap-8 m-b-16">
+        <mat-icon class="text-muted">schedule</mat-icon>
+        <span class="f-s-14 text-muted">{{ 'GUEST.SPA.TREATMENT_DETAILS.DURATION' | translate: { default: 'Duration' } }}: <strong class="text-dark">{{ t.durationMinutes }} {{ 'GUEST.SPA.TREATMENT_DETAILS.MINUTES' | translate: { default: 'minutes' } }}</strong></span>
+    </div>
+    }
+    @if (t.basePrice) {
+    <div class="d-flex align-items-center gap-8 m-b-16">
+        <mat-icon class="text-muted">attach_money</mat-icon>
+        <span class="f-s-14 text-muted">{{ 'GUEST.SPA.TREATMENT_DETAILS.PRICE' | translate: { default: 'Price' } }}: <strong class="text-dark">{{ t.basePrice | currency:'USD':'symbol':'1.2-2' }}</strong></span>
+    </div>
+    }
+    <div class="d-flex gap-8 m-t-16">
+        <button mat-flat-button color="primary" (click)="book(t)">{{ 'GUEST.SPA.TREATMENT_DETAILS.BOOK_APPOINTMENT' |
+            translate }}</button>
+        <button mat-stroked-button (click)="viewHistory()">{{ 'GUEST.SPA.TREATMENT_DETAILS.APPOINTMENT_HISTORY' |
+            translate }}</button>
+    </div>
+</div>
+}

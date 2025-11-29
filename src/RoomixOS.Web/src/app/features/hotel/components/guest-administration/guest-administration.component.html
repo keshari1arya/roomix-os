@@ -1,0 +1,185 @@
+<mat-card class="cardWithShadow m-b-24">
+  <mat-card-content>
+    <div class="row align-items-center justify-content-between">
+      <!-- Left Side: Search and Filters -->
+      <div class="col-lg-6">
+          <!-- Search Box -->
+          <mat-form-field appearance="outline" class="w-100 hide-hint">
+            <input matInput placeholder="Search Guests" (keyup)="applyFilter($event)"/>
+            <mat-icon matSuffix>
+              <i-tabler name="search" class="icon-20 d-flex m-t-2"></i-tabler>
+            </mat-icon>
+          </mat-form-field>
+          
+          <div class="d-flex align-items-center gap-16 m-t-16">
+            <div class="w-50">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST_ADMIN.STATUS_FILTER' | translate }}</mat-label>
+                <mat-select [(ngModel)]="selectedStatus" (selectionChange)="onStatusFilterChange($event.value)">
+                  <mat-option [value]="null">{{ 'GUEST_ADMIN.ALL_STATUSES' | translate }}</mat-option>
+                  <mat-option value="CheckedIn">{{ 'GUEST_ADMIN.STATUS_CHECKED_IN' | translate }}</mat-option>
+                  <mat-option value="CheckedOut">{{ 'GUEST_ADMIN.STATUS_CHECKED_OUT' | translate }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="w-50">
+              <button mat-stroked-button (click)="clearFilters()" color="accent">
+                {{ 'GUEST_ADMIN.CLEAR_FILTERS' | translate }}
+              </button>
+            </div>
+          </div>
+      </div>
+      
+      <!-- Right Side: Stats -->
+      <div class="col-lg-5">
+        <div class="d-flex justify-content-end gap-24">
+          <!-- Checked In Guests -->
+          <div class="text-center">
+            <tabler-icon name="users" class="icon-24 m-b-8"></tabler-icon>
+            <h4 class="mb-0 f-s-24 f-w-600">{{ checkedInGuestsCount$ | async }}</h4>
+            <p class="m-y-0 f-s-14 text-muted">{{ 'GUEST_ADMIN.CHECKED_IN' | translate }}</p>
+          </div>
+          
+          <!-- Total Guests -->
+          <div class="text-center">
+            <tabler-icon name="user-check" class="icon-24 m-b-8"></tabler-icon>
+            <h4 class="mb-0 f-s-24 f-w-600">{{ totalGuestsCount$ | async }}</h4>
+            <p class="m-y-0 f-s-14 text-muted">{{ 'GUEST_ADMIN.TOTAL_GUESTS' | translate }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" class="w-100">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.NAME' | translate }}</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-16">
+              <div class="guest-icon">
+                <i-tabler name="user" class="icon-20"></i-tabler>
+              </div>
+              <div>
+                <h6 class="f-w-600 f-s-16 m-t-0">
+                  {{ getGuestFullName(element) }}
+                </h6>
+                <span class="f-s-12 text-muted" *ngIf="element.email">{{ element.email }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.EMAIL' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            {{ element.email || '-' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="phone">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.PHONE' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            {{ element.phoneNumber || '-' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="room">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.ROOM' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            <div class="d-flex align-items-center">
+              <i-tabler name="bed" class="icon-16 m-r-4"></i-tabler>
+              <span>{{ element.roomNumber || '-' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="checkInDate">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.CHECK_IN' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            {{ formatDate(element.checkInDate) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="checkOutDate">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.CHECK_OUT' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            {{ formatDate(element.checkOutDate) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.STATUS' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            <span class="badge" [class]="'badge-' + (element.isCheckedIn ? 'success' : 'secondary')">
+              {{ getStatusDisplay(element.status) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="isTemporaryPin">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.TEMPORARY_PIN' | translate }}</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            <mat-chip *ngIf="element.isTemporaryPin" color="warn">
+              <i-tabler name="alert-circle" class="icon-14 m-r-4"></i-tabler>
+              {{ 'GUEST_ADMIN.YES' | translate }}
+            </mat-chip>
+            <span *ngIf="!element.isTemporaryPin" class="text-muted">{{ 'GUEST_ADMIN.NO' | translate }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'GUEST_ADMIN.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let element">
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+              <i-tabler name="dots-vertical" class="icon-16"></i-tabler>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="onResetPin(element)">
+                <i-tabler name="key" class="icon-16 m-r-8"></i-tabler>
+                {{ 'GUEST_ADMIN.RESET_PIN' | translate }}
+              </button>
+              <button mat-menu-item (click)="onExtendStay(element)" *ngIf="element.isCheckedIn">
+                <i-tabler name="calendar-plus" class="icon-16 m-r-8"></i-tabler>
+                {{ 'GUEST_ADMIN.EXTEND_STAY' | translate }}
+              </button>
+              <button mat-menu-item (click)="onEarlyCheckout(element)" *ngIf="element.isCheckedIn">
+                <i-tabler name="calendar-minus" class="icon-16 m-r-8"></i-tabler>
+                {{ 'GUEST_ADMIN.EARLY_CHECKOUT' | translate }}
+              </button>
+              <button mat-menu-item (click)="onViewPinResetLogs(element)">
+                <i-tabler name="key" class="icon-16 m-r-8"></i-tabler>
+                {{ 'GUEST_ADMIN.VIEW_PIN_RESET_HISTORY' | translate }}
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <div class="text-center p-3">
+              <p *ngIf="loading$ | async">{{ 'GUEST_ADMIN.LOADING' | translate }}</p>
+              <p *ngIf="!(loading$ | async)">{{ 'GUEST_ADMIN.NO_GUESTS' | translate }}</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      *ngIf="pagination$ | async as pagination"
+      [length]="pagination.totalCount"
+      [pageSize]="pagination.pageSize"
+      [pageIndex]="pagination.pageNumber - 1"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </mat-card-content>
+</mat-card>
+

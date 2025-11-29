@@ -1,0 +1,121 @@
+<!-- <div class="room-dialog"> -->
+  <h2 mat-dialog-title>
+    <div class="d-flex align-items-center">
+      <i-tabler name="bed" class="icon-24"></i-tabler>
+      <span>{{ (isEditMode ? 'ROOM.FORM.EDIT_TITLE' : 'ROOM.FORM.CREATE_TITLE') | translate }}</span>
+    </div>
+  </h2>
+
+  <mat-dialog-content class="mat-typography">
+    <form [formGroup]="roomForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <!-- Basic Information -->
+        <div class="col-lg-6">
+          <h6 class="f-w-600 m-b-16">{{ 'ROOM.FORM.BASIC_INFORMATION' | translate }}</h6>
+          
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'ROOM.ROOM_NUMBER' | translate }} *</mat-label>
+            <input matInput formControlName="roomNumber" [placeholder]="'ROOM.FORM.ROOM_NUMBER_PLACEHOLDER' | translate">
+            <mat-error *ngIf="isFieldInvalid('roomNumber')">
+              {{ getFieldError('roomNumber') | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'ROOM.ROOM_TYPE' | translate }} *</mat-label>
+            <mat-select formControlName="type">
+              <mat-option *ngFor="let type of availableTypes" [value]="type.value">
+                {{ type.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="isFieldInvalid('type')">
+              {{ getFieldError('type') | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'ROOM.ROOM_STATUS' | translate }} *</mat-label>
+            <mat-select formControlName="status">
+              <mat-option *ngFor="let status of availableStatuses" [value]="status.value">
+                {{ status.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="isFieldInvalid('status')">
+              {{ getFieldError('status') | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'ROOM.FLOOR' | translate }} *</mat-label>
+            <input matInput type="number" formControlName="floor" min="0" max="100" [placeholder]="'ROOM.FORM.FLOOR_PLACEHOLDER' | translate">
+            <mat-error *ngIf="isFieldInvalid('floor')">
+              {{ getFieldError('floor') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Capacity -->
+        <div class="col-lg-6">
+          <h6 class="f-w-600 m-b-16">{{ 'ROOM.FORM.CAPACITY' | translate }}</h6>
+          
+          <mat-form-field appearance="outline" class="w-100 m-b-16">
+            <mat-label>{{ 'ROOM.MAX_OCCUPANCY' | translate }} *</mat-label>
+            <input matInput type="number" formControlName="maxOccupancy" min="1" max="20" [placeholder]="'ROOM.FORM.MAX_OCCUPANCY_PLACEHOLDER' | translate">
+            <mat-error *ngIf="isFieldInvalid('maxOccupancy')">
+              {{ getFieldError('maxOccupancy') | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+
+      <!-- Amenities -->
+      <div class="row">
+        <div class="col-12">
+          <h6 class="f-w-600 m-b-16">{{ 'ROOM.AMENITIES_TITLE' | translate }}</h6>
+          <div class="m-b-16">
+            <label class="mat-form-field-label">{{ 'ROOM.FORM.SELECT_AMENITIES' | translate }}</label>
+            <mat-chip-listbox formControlName="amenities" multiple class="w-100">
+              <mat-chip-option *ngFor="let amenity of availableAmenities" [value]="amenity.value">
+                <i-tabler [name]="amenity.icon" class="icon-16 m-r-4"></i-tabler>
+                {{ amenity.label }}
+              </mat-chip-option>
+            </mat-chip-listbox>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Features -->
+      <div class="row">
+        <div class="col-12">
+          <h6 class="f-w-600 m-b-16">{{ 'ROOM.FORM.ADDITIONAL_FEATURES' | translate }}</h6>
+          <div class="d-flex flex-wrap gap-16 m-b-16">
+            <mat-checkbox formControlName="isSmokingAllowed">
+              <i-tabler name="smoking" class="icon-16 m-r-4"></i-tabler>
+              {{ 'ROOM.SMOKING_ALLOWED' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="hasBalcony">
+              <i-tabler name="home" class="icon-16 m-r-4"></i-tabler>
+              {{ 'ROOM.HAS_BALCONY' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="hasView">
+              <i-tabler name="eye" class="icon-16 m-r-4"></i-tabler>
+              {{ 'ROOM.HAS_VIEW' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button  type="button" class="bg-error text-white" (click)="onCancel()" [disabled]="loading$ | async">
+      {{ 'COMMON.CANCEL' | translate }}
+    </button>
+    <button mat-flat-button type="button"  (click)="onSubmit()" [disabled]="roomForm.invalid || (loading$ | async)">
+      <mat-spinner diameter="20" *ngIf="loading$ | async" class="m-r-8"></mat-spinner>
+      {{ (isEditMode ? 'ROOM.ACTIONS.EDIT_ROOM' : 'ROOM.ACTIONS.ADD_ROOM') | translate }}
+    </button>
+  </mat-dialog-actions>
+<!-- </div> -->

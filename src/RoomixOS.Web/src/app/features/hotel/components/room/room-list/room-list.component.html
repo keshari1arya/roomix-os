@@ -1,0 +1,193 @@
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <div class="row justify-content-between gap-16">
+      <div class="col-lg-3">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input matInput [placeholder]="'ROOM.ACTIONS.SEARCH_ROOMS' | translate" (keyup)="applyFilter($any($event.target).value)" />
+          <mat-icon matSuffix>
+            <i-tabler name="search" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+      
+      <div class="col-lg-3 d-flex align-items-center justify-content-end gap-8">
+        <button mat-stroked-button (click)="clearFilters()" color="accent">
+          {{ 'ROOM.ACTIONS.CLEAR_FILTERS' | translate }}
+        </button>
+        <button mat-stroked-button (click)="onBulkCreateRooms()" color="primary">
+          Bulk Create
+        </button>
+        <button mat-flat-button (click)="onCreateRoom()" color="primary">
+          {{ 'ROOM.ACTIONS.ADD_ROOM' | translate }}
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" class="w-100">
+            <ng-container matColumnDef="roomNumber">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.ROOM_NUMBER' | translate }}</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="d-flex align-items-center gap-16">
+                  <div class="room-icon">
+                    <i-tabler name="bed" class="icon-20"></i-tabler>
+                  </div>
+                  <div>
+                    <h6 class="f-w-600 f-s-16 m-t-0">
+                      {{ element.roomNumber }}
+                    </h6>
+                    <span class="f-s-12 text-muted">Floor {{ element.floor }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.ROOM_TYPE' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="f-s-14">
+                {{ getRoomTypeDisplayName(element.type) }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="floor">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.FLOOR' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="f-s-14">
+                {{ element.floor }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.ROOM_STATUS' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="f-s-14">
+                <span class="badge" [class]="'badge-' + getRoomStatusColor(element.status).toLowerCase()">
+                  {{ getRoomStatusDisplayName(element.status) }}
+                </span>
+              </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="maxOccupancy">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.MAX_OCCUPANCY' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="f-s-14">
+                <div class="d-flex align-items-center">
+                  <i-tabler name="users" class="icon-16 m-r-4"></i-tabler>
+                  <span>{{ element.maxOccupancy }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="qrCode">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.QR_CODE' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="f-s-14">
+                <div class="d-flex align-items-center gap-8">
+                  <mat-chip 
+                    [color]="getQRCodeStatusColor(element.qrCodeStatus)"
+                    class="qr-status-chip">
+                    <i-tabler name="qr-code" class="icon-14 m-r-4"></i-tabler>
+                    {{ getQRCodeStatusText(element.qrCodeStatus) }}
+                  </mat-chip>
+                  <button 
+                    mat-icon-button 
+                    (click)="onManageQRCode(element)"
+                    matTooltip="Manage QR Code"
+                    class="qr-action-btn">
+                    <i-tabler name="settings" class="icon-16"></i-tabler>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="amenities">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'ROOM.AMENITIES_TITLE' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="f-s-14">
+                <div class="d-flex flex-wrap gap-4">
+                  <mat-chip-listbox>
+                    <mat-chip-option *ngFor="let amenity of element.amenities?.slice(0, 3)" [disabled]="true">
+                      <i-tabler [name]="getRoomAmenityIcon(amenity)" class="icon-14 m-r-4"></i-tabler>
+                      {{ getRoomAmenityDisplayName(amenity) }}
+                    </mat-chip-option>
+                    <mat-chip-option *ngIf="(element.amenities?.length || 0) > 3" [disabled]="true">
+                      +{{ (element.amenities?.length || 0) - 3 }} more
+                    </mat-chip-option>
+                  </mat-chip-listbox>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">{{ 'COMMON.ACTIONS' | translate }}</th>
+              <td mat-cell *matCellDef="let element" class="action-link">
+                <button mat-icon-button [matMenuTriggerFor]="roomMenu" (click)="$event.stopPropagation()">
+                  <i-tabler name="dots-vertical" class="icon-18"></i-tabler>
+                </button>
+                <mat-menu #roomMenu="matMenu">
+                  <button mat-menu-item (click)="onViewDetails(element)">
+                    <i-tabler name="eye" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.VIEW_DETAILS' | translate }}
+                  </button>
+                  <button mat-menu-item (click)="onEditRoom(element)">
+                    <i-tabler name="edit" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.EDIT_ROOM' | translate }}
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onUpdateStatus(element, RoomStatus.$0)" 
+                          *ngIf="element.status !== RoomStatus.$0">
+                    <i-tabler name="check" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.MARK_AVAILABLE' | translate }}
+                  </button>
+                  <button mat-menu-item (click)="onUpdateStatus(element, RoomStatus.$1)" 
+                          *ngIf="element.status !== RoomStatus.$1">
+                    <i-tabler name="user" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.MARK_OCCUPIED' | translate }}
+                  </button>
+                  <button mat-menu-item (click)="onUpdateStatus(element, RoomStatus.$4)" 
+                          *ngIf="element.status !== RoomStatus.$4">
+                    <i-tabler name="broom" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.MARK_CLEANING' | translate }}
+                  </button>
+                  <button mat-menu-item (click)="onUpdateStatus(element, RoomStatus.$3)" 
+                          *ngIf="element.status !== RoomStatus.$3">
+                    <i-tabler name="tools" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.MARK_MAINTENANCE' | translate }}
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onSetMaintenance(element)">
+                    <i-tabler name="wrench" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.SET_MAINTENANCE' | translate }}
+                  </button>
+                  <button mat-menu-item (click)="onRecordCleaning(element)">
+                    <i-tabler name="spray" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.RECORD_CLEANING' | translate }}
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onDeleteRoom(element)" class="text-danger">
+                    <i-tabler name="trash" class="icon-18 m-r-8"></i-tabler>
+                    {{ 'ROOM.ACTIONS.DELETE_ROOM' | translate }}
+                  </button>
+                </mat-menu>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="onViewDetails(row)" class="cursor-pointer">
+            </tr>
+          </table>
+        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+        
+        @if(dataSource.data.length === 0) {
+          <div class="d-flex flex-column align-items-center justify-content-center p-32">
+            <i-tabler name="bed" class="icon-48 text-muted m-b-16"></i-tabler>
+            <h5 class="text-muted">{{ 'ROOM.MESSAGES.NO_ROOMS_FOUND' | translate }}</h5>
+            <p class="text-muted text-center">{{ 'ROOM.MESSAGES.NO_ROOMS_MESSAGE' | translate }}</p>
+            <button mat-flat-button (click)="onCreateRoom()" color="primary" class="m-t-16">
+              {{ 'ROOM.MESSAGES.ADD_FIRST_ROOM' | translate }}
+            </button>
+          </div>
+        }
+    </div>
+  </mat-card-content>
+</mat-card>

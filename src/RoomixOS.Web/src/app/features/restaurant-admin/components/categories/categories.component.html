@@ -1,0 +1,41 @@
+<div>
+  <!-- header removed per request -->
+
+  @if (loading$ | async) {
+  <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  } @else {
+  <div class="table-responsive-sm">
+    <mat-table [dataSource]="(categories$ | async) || []">
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24 p-l-0">{{ 'COMMON.NAME' | translate
+          }}</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="p-x-24 f-s-14 p-l-0">{{ element?.name }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24">{{ 'COMMON.DESCRIPTION' | translate
+          }}</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="p-x-24 f-s-14">{{ element?.description }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="displayOrder">
+        <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24">{{
+          'RESTAURANT.ADMIN.MENUS.FIELDS.DISPLAY_ORDER' | translate }}</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="p-x-24 f-s-14">{{ element?.displayOrder }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24">{{ 'COMMON.ACTIONS' | translate
+          }}</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="p-x-24 f-s-14">
+          <button mat-icon-button color="primary" (click)="openEdit(element)"><mat-icon>edit</mat-icon></button>
+          <button mat-icon-button color="warn" (click)="deleteCategory(element)"><mat-icon>delete</mat-icon></button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="['name','description','displayOrder','actions']"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: ['name','description','displayOrder','actions']"></mat-row>
+    </mat-table>
+  </div>
+  }
+</div>

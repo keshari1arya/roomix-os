@@ -1,0 +1,301 @@
+<div class="room-details-dialog">
+  <h2 mat-dialog-title>
+    <div class="d-flex align-items-center gap-16">
+      <i-tabler name="bed" class="icon-24"></i-tabler>
+      <span>{{ data.room.roomNumber }} {{ 'ROOM.DETAILS.TITLE' | translate }}</span>
+    </div>
+  </h2>
+
+  <mat-dialog-content class="mat-typography">
+    <div class="row">
+      <!-- Basic Information -->
+      <div class="col-lg-6">
+        <mat-card class="cardWithShadow">
+          <mat-card-content>
+            <h6 class="f-w-600 m-b-16">{{ 'ROOM.DETAILS.BASIC_INFORMATION' | translate }}</h6>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.ROOM_NUMBER' | translate }}:</span>
+              <span class="f-w-600">{{ data.room.roomNumber }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.ROOM_TYPE' | translate }}:</span>
+              <span class="f-w-600">{{ data.room.type ? getRoomTypeDisplayName(data.room.type) : 'N/A' }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.ROOM_STATUS' | translate }}:</span>
+              <span class="badge"
+                [class]="'badge-' + (data.room.status ? getRoomStatusColor(data.room.status).toLowerCase() : 'default')">
+                {{ data.room.status ? getRoomStatusDisplayName(data.room.status) : 'N/A' }}
+              </span>
+            </div>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.FLOOR' | translate }}:</span>
+              <span class="f-w-600">{{ data.room.floor }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.MAX_OCCUPANCY' | translate }}:</span>
+              <span class="f-w-600">{{ data.room.maxOccupancy }}</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- QR Code Management -->
+      <div class="col-lg-6">
+        <mat-card class="cardWithShadow">
+          <mat-card-content>
+            <div class="d-flex justify-content-between align-items-center m-b-16">
+              <h6 class="f-w-600 m-0">{{ 'ROOM.DETAILS.QR_CODE_MANAGEMENT' | translate }}</h6>
+              <div class="qr-status-icon">
+                @if (qrCode$ | async; as qrCode) {
+                  <!-- Full QR code loaded - use qrCode.status -->
+                  <i-tabler [name]="getStatusIcon(qrCode?.status)" 
+                            [class]="getStatusClass(qrCode?.status)"
+                            [matTooltip]="getStatusText(qrCode?.status) | translate" 
+                            class="icon-20"></i-tabler>
+                } @else if (data.room.qrCodeStatus != null) {
+                  <!-- QR code exists but not loaded - use room.qrCodeStatus -->
+                  <i-tabler [name]="getStatusIcon(data.room.qrCodeStatus)" 
+                            [class]="getStatusClass(data.room.qrCodeStatus)"
+                            [matTooltip]="getStatusText(data.room.qrCodeStatus) | translate" 
+                            class="icon-20"></i-tabler>
+                } @else {
+                  <!-- No QR code at all -->
+                  <i-tabler name="exclamation-circle" class="text-muted icon-20"></i-tabler>
+                }
+              </div>
+            </div>
+
+            <!-- QR Code Display Area -->
+            <div class="qr-code-container text-center m-b-16">
+              <div class="qr-placeholder" [class.blurred]="!showQRCode">
+                <!-- Case 1: Full QR code loaded (qrCode$ has data) -->
+                <ng-container *ngIf="(qrCode$ | async) as qrCode">
+                  <!-- Show QR code image only if active and showQRCode is true -->
+                  <qr-code *ngIf="showQRCode && isActiveStatus(qrCode) && qrCode.qrCodeData" 
+                           [value]="getQrCodeUrl(qrCode)" [size]="200"
+                           [errorCorrectionLevel]="'M'" class="qr-image">
+                  </qr-code>
+                  <!-- Show placeholder if QR exists but not shown or not active -->
+                  <div *ngIf="!showQRCode || !isActiveStatus(qrCode)" 
+                       class="qr-placeholder-content"
+                       [class.cursor-pointer]="isActiveStatus(qrCode) && !showQRCode"
+                       (click)="isActiveStatus(qrCode) && !showQRCode ? onShowQRCode() : null">
+                    <i-tabler name="qrcode" class="icon-48 text-muted"></i-tabler>
+                    <p class="text-muted m-t-8">
+                      <span *ngIf="isPendingStatus(qrCode)">{{ 'ROOM.QR_CODE.PENDING' | translate }}</span>
+                      <span *ngIf="isDisabledStatus(qrCode)">{{ 'ROOM.QR_CODE.DISABLED' | translate }}</span>
+                      <span *ngIf="isActiveStatus(qrCode) && !showQRCode">{{ 'ROOM.QR_CODE.CLICK_TO_LOAD' | translate }}</span>
+                    </p>
+                  </div>
+                </ng-container>
+
+                <!-- Case 2: QR code not loaded yet, but room has QR status -->
+                <ng-container *ngIf="!(qrCode$ | async) && data.room.qrCodeStatus != null">
+                  <div class="qr-placeholder-content"
+                       [class.cursor-pointer]="isActiveStatusValue(data.room.qrCodeStatus)"
+                       (click)="isActiveStatusValue(data.room.qrCodeStatus) ? onShowQRCode() : null">
+                    <i-tabler name="qrcode" class="icon-48 text-muted"></i-tabler>
+                    <p class="text-muted m-t-8">
+                      <span *ngIf="isPendingStatusValue(data.room.qrCodeStatus)">{{ 'ROOM.QR_CODE.PENDING' | translate }}</span>
+                      <span *ngIf="isDisabledStatusValue(data.room.qrCodeStatus)">{{ 'ROOM.QR_CODE.DISABLED' | translate }}</span>
+                      <span *ngIf="isActiveStatusValue(data.room.qrCodeStatus)">{{ 'ROOM.QR_CODE.CLICK_TO_LOAD' | translate }}</span>
+                    </p>
+                  </div>
+                </ng-container>
+
+                <!-- Case 3: No QR code at all (room.qrCodeStatus is null) -->
+                <ng-container *ngIf="!(qrCode$ | async) && data.room.qrCodeStatus == null">
+                  <div class="qr-placeholder-content">
+                    <i-tabler name="qrcode" class="icon-48 text-muted"></i-tabler>
+                    <p class="text-muted m-t-8">{{ 'ROOM.QR_CODE.PLACEHOLDER' | translate }}</p>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+            <!-- QR Code Actions - Always show icon buttons -->
+            <div class="d-flex gap-8 m-t-16">
+              <ng-container *ngIf="(qrCode$ | async) as qrCode; else useRoomStatus">
+                <!-- Full QR code loaded - use qrCode.status -->
+                <!-- Generate button (+) - Disabled when QR exists -->
+                <button mat-icon-button (click)="onGenerateQRCode()"
+                        [disabled]="true"
+                        matTooltip="{{ 'ROOM.QR_CODE.GENERATE' | translate }}">
+                  <i-tabler name="plus" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Activate button (play) - Show if Pending or Disabled -->
+                <button mat-icon-button (click)="onActivateQRCode()"
+                        [disabled]="(qrCodeLoading$ | async) || (!isPendingStatus(qrCode) && !isDisabledStatus(qrCode))"
+                        *ngIf="isPendingStatus(qrCode) || isDisabledStatus(qrCode)"
+                        matTooltip="{{ 'ROOM.QR_CODE.ACTIVATE' | translate }}">
+                  <i-tabler name="player-play" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Deactivate button (stop) - Show if Active -->
+                <button mat-icon-button (click)="onDeactivateQRCode()" 
+                        [disabled]="(qrCodeLoading$ | async)"
+                        *ngIf="isActiveStatus(qrCode)" 
+                        matTooltip="{{ 'ROOM.QR_CODE.DEACTIVATE' | translate }}">
+                  <i-tabler name="player-stop" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Print button - Enabled if Active -->
+                <button mat-icon-button (click)="onPrintQRCode()" 
+                        [disabled]="!isActiveStatus(qrCode) || (qrCodeLoading$ | async)"
+                        matTooltip="{{ 'ROOM.QR_CODE.PRINT' | translate }}">
+                  <i-tabler name="printer" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Regenerate button - Enabled if Active -->
+                <button mat-icon-button (click)="onRegenerateQRCode()" 
+                        [disabled]="!isActiveStatus(qrCode) || (qrCodeLoading$ | async)"
+                        matTooltip="{{ 'ROOM.QR_CODE.REGENERATE' | translate }}">
+                  <i-tabler name="refresh" class="icon-16"></i-tabler>
+                </button>
+              </ng-container>
+              
+              <ng-template #useRoomStatus>
+                <!-- No full QR code loaded - use room.qrCodeStatus from RoomResponse -->
+                <!-- Generate button (+) - Enabled only if no QR status -->
+                <button mat-icon-button (click)="onGenerateQRCode()"
+                        [disabled]="(qrCodeLoading$ | async) || (data.room.qrCodeStatus != null)"
+                        matTooltip="{{ 'ROOM.QR_CODE.GENERATE' | translate }}">
+                  <i-tabler name="plus" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Activate button (play) - Show if Pending or Disabled -->
+                <button mat-icon-button (click)="onActivateQRCode()"
+                        [disabled]="(qrCodeLoading$ | async) || !(isPendingStatusValue(data.room.qrCodeStatus) || isDisabledStatusValue(data.room.qrCodeStatus))"
+                        *ngIf="isPendingStatusValue(data.room.qrCodeStatus) || isDisabledStatusValue(data.room.qrCodeStatus)"
+                        matTooltip="{{ 'ROOM.QR_CODE.ACTIVATE' | translate }}">
+                  <i-tabler name="player-play" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Deactivate button (stop) - Show if Active -->
+                <button mat-icon-button (click)="onDeactivateQRCode()" 
+                        [disabled]="(qrCodeLoading$ | async)"
+                        *ngIf="isActiveStatusValue(data.room.qrCodeStatus)" 
+                        matTooltip="{{ 'ROOM.QR_CODE.DEACTIVATE' | translate }}">
+                  <i-tabler name="player-stop" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Print button - Enabled if Active -->
+                <button mat-icon-button (click)="onPrintQRCode()" 
+                        [disabled]="!isActiveStatusValue(data.room.qrCodeStatus) || (qrCodeLoading$ | async)"
+                        matTooltip="{{ 'ROOM.QR_CODE.PRINT' | translate }}">
+                  <i-tabler name="printer" class="icon-16"></i-tabler>
+                </button>
+
+                <!-- Regenerate button - Enabled if Active -->
+                <button mat-icon-button (click)="onRegenerateQRCode()" 
+                        [disabled]="!isActiveStatusValue(data.room.qrCodeStatus) || (qrCodeLoading$ | async)"
+                        matTooltip="{{ 'ROOM.QR_CODE.REGENERATE' | translate }}">
+                  <i-tabler name="refresh" class="icon-16"></i-tabler>
+                </button>
+              </ng-template>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Amenities -->
+    <div class="row m-t-16">
+      <div class="col-12">
+        <mat-card class="cardWithShadow">
+          <mat-card-content>
+            <h6 class="f-w-600 m-b-16">{{ 'ROOM.AMENITIES_TITLE' | translate }}</h6>
+            <div class="d-flex flex-wrap gap-8">
+              <mat-chip-set>
+                <mat-chip *ngFor="let amenity of getDecodedAmenities()">
+                  <i-tabler [name]="getRoomAmenityIcon(amenity)" class="icon-16 m-r-4"></i-tabler>
+                  {{ getRoomAmenityDisplayName(amenity) }}
+                </mat-chip>
+                <mat-chip *ngIf="!getDecodedAmenities() || getDecodedAmenities().length === 0">
+                  {{ 'ROOM.DETAILS.NO_AMENITIES' | translate }}
+                </mat-chip>
+              </mat-chip-set>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Timestamps -->
+    <div class="row m-t-16">
+      <div class="col-12">
+        <mat-card class="cardWithShadow">
+          <mat-card-content>
+            <h6 class="f-w-600 m-b-16">{{ 'ROOM.DETAILS.TIMESTAMPS' | translate }}</h6>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.CREATED_AT' | translate }}:</span>
+              @if (formatDate(data.room.createdAt || null) | async; as createdAt) {
+              <span class="f-w-600">{{ createdAt }}</span>
+              }
+            </div>
+
+            <div class="d-flex justify-content-between m-b-12">
+              <span class="text-muted">{{ 'ROOM.UPDATED_AT' | translate }}:</span>
+              @if (formatDate(data.room.updatedAt || null) | async; as updatedAt) {
+              <span class="f-w-600">{{ updatedAt }}</span>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="p-16">
+    <button mat-flat-button class="bg-error text-white" type="button" (click)="onClose()">
+      {{ 'COMMON.CLOSE' | translate }}
+    </button>
+    <button mat-flat-button type="button" (click)="onEditRoom()">
+      <i-tabler name="edit" class="icon-16 m-r-4"></i-tabler>
+      {{ 'ROOM.ACTIONS.EDIT_ROOM' | translate }}
+    </button>
+    <button mat-icon-button [matMenuTriggerFor]="roomMenu" (click)="$event.stopPropagation()">
+      <i-tabler name="dots-vertical" class="icon-18"></i-tabler>
+    </button>
+    <mat-menu #roomMenu="matMenu">
+      <button mat-menu-item (click)="onUpdateStatus(RoomStatus.$0)" *ngIf="data.room.status !== RoomStatus.$0">
+        <i-tabler name="check" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.MARK_AVAILABLE' | translate }}
+      </button>
+      <button mat-menu-item (click)="onUpdateStatus(RoomStatus.$1)" *ngIf="data.room.status !== RoomStatus.$1">
+        <i-tabler name="user" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.MARK_OCCUPIED' | translate }}
+      </button>
+      <button mat-menu-item (click)="onUpdateStatus(RoomStatus.$4)" *ngIf="data.room.status !== RoomStatus.$4">
+        <i-tabler name="broom" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.MARK_CLEANING' | translate }}
+      </button>
+      <button mat-menu-item (click)="onUpdateStatus(RoomStatus.$3)" *ngIf="data.room.status !== RoomStatus.$3">
+        <i-tabler name="tools" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.MARK_MAINTENANCE' | translate }}
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="onSetMaintenance()">
+        <i-tabler name="wrench" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.SET_MAINTENANCE' | translate }}
+      </button>
+      <button mat-menu-item (click)="onRecordCleaning()">
+        <i-tabler name="spray" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.RECORD_CLEANING' | translate }}
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="onDeleteRoom()" class="text-danger">
+        <i-tabler name="trash" class="icon-18 m-r-8"></i-tabler>
+        {{ 'ROOM.ACTIONS.DELETE_ROOM' | translate }}
+      </button>
+    </mat-menu>
+  </mat-dialog-actions>
+</div>

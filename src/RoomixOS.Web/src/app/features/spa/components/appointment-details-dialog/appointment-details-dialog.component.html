@@ -1,0 +1,95 @@
+<div class="appointment-details-dialog p-24">
+    <div class="d-flex justify-content-between align-items-center m-b-24">
+        <h3 class="f-s-20 f-w-600 m-b-0">Appointment Details</h3>
+        <button mat-icon-button (click)="close()">
+            <i-tabler name="x"></i-tabler>
+        </button>
+    </div>
+
+    <div class="appointment-info">
+        <!-- Status Badge -->
+        <div class="m-b-24">
+            <mat-chip [color]="getStatusColor(appointment.status)">
+                {{ getStatusText(appointment.status) }}
+            </mat-chip>
+        </div>
+
+        <!-- Treatment Info -->
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Treatment</h5>
+            <p class="f-s-16 f-w-500">{{ appointment.treatmentName || 'N/A' }}</p>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Date & Time</h5>
+            <p class="f-s-16 f-w-500">{{ appointment.startUtc | hotelDate }}</p>
+            <p class="f-s-14 text-muted">
+                {{ appointment.startUtc | hotelTime }} - {{ appointment.endUtc | hotelTime }}
+            </p>
+            <p class="f-s-12 text-muted m-t-4">
+                Duration: {{ appointment.sessionDurationMinutes || 0 }} minutes
+            </p>
+        </div>
+
+        <!-- Therapist -->
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Therapist</h5>
+            <p class="f-s-16 f-w-500">{{ appointment.therapistName || 'Not assigned' }}</p>
+        </div>
+
+        <!-- Guest -->
+        @if (appointment.guestName) {
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Guest</h5>
+            <p class="f-s-16 f-w-500">{{ appointment.guestName }}</p>
+        </div>
+        }
+
+        <!-- Customization Notes -->
+        @if (appointment.customizationNotes) {
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Notes</h5>
+            <p class="f-s-14">{{ appointment.customizationNotes }}</p>
+        </div>
+        }
+
+        <!-- Rating & Review -->
+        @if (appointment.rating) {
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Rating</h5>
+            <div class="d-flex align-items-center m-b-8">
+                <div class="d-flex gap-2 m-r-8">
+                    @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <i-tabler [name]="star <= (appointment.rating || 0) ? 'star-filled' : 'star'"
+                        class="icon-18 text-warning"></i-tabler>
+                    }
+                </div>
+                <span class="f-s-14">{{ appointment.rating }}/5</span>
+            </div>
+            @if (appointment.review) {
+            <p class="f-s-14 m-t-8">{{ appointment.review }}</p>
+            }
+            @if (appointment.ratedAt) {
+            <p class="f-s-12 text-muted m-t-4">
+                Rated on {{ appointment.ratedAt | hotelDateTime }}
+            </p>
+            }
+        </div>
+        }
+
+        <!-- Assignment Info -->
+        @if (appointment.assignedAt) {
+        <div class="info-section m-b-20">
+            <h5 class="f-s-14 f-w-600 text-muted m-b-8">Assignment</h5>
+            <p class="f-s-12 text-muted">
+                Assigned on {{ appointment.assignedAt | hotelDateTime }}
+            </p>
+        </div>
+        }
+    </div>
+
+    <div class="dialog-actions d-flex justify-content-end gap-8 m-t-24">
+        <button mat-button (click)="close()">Close</button>
+    </div>
+</div>

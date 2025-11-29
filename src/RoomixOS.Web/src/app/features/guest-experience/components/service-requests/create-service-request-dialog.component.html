@@ -1,0 +1,122 @@
+<div class="create-service-request-dialog">
+  <h2 mat-dialog-title class="d-flex align-items-center gap-2">
+    <mat-icon>add_circle</mat-icon>
+    {{ 'GUEST.SERVICE_REQUESTS.CREATE_NEW_REQUEST' | translate }}
+  </h2>
+
+  <mat-dialog-content class="p-t-24">
+    <form [formGroup]="requestForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-12 col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'GUEST.SERVICE_REQUESTS.REQUEST_TYPE' | translate }}</mat-label>
+            <mat-select formControlName="type" required>
+              <mat-option *ngFor="let type of requestTypes" [value]="type.value">
+                {{ type.label | translate }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="requestForm.get('type')?.hasError('required')">
+              {{ 'GUEST.SERVICE_REQUESTS.TYPE_REQUIRED' | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'GUEST.SERVICE_REQUESTS.PRIORITY' | translate }}</mat-label>
+            <mat-select formControlName="priority">
+              <mat-option *ngFor="let priority of priorityOptions" [value]="priority.value">
+                {{ priority.label | translate }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ 'GUEST.SERVICE_REQUESTS.TITLE' | translate }}</mat-label>
+        <input matInput formControlName="title"
+          placeholder="{{ 'GUEST.SERVICE_REQUESTS.TITLE_PLACEHOLDER' | translate }}">
+        <mat-error *ngIf="requestForm.get('title')?.hasError('required')">
+          {{ 'GUEST.SERVICE_REQUESTS.TITLE_REQUIRED' | translate }}
+        </mat-error>
+        <mat-error *ngIf="requestForm.get('title')?.hasError('maxlength')">
+          {{ 'GUEST.SERVICE_REQUESTS.TITLE_TOO_LONG' | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ 'GUEST.SERVICE_REQUESTS.DESCRIPTION' | translate }}</mat-label>
+        <textarea matInput formControlName="description" rows="4"
+          placeholder="{{ 'GUEST.SERVICE_REQUESTS.DESCRIPTION_PLACEHOLDER' | translate }}">
+        </textarea>
+        <mat-error *ngIf="requestForm.get('description')?.hasError('required')">
+          {{ 'GUEST.SERVICE_REQUESTS.DESCRIPTION_REQUIRED' | translate }}
+        </mat-error>
+        <mat-error *ngIf="requestForm.get('description')?.hasError('maxlength')">
+          {{ 'GUEST.SERVICE_REQUESTS.DESCRIPTION_TOO_LONG' | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <div class="row">
+        <div class="col-12 col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'GUEST.SERVICE_REQUESTS.EXPECTED_COMPLETION' | translate }}</mat-label>
+            <input matInput type="datetime-local" formControlName="expectedCompletionAt">
+            <mat-error *ngIf="requestForm.get('expectedCompletionAt')?.hasError('pastDate')">
+              {{ 'GUEST.SERVICE_REQUESTS.FUTURE_DATE_REQUIRED' | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'GUEST.SERVICE_REQUESTS.ESTIMATED_DURATION' | translate }}</mat-label>
+            <input matInput type="number" formControlName="estimatedDurationMinutes" min="1" max="480">
+            <span matSuffix>{{ 'GUEST.SERVICE_REQUESTS.MINUTES' | translate }}</span>
+            <mat-error *ngIf="requestForm.get('estimatedDurationMinutes')?.hasError('min')">
+              {{ 'GUEST.SERVICE_REQUESTS.MIN_DURATION' | translate }}
+            </mat-error>
+            <mat-error *ngIf="requestForm.get('estimatedDurationMinutes')?.hasError('max')">
+              {{ 'GUEST.SERVICE_REQUESTS.MAX_DURATION' | translate }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 m-t-16">
+        <mat-checkbox formControlName="isUrgent">
+          {{ 'GUEST.SERVICE_REQUESTS.URGENT_REQUEST' | translate }}
+        </mat-checkbox>
+
+        <mat-checkbox formControlName="isConfidential">
+          {{ 'GUEST.SERVICE_REQUESTS.CONFIDENTIAL_REQUEST' | translate }}
+        </mat-checkbox>
+
+        <mat-checkbox formControlName="requiresFollowUp">
+          {{ 'GUEST.SERVICE_REQUESTS.REQUIRES_FOLLOW_UP' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <mat-form-field appearance="outline" class="w-100 m-t-16"
+        *ngIf="requestForm.get('requiresFollowUp')?.value">
+        <mat-label>{{ 'GUEST.SERVICE_REQUESTS.FOLLOW_UP_DATE' | translate }}</mat-label>
+        <input matInput type="datetime-local" formControlName="followUpDate">
+        <mat-error *ngIf="requestForm.get('followUpDate')?.hasError('pastDate')">
+          {{ 'GUEST.SERVICE_REQUESTS.FUTURE_DATE_REQUIRED' | translate }}
+        </mat-error>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="p-x-24 p-b-16">
+    <button mat-button (click)="onCancel()" type="button">
+      {{ 'GUEST.SERVICE_REQUESTS.CANCEL' | translate }}
+    </button>
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!requestForm.valid || (isLoading$ | async)" type="button">
+      <mat-icon>send</mat-icon>
+      {{ 'GUEST.SERVICE_REQUESTS.SUBMIT_REQUEST' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>
+

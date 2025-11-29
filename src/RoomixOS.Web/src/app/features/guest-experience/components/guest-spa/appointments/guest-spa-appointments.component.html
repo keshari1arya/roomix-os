@@ -1,0 +1,73 @@
+<div class="container p-24">
+    <div class="d-flex align-items-center justify-content-between m-b-16">
+        <button mat-icon-button [routerLink]="['/guest/spa']" [matTooltip]="'COMMON.BACK' | translate">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h4 class="f-s-20 f-w-600 m-0">{{ 'GUEST.SPA.HISTORY.TITLE' | translate }}</h4>
+    </div>
+
+    @if (loading$ | async) {
+    <div class="d-flex align-items-center gap-8"><mat-spinner diameter="24"></mat-spinner><span>{{
+            'GUEST.SPA.LOADING' | translate }}</span>
+    </div>
+    } @else {
+    @if (appointments$ | async; as appts) {
+    @if (appts.length > 0) {
+    <div class="row">
+        @for (a of appts; track a.id) {
+        <div class="col-lg-6 m-b-12">
+            <mat-card [class.highlighted]="isHighlighted(a)" class="cardWithShadow b-1 rounded">
+                <mat-card-content class="p-16">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="f-w-600">{{ a.treatmentName || ('GUEST.SPA.UNASSIGNED_TREATMENT' |
+                                translate) }}</div>
+                            <div class="text-muted f-s-12">{{ a.startUtc | hotelDateTime:'MMM dd, yyyy h:mm a' }}</div>
+                            <div class="text-muted f-s-12">{{ a.therapistName || ('GUEST.SPA.UNASSIGNED' |
+                                translate) }}</div>
+                        </div>
+                        <div>
+                            <mat-chip [color]="statusColor(a)">{{ statusLabel(a) | translate }}</mat-chip>
+                        </div>
+                    </div>
+                    @if (hasRating(a)) {
+                    <div class="m-t-12">
+                        <div class="d-flex align-items-center gap-4">
+                            <span class="f-s-12 text-muted">{{ 'SPA.YOUR_RATING' | translate }}:</span>
+                            <div class="d-flex gap-2">
+                                @for (star of getRatingStars(a); track $index) {
+                                <i-tabler [name]="star === 1 ? 'star-filled' : 'star'" 
+                                    class="f-s-16" 
+                                    [class.text-warning]="star === 1"
+                                    [class.text-muted]="star === 0"></i-tabler>
+                                }
+                            </div>
+                        </div>
+                        @if (a.review) {
+                        <div class="m-t-8 p-8 bg-light rounded f-s-12">{{ a.review }}</div>
+                        }
+                    </div>
+                    }
+                    <div class="d-flex justify-content-end gap-8 m-t-12">
+                        @if (canRate(a)) {
+                        <button mat-raised-button color="primary" (click)="openRatingDialog(a)">
+                            <i-tabler name="star" class="m-r-4"></i-tabler>
+                            {{ 'SPA.RATE' | translate }}
+                        </button>
+                        }
+                        @if (canCancel(a)) {
+                        <button mat-stroked-button color="warn" (click)="cancel(a)">{{
+                            'COMMON.CANCEL' | translate }}</button>
+                        }
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+        }
+    </div>
+    } @else {
+    <div class="text-muted">{{ 'GUEST.SPA.NO_APPOINTMENTS' | translate }}</div>
+    }
+    }
+    }
+</div>

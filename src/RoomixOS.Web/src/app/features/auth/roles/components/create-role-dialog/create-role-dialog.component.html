@@ -1,0 +1,112 @@
+<mat-card class="cardWithShadow">
+  <mat-card-header>
+    <mat-card-title class="d-flex align-items-center gap-8">
+      <i-tabler name="shield-plus" class="icon-24"></i-tabler>
+      Create New Role
+    </mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="roleForm" (ngSubmit)="onSubmit()">
+      <!-- Basic Information Section -->
+      <div class="row m-b-16">
+        <div class="col-12">
+          <h5 class="f-w-600 m-b-16">Basic Information</h5>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Role Name *</mat-label>
+            <input matInput formControlName="name" placeholder="Enter role name">
+            <mat-error *ngIf="getFieldError('name')">{{ getFieldError('name') | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" placeholder="Enter role description (optional)" rows="3">
+            </textarea>
+            <mat-error *ngIf="getFieldError('description')">{{ getFieldError('description') | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-checkbox formControlName="isActive">
+            Active Role
+          </mat-checkbox>
+          <small class="text-muted d-block m-t-4">Inactive roles cannot be assigned to users</small>
+        </div>
+      </div>
+
+      <!-- Permissions Section -->
+      <div class="row">
+        <div class="col-12">
+          <h5 class="f-w-600 m-b-16">Permissions</h5>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading$ | async" class="col-12 d-flex justify-content-center p-16">
+          <mat-spinner diameter="30"></mat-spinner>
+        </div>
+
+        <!-- Permissions by Resource -->
+        <div *ngIf="!(loading$ | async)" class="col-12">
+          <div *ngFor="let resource of getResourceKeys()" class="m-b-24">
+            <div class="d-flex justify-content-between align-items-center m-b-12">
+              <h6 class="f-w-600 m-0">{{ resource }}</h6>
+              <div class="d-flex gap-8">
+                <button type="button" mat-button (click)="selectAllPermissionsInResource(resource)"
+                  [disabled]="areAllPermissionsSelectedInResource(resource)" class="text-primary">
+                  Select All
+                </button>
+                <button type="button" mat-button (click)="deselectAllPermissionsInResource(resource)"
+                  [disabled]="!areAllPermissionsSelectedInResource(resource)" class="text-secondary">
+                  Deselect All
+                </button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <mat-checkbox *ngFor="let permission of permissionsGroupedByResource[resource]"
+                  [checked]="isPermissionSelected(permission)" (change)="togglePermission(permission)"
+                  class="d-block m-b-8">
+                  <div class="m-l-8">
+                    <div class="f-w-500">{{ permission.name }}</div>
+                    <div class="f-s-12 text-muted">{{ permission.description || 'No description' }}</div>
+                  </div>
+                </mat-checkbox>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Permissions Summary -->
+        <div *ngIf="selectedPermissions.length > 0" class="col-12 m-t-16">
+          <h6 class="f-w-600 m-b-12">Selected Permissions ({{ selectedPermissions.length }})</h6>
+          <div class="d-flex flex-wrap gap-8">
+            <mat-chip *ngFor="let permission of selectedPermissions" [removable]="true"
+              (removed)="removePermission(permission)" class="badge badge-light-primary">
+              {{ permission.name }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </div>
+        </div>
+      </div>
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions align="end" class="p-16">
+    <button mat-button (click)="onCancel()" [disabled]="createLoading$ | async">
+      Cancel
+    </button>
+    <button mat-flat-button color="primary" (click)="onSubmit()"
+      [disabled]="!roleForm.valid || (createLoading$ | async)" class="d-flex align-items-center gap-8">
+      <mat-spinner *ngIf="createLoading$ | async" diameter="16" class="m-r-8">
+      </mat-spinner>
+      <i-tabler name="plus" class="icon-16" *ngIf="!(createLoading$ | async)"></i-tabler>
+      Create Role
+    </button>
+  </mat-card-actions>
+</mat-card>

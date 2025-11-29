@@ -1,0 +1,37 @@
+<div class="asset-upload" [class.uploading]="isUploading" [class.has-file]="hasAsset" (click)="openFileDialog()">
+  <!-- Prevent clicks on interactive elements from opening file dialog -->
+
+  <!-- File Input -->
+  <input #fileInput type="file" [accept]="config.accept" (change)="onFileSelected($event)" style="display: none;">
+
+  <!-- Preview or Placeholder -->
+  <div class="upload-content">
+    <!-- Preview Image (newly uploaded) -->
+    <img *ngIf="previewUrl" [src]="previewUrl" alt="Preview" class="preview-image">
+
+    <!-- Existing Image (when no new preview) -->
+    <img *ngIf="!previewUrl && existingImageUrl && !isUploading" [src]="existingImageUrl" alt="Current image" class="preview-image existing-image">
+
+    <!-- Upload Placeholder (when no image at all) -->
+    <div *ngIf="!previewUrl && !existingImageUrl && !isUploading" class="upload-placeholder">
+      <div class="upload-icon">📁</div>
+      <p>{{ config.placeholder || 'Click to upload' }}</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isUploading" class="upload-loading">
+      <div class="spinner"></div>
+      <p>Uploading...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Remove Button (show when there's an image - either new or existing) -->
+    <button *ngIf="(hasAsset || existingImageUrl) && !isUploading" type="button" class="remove-btn" (click)="removeAsset($event)">
+      ×
+    </button>
+  </div>
+</div>

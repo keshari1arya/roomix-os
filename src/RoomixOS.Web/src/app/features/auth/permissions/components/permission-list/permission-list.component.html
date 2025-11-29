@@ -1,0 +1,171 @@
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <div class="row justify-content-between gap-16">
+      <div class="col-lg-3">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input matInput placeholder="Search permissions..." 
+            [(ngModel)]="searchTerm" 
+            (keyup.enter)="applyFilter()" />
+          <mat-icon matSuffix>
+            <i-tabler name="search" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-3">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input matInput placeholder="Filter by Resource..." 
+            [(ngModel)]="resourceFilter" 
+            (keyup.enter)="applyFilter()" />
+          <mat-icon matSuffix>
+            <i-tabler name="filter" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-3">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input matInput placeholder="Filter by Action..." 
+            [(ngModel)]="actionFilter" 
+            (keyup.enter)="applyFilter()" />
+          <mat-icon matSuffix>
+            <i-tabler name="filter" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-3 d-flex align-items-center justify-content-end gap-8">
+        <button mat-stroked-button (click)="clearFilters()" color="accent">
+          Clear Filters
+        </button>
+        <button mat-flat-button (click)="openCreateDialog()" color="primary">
+          <i-tabler name="plus" class="icon-16 m-r-8"></i-tabler>
+          Add Permission
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <!-- Permission Count Display -->
+    <div class="d-flex justify-content-between align-items-center m-b-16">
+      <div class="d-flex align-items-center gap-16">
+        <h5 class="m-0">Permissions</h5>
+        <span class="badge badge-light-primary">
+          {{ totalPermissions }} {{ totalPermissions === 1 ? 'permission' : 'permissions' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="(paginatedPermissions$ | async) || []" class="w-100">
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Permission Name</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-16">
+              <div class="permission-icon">
+                <i-tabler name="key" class="icon-20"></i-tabler>
+              </div>
+              <div>
+                <h6 class="f-w-600 f-s-16 m-t-0">
+                  {{ element.name }}
+                </h6>
+                <span class="badge badge-light-info f-s-12">
+                  {{ getPermissionString(element) }}
+                </span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Resource Column -->
+        <ng-container matColumnDef="resource">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Resource</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            <span class="badge badge-light-primary">
+              {{ element.resource }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Action Column -->
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Action</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14">
+            <span class="badge badge-light-success">
+              {{ element.action }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Description Column -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Description</th>
+          <td mat-cell *matCellDef="let element" class="f-s-14 text-muted">
+            {{ element.description || 'No description' }}
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600 text-end">Actions</th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <div class="d-flex gap-8 justify-content-end">
+              <button mat-icon-button 
+                (click)="openEditDialog(element)" 
+                matTooltip="Edit Permission"
+                color="primary">
+                <i-tabler name="edit" class="icon-18"></i-tabler>
+              </button>
+              <button mat-icon-button 
+                (click)="deletePermission(element)" 
+                matTooltip="Delete Permission"
+                color="warn">
+                <i-tabler name="trash" class="icon-18"></i-tabler>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      <!-- Loading Spinner -->
+      <div *ngIf="loading$ | async" class="d-flex justify-content-center p-24">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="(paginatedPermissions$ | async)?.length === 0 && !(loading$ | async)" class="text-center p-24">
+        <i-tabler name="key-off" class="icon-48 text-muted"></i-tabler>
+        <h5 class="m-t-16 m-b-8" *ngIf="!searchTerm && !resourceFilter && !actionFilter">No permissions found</h5>
+        <h5 class="m-t-16 m-b-8" *ngIf="searchTerm || resourceFilter || actionFilter">No permissions match your filters</h5>
+        <p class="text-muted m-b-16" *ngIf="!searchTerm && !resourceFilter && !actionFilter">Create your first permission to get started.</p>
+        <p class="text-muted m-b-16" *ngIf="searchTerm || resourceFilter || actionFilter">Try adjusting your filters or clear them.</p>
+        <button mat-flat-button color="primary" (click)="openCreateDialog()" *ngIf="!searchTerm && !resourceFilter && !actionFilter">
+          <i-tabler name="plus" class="icon-16 m-r-8"></i-tabler>
+          Create Permission
+        </button>
+        <button mat-stroked-button color="accent" (click)="clearFilters()" *ngIf="searchTerm || resourceFilter || actionFilter">
+          <i-tabler name="x" class="icon-16 m-r-8"></i-tabler>
+          Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Paginator -->
+    <mat-paginator 
+      [length]="totalPermissions" 
+      [pageSize]="pageSize" 
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[5, 10, 25, 50, 100]" 
+      [showFirstLastButtons]="true" 
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </mat-card-content>
+</mat-card>
+

@@ -1,0 +1,78 @@
+<!-- <div> -->
+<!-- <h2>{{ 'RESTAURANT.ADMIN.MENUITEMS.TITLE' | translate }}</h2>
+
+  <div style="margin-bottom:12px">
+    <button mat-stroked-button (click)="refresh()">{{ 'COMMON.RETRY' | translate }}</button>
+    <button mat-flat-button color="primary" *ngIf="(true)" (click)="createMenuItem()">{{ 'COMMON.CREATE' | translate }}</button>
+  </div> -->
+
+@if (loading$ | async) {
+<mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+} @else {
+<!-- filter/search/sort removed per request -->
+<!-- <mat-card class="cardWithShadow">
+  <mat-card-content> -->
+<div class="table-responsive-sm">
+  <mat-table [dataSource]="(paginatedItems$ | async) || []" multiTemplateDataRows>
+    <ng-container matColumnDef="thumbnail">
+      <mat-header-cell *matHeaderCellDef class="f-w-600 f-s-14 p-x-24" style="width: 80px;">Image</mat-header-cell>
+      <mat-cell *matCellDef="let element" class="p-x-24 f-s-14">
+        <img *ngIf="element?.thumbnailUrl" 
+          [src]="element.thumbnailUrl" 
+          [alt]="element.name" 
+          class="menuitem-thumbnail"
+          style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+        <div *ngIf="!element?.thumbnailUrl" 
+          class="menuitem-thumbnail-placeholder"
+          style="width: 60px; height: 60px; background: #f5f5f5; border-radius: 4px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd;">
+          <mat-icon style="color: #ccc;">image</mat-icon>
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24 p-l-0">{{ 'COMMON.NAME' | translate }}
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element" class="p-x-24 f-s-14 p-l-0">{{ element?.name }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="basePrice">
+      <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24">{{ 'RESTAURANT.ADMIN.MENUITEMS.PRICE' |
+        translate }}</mat-header-cell>
+      <mat-cell *matCellDef="let element" class="p-x-24 f-s-14">{{ element?.basePrice | number:'1.2-2' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="available">
+      <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24">{{ 'COMMON.AVAILABLE' | translate
+        }}</mat-header-cell>
+      <mat-cell *matCellDef="let element" class="p-x-24 f-s-14" (click)="$event.stopPropagation()">
+        <mat-slide-toggle [checked]="element?.isAvailable" (change)="toggleAvailability($event, element)"></mat-slide-toggle>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef class="f-w-600  f-s-14 p-x-24">{{ 'COMMON.ACTIONS' | translate
+        }}</mat-header-cell>
+      <mat-cell *matCellDef="let element" class="p-x-24 f-s-14" (click)="$event.stopPropagation()">
+        @if (isAdmin$ | async) {
+        <button mat-icon-button color="primary" (click)="openEdit(element)"><mat-icon>edit</mat-icon></button>
+        <button mat-icon-button color="warn" (click)="deleteItem(element)"><mat-icon>delete</mat-icon></button>
+        }
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columnsToDisplay"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnsToDisplay" 
+      (click)="viewDetails(row)"
+      style="cursor: pointer;"
+      [class.row-hover]="true">
+    </mat-row>
+  </mat-table>
+  <mat-paginator [length]="(items$ | async)?.length || 0" [pageSize]="pageSize" [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPage($event)">
+  </mat-paginator>
+</div>
+<!-- </mat-card-content>
+</mat-card> -->
+}
+<!-- </div> -->

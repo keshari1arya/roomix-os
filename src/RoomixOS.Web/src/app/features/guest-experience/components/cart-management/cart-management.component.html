@@ -1,0 +1,143 @@
+<div class="cart-management">
+  <!-- Mobile-Optimized Header using template classes -->
+  <div class="bg-primary text-white p-x-16 p-y-12">
+    <div class="d-flex align-items-center justify-content-between">
+      <button mat-icon-button class="text-white" routerLink="/guest/dashboard">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      
+      <div class="flex-grow-1 text-center">
+        <h1 class="f-s-18 f-w-600 m-0">
+          <mat-icon class="me-2 f-s-20">shopping_cart</mat-icon>
+          {{ 'GUEST.CART.TITLE' | translate }}
+        </h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Content Container using template structure -->
+  <div class="pageWrapper">
+    <div class="container">
+      <!-- Cart Review Step -->
+      <div *ngIf="currentStep === 'cart'" class="cart-step">
+        <!-- Empty Cart State -->
+        <div *ngIf="!(cart$ | async)?.length" class="empty-cart-state">
+          <div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+            <mat-card class="cardWithShadow text-center" style="max-width: 400px;">
+              <mat-card-content class="p-32">
+                <mat-icon class="f-s-64 text-muted m-b-16">shopping_cart</mat-icon>
+                <h2 class="f-s-20 f-w-600 m-b-8">{{ 'GUEST.CART.EMPTY_TITLE' | translate }}</h2>
+                <p class="f-s-14 text-muted m-b-24">{{ 'GUEST.CART.EMPTY_MESSAGE' | translate }}</p>
+                <button mat-raised-button color="primary" routerLink="/guest/restaurants" class="p-x-24">
+                  <mat-icon class="me-2">restaurant_menu</mat-icon>
+                  {{ 'GUEST.CART.BROWSE_MENU' | translate }}
+                </button>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+
+        <!-- Cart Items -->
+        <div *ngIf="(cart$ | async)?.length" class="cart-items">
+          <!-- Cart Header -->
+          <div class="d-flex align-items-center justify-content-between m-b-16">
+            <h2 class="f-s-18 f-w-600 m-0">
+              {{ 'GUEST.CART.YOUR_ORDER' | translate }}
+              <mat-chip class="m-l-8 f-s-12">{{ (cart$ | async)?.length }}</mat-chip>
+            </h2>
+            <button mat-button color="warn" (click)="onClearCart()" class="f-s-12">
+              <mat-icon class="me-1 f-s-16">clear_all</mat-icon>
+              {{ 'GUEST.CART.CLEAR_ALL' | translate }}
+            </button>
+          </div>
+
+          <!-- Cart Items List -->
+          <div class="cart-items-list">
+            <mat-card *ngFor="let item of cart$ | async" class="cardWithShadow m-b-12">
+              <mat-card-content class="p-16">
+                <div class="d-flex align-items-start gap-12">
+                  <!-- Item Image Placeholder -->
+                  <div class="item-image bg-light rounded d-flex align-items-center justify-content-center" 
+                       style="width: 60px; height: 60px; flex-shrink: 0;">
+                    <mat-icon class="text-muted">restaurant</mat-icon>
+                  </div>
+
+                  <!-- Item Details -->
+                  <div class="flex-grow-1">
+                    <h4 class="f-s-16 f-w-600 m-b-4">{{ item.name }}</h4>
+                    <p class="f-s-14 text-muted m-b-8">{{ item.price | currency:'USD':'symbol':'1.2-2' }}</p>
+                    
+                    <!-- Special Instructions -->
+                    <div *ngIf="item.specialInstructions" class="special-instructions m-b-8 bg-light rounded p-8">
+                      <mat-icon class="f-s-12 me-1">note</mat-icon>
+                      <span class="f-s-12 text-muted">{{ item.specialInstructions }}</span>
+                    </div>
+
+                    <!-- Quantity Controls -->
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="quantity-controls d-flex align-items-center gap-8">
+                        <button mat-icon-button (click)="onUpdateQuantity(item.id || '', (item.quantity || 0) - 1)" 
+                                class="rounded-circle bg-light border">
+                          <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="f-s-16 f-w-600 p-x-8">{{ item.quantity }}</span>
+                        <button mat-icon-button (click)="onUpdateQuantity(item.id || '', (item.quantity || 0) + 1)"
+                                class="rounded-circle bg-light border">
+                          <mat-icon>add</mat-icon>
+                        </button>
+                      </div>
+                      <div class="item-total f-s-16 f-w-600 text-primary">
+                        {{ item.totalPrice | currency:'USD':'symbol':'1.2-2' }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <!-- Order Summary Card -->
+          <mat-card class="cardWithShadow m-t-16">
+            <mat-card-content class="p-16">
+              <div class="d-flex justify-content-between align-items-center m-b-12">
+                <span class="f-s-14 f-w-500">{{ 'GUEST.CART.SUBTOTAL' | translate }}</span>
+                <span class="f-s-14">{{ cartTotal$ | async | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center m-b-16">
+                <span class="f-s-14 f-w-500">{{ 'GUEST.CART.SERVICE_CHARGE' | translate }}</span>
+                <span class="f-s-12 text-muted">{{ 'GUEST.CART.INCLUDED' | translate }}</span>
+              </div>
+              <mat-divider class="m-b-16"></mat-divider>
+              <div class="d-flex justify-content-between align-items-center m-b-16">
+                <span class="f-s-16 f-w-600">{{ 'GUEST.CART.TOTAL' | translate }}</span>
+                <span class="f-s-18 f-w-600 text-primary">{{ cartTotal$ | async | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <button mat-raised-button color="primary" class="w-100 p-y-12" (click)="onProceedToCheckout()">
+                <mat-icon class="me-2">payment</mat-icon>
+                {{ 'GUEST.CART.PROCEED_TO_CHECKOUT' | translate }}
+              </button>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Order Confirmation Step -->
+      <div *ngIf="currentStep === 'confirmation'" class="confirmation-step">
+        <app-order-confirmation 
+          [cart]="cart$ | async"
+          [total]="cartTotal$ | async"
+          [isPlacing]="isPlacingOrder$ | async"
+          (placeOrder)="onPlaceOrder($event)"
+          (back)="onBackToCart()">
+        </app-order-confirmation>
+      </div>
+
+      <!-- Order Tracking Step -->
+      <div *ngIf="currentStep === 'tracking'" class="tracking-step">
+        <app-order-tracking 
+          [order]="lastPlacedOrder">
+        </app-order-tracking>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<div class="blank-layout-container justify-content-center align-items-center">
+  <div class="position-relative row w-100 h-100vh bg-gredient justify-content-center">
+    <div class="col-lg-4 d-flex align-items-center">
+      <mat-card class="cardWithShadow boxed-auth">
+        <mat-card-content>
+          <!-- Heading -->
+           <div *ngIf="hotelAndRoom$ | async as hotelAndRoom">
+            <div class="text-center">{{ 'GUEST.PIN_ENTRY.WELCOME_TITLE' | translate: { hotelName: hotelAndRoom.hotelName, roomNumber: hotelAndRoom.roomNumber } }}</div>
+          </div>
+          
+         
+
+        <form class="m-t-30 pin-form" [formGroup]="pinForm" (ngSubmit)="onSubmit()">
+          <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">PIN Code</mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input 
+              matInput 
+              formControlName="pinCode" 
+              type="password"
+              placeholder="{{ 'GUEST.PIN_ENTRY.PIN_PLACEHOLDER' | translate }}"
+              maxlength="4"
+              autocomplete="off"
+              (keypress)="onKeyPress($event)"
+              (input)="onPinInput($event)">
+          </mat-form-field>
+          <button 
+          mat-flat-button 
+          color="primary" 
+          type="submit"
+          [disabled]="pinForm.invalid || (isLoading$ | async)"
+          class="validate-button w-100">
+          <mat-spinner *ngIf="isLoading$ | async" diameter="20"></mat-spinner>
+          <mat-icon *ngIf="!(isLoading$ | async)">login</mat-icon>
+          {{ 'GUEST.PIN_ENTRY.VALIDATE_BUTTON' | translate }}
+        </button>
+        </form>
+        <span class="d-block f-w-500 text-center m-t-24 f-s-14">
+          <a 
+            
+          color="warn"
+          (click)="onForgotPIN()"
+          class="forgot-button">
+          <!-- <mat-icon>help</mat-icon> -->
+          {{ 'GUEST.PIN_ENTRY.FORGOT_PIN' | translate }}
+        </a>
+        </span>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+
+
+ 

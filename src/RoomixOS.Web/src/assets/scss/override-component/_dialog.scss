@@ -1,0 +1,27 @@
+@use "sass:map";
+@use "@angular/material" as mat;
+
+@include mat.dialog-overrides(
+  (
+    container-shape: var(--mat-sys-corner-small),
+    subhead-size: 18px,
+    subhead-weight: 600,
+    content-padding: 20px 24px,
+    actions-padding: 20px 24px,
+    container-min-width: 300px,
+    subhead-tracking: unset,
+    supporting-text-tracking: unset,
+  )
+);
+
+/* Order Acknowledgment Dialog Backdrop Blur Effect */
+.order-alert-backdrop {
+  backdrop-filter: blur(8px);
+  background-color: rgba(0, 0, 0, 0.3);
+  transition: backdrop-filter 0.3s ease-in-out;
+}
+
+/* Ensure dialog container has proper z-index */
+.mat-mdc-dialog-container {
+  backdrop-filter: none; /* Prevent double blur */
+}

@@ -1,0 +1,166 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+      - master-test
+
+jobs:
+  validate-api-spec:
+    name: Validate API Spec Generation
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Generate OpenAPI specification
+        run: |
+          chmod +x scripts/generate-api-spec.sh
+          ./scripts/generate-api-spec.sh
+
+      - name: Validate OpenAPI spec file
+        run: |
+          if [ ! -f "src/RoomixOS.Web/src/assets/api-specs/openapi.json" ]; then
+            echo "❌ Error: OpenAPI spec file not found"
+            exit 1
+          fi
+          
+          # Validate JSON structure
+          if ! command -v jq &> /dev/null; then
+            sudo apt-get update && sudo apt-get install -y jq
+          fi
+          
+          if ! jq empty src/RoomixOS.Web/src/assets/api-specs/openapi.json 2>/dev/null; then
+            echo "❌ Error: Generated OpenAPI spec is not valid JSON"
+            exit 1
+          fi
+          
+          echo "✅ OpenAPI spec file is valid"
+          
+          # Display basic stats
+          echo "Spec Summary:"
+          jq '{title: .info.title, version: .info.version, paths: (.paths | length), schemas: (.components.schemas | length)}' \
+            src/RoomixOS.Web/src/assets/api-specs/openapi.json
+
+  build-api:
+    name: Build and Test API
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      pull-requests: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c Release
+
+      - name: Run tests with coverage
+        run: |
+          dotnet test \
+            --no-build \
+            -c Release \
+            --verbosity normal \
+            --logger "trx;LogFileName=test-results.trx" \
+            --collect:"XPlat Code Coverage" \
+            --results-directory ./TestResults
+
+      - name: Publish test results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: '.NET Test Results'
+          path: './TestResults/*.trx'
+          reporter: 'dotnet-trx'
+          fail-on-error: 'false'
+
+      - name: Code Coverage Summary
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        if: always()
+        with:
+          filename: './TestResults/**/coverage.cobertura.xml'
+          badge: true
+          format: 'markdown'
+          output: 'both'
+
+      - name: Add Coverage PR Comment
+        uses: marocchino/sticky-pull-request-comment@v2
+        if: github.event_name == 'pull_request' && always()
+        with:
+          recreate: true
+          path: code-coverage-results.md
+
+  build-frontend:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Generate OpenAPI specification
+        run: |
+          chmod +x scripts/generate-api-spec.sh
+          ./scripts/generate-api-spec.sh
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+          cache-dependency-path: src/RoomixOS.Web/yarn.lock
+
+      - name: Install frontend dependencies
+        working-directory: src/RoomixOS.Web
+        run: yarn install --frozen-lockfile
+
+      - name: Generate API client
+        working-directory: src/RoomixOS.Web
+        run: yarn generate:api:file
+
+      - name: Verify API client generated
+        working-directory: src/RoomixOS.Web
+        run: |
+          if [ ! -d "src/app/api-client" ]; then
+            echo "❌ Error: API client was not generated"
+            exit 1
+          fi
+          echo "✅ API client generated successfully"
+          echo "Files: $(find src/app/api-client -type f | wc -l)"
+
+      - name: Build Angular application
+        working-directory: src/RoomixOS.Web
+        run: yarn build --configuration production
+
+      - name: Check for TypeScript errors
+        working-directory: src/RoomixOS.Web
+        run: |
+          if [ -f "dist/Spike/browser/index.html" ]; then
+            echo "✅ Frontend build completed successfully"
+          else
+            echo "❌ Error: Frontend build output not found"
+            exit 1
+          fi

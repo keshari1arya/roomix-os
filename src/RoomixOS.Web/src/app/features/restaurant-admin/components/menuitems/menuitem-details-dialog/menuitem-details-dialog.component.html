@@ -1,0 +1,124 @@
+<div class="menuitem-details-dialog p-24">
+  <div class="d-flex justify-content-between align-items-center m-b-24">
+    <h3 class="f-s-20 f-w-600 m-b-0">{{ 'RESTAURANT.ADMIN.MENUITEMS.DETAILS.TITLE' | translate }}</h3>
+    <button mat-icon-button (click)="close()">
+      <i-tabler name="x" class="icon-20"></i-tabler>
+    </button>
+  </div>
+
+  <div class="menuitem-info">
+    <!-- Image Section -->
+    <div class="m-b-24" *ngIf="menuItem.imageUrl">
+      <img [src]="menuItem.imageUrl" [alt]="menuItem.name" 
+        class="menuitem-image"
+        style="max-width: 100%; max-height: 300px; object-fit: contain; border-radius: 8px; border: 1px solid #ddd;">
+    </div>
+
+    <!-- Basic Information -->
+    <mat-card class="cardWithShadow m-b-16">
+      <mat-card-header>
+        <mat-card-title class="f-s-18 f-w-600">{{ menuItem.name }}</mat-card-title>
+      </mat-card-header>
+      <mat-divider></mat-divider>
+      <mat-card-content class="p-t-16">
+        <div class="row g-3">
+          <!-- Description -->
+          <div class="col-12" *ngIf="menuItem.description">
+            <div class="info-item">
+              <label class="f-s-12 text-muted m-b-4 d-block">{{ 'RESTAURANT.ADMIN.MENUS.FIELDS.DESCRIPTION' | translate }}</label>
+              <p class="f-s-14 m-b-0">{{ menuItem.description }}</p>
+            </div>
+          </div>
+
+          <!-- Ingredients -->
+          <div class="col-12" *ngIf="menuItem.ingredients">
+            <div class="info-item">
+              <label class="f-s-12 text-muted m-b-4 d-block">Ingredients</label>
+              <p class="f-s-14 m-b-0">{{ menuItem.ingredients }}</p>
+            </div>
+          </div>
+
+          <!-- Prices -->
+          <div class="col-md-6">
+            <div class="info-item">
+              <label class="f-s-12 text-muted m-b-4 d-block">{{ 'RESTAURANT.ADMIN.MENUITEMS.PRICE' | translate }}</label>
+              <p class="f-s-16 f-w-600 m-b-0">{{ menuItem.basePrice | number:'1.2-2' }}</p>
+            </div>
+          </div>
+          <div class="col-md-6" *ngIf="menuItem.roomServicePrice && menuItem.roomServicePrice !== menuItem.basePrice">
+            <div class="info-item">
+              <label class="f-s-12 text-muted m-b-4 d-block">Room Service Price</label>
+              <p class="f-s-16 f-w-600 m-b-0">{{ menuItem.roomServicePrice | number:'1.2-2' }}</p>
+            </div>
+          </div>
+
+          <!-- Preparation Time -->
+          <div class="col-md-6" *ngIf="menuItem.preparationTimeMinutes">
+            <div class="info-item">
+              <label class="f-s-12 text-muted m-b-4 d-block">Preparation Time</label>
+              <p class="f-s-14 m-b-0">{{ menuItem.preparationTimeMinutes }} minutes</p>
+            </div>
+          </div>
+
+          <!-- Display Order -->
+          <div class="col-md-6">
+            <div class="info-item">
+              <label class="f-s-12 text-muted m-b-4 d-block">{{ 'RESTAURANT.ADMIN.MENUS.FIELDS.DISPLAY_ORDER' | translate }}</label>
+              <p class="f-s-14 m-b-0">{{ menuItem.displayOrder }}</p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Status & Features -->
+    <mat-card class="cardWithShadow m-b-16">
+      <mat-card-header>
+        <mat-card-title class="f-s-16 f-w-600">Status & Features</mat-card-title>
+      </mat-card-header>
+      <mat-divider></mat-divider>
+      <mat-card-content class="p-t-16">
+        <div class="d-flex flex-wrap gap-8">
+          <mat-chip [color]="menuItem.isAvailable ? 'primary' : 'warn'">
+            {{ menuItem.isAvailable ? ('COMMON.AVAILABLE' | translate) : 'Unavailable' }}
+          </mat-chip>
+          <mat-chip *ngIf="menuItem.isFeatured" color="accent">Featured</mat-chip>
+          <mat-chip *ngIf="menuItem.isSpicy" color="warn">
+            Spicy (Level {{ menuItem.spicyLevel }}/5)
+          </mat-chip>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Dietary Information -->
+    <mat-card class="cardWithShadow m-b-16" *ngIf="menuItem.dietaryRestrictions || menuItem.allergens">
+      <mat-card-header>
+        <mat-card-title class="f-s-16 f-w-600">Dietary Information</mat-card-title>
+      </mat-card-header>
+      <mat-divider></mat-divider>
+      <mat-card-content class="p-t-16">
+        <div class="m-b-12" *ngIf="getDietaryRestrictions().length > 0">
+          <label class="f-s-12 text-muted m-b-4 d-block">Dietary Restrictions</label>
+          <div class="d-flex flex-wrap gap-4">
+            <mat-chip *ngFor="let restriction of getDietaryRestrictions()" color="primary">
+              {{ restriction }}
+            </mat-chip>
+          </div>
+        </div>
+        <div *ngIf="getAllergens().length > 0">
+          <label class="f-s-12 text-muted m-b-4 d-block">Allergens</label>
+          <div class="d-flex flex-wrap gap-4">
+            <mat-chip *ngFor="let allergen of getAllergens()" color="warn">
+              {{ allergen }}
+            </mat-chip>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="dialog-actions d-flex justify-content-end gap-8 m-t-24">
+    <button mat-button (click)="close()">{{ 'COMMON.CLOSE' | translate }}</button>
+  </div>
+</div>
+

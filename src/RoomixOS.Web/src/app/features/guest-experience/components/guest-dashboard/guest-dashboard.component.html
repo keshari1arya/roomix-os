@@ -1,0 +1,202 @@
+<div class="guest-dashboard" *ngIf="dashboardData$ | async as data">
+  <!-- Banner Header -->
+  <div class="banner-portfolio p-y-56">
+    <div class="container">
+      <div class="d-flex justify-content-between flex-wrap align-items-center height-row">
+        <div *ngIf="hotelAndRoom$ | async as hotelAndRoom">
+          <h2 class="section-sub-title f-s-44 lh-normal f-w-700">{{ 'GUEST.DASHBOARD.WELCOME_TITLE' | translate: { hotelName: hotelAndRoom.hotelName } }}</h2>
+          <p class="f-s-18 m-t-8">
+            {{ 'GUEST.DASHBOARD.WELCOME_SUBTITLE' | translate: { roomNumber: hotelAndRoom.roomNumber } }}
+          </p>
+        </div>
+        <div class="d-flex align-items-center gap-6">
+          <div class="session-time d-flex align-items-center gap-2" *ngIf="sessionTimeRemaining$ | async as timeRemaining">
+            <mat-icon class="icon-18">schedule</mat-icon>
+            <span class="f-s-14 f-w-500" *ngIf="timeRemaining > 0">
+              {{ 'GUEST.DASHBOARD.SESSION_TIME' | translate: { minutes: timeRemaining } }}
+            </span>
+            <span class="f-s-14 f-w-500 text-error" *ngIf="timeRemaining <= 0">
+              {{ 'GUEST.DASHBOARD.SESSION_EXPIRED' | translate }}
+            </span>
+          </div>
+          <!-- Theme Toggle Button -->
+          @if(options.theme=='light'){
+          <button mat-icon-button aria-label="toggle theme" class="d-flex justify-content-center" (click)="setlightDark('dark')">
+              <i-tabler class="d-flex icon-22" [name]="'moon'"></i-tabler>
+          </button>
+          }@else{
+          <button mat-icon-button aria-label="toggle theme" class="d-flex justify-content-center" (click)="setlightDark('light')">
+              <i-tabler class="d-flex icon-22" [name]="'sun'"></i-tabler>
+          </button>
+          }
+          <button mat-icon-button [matMenuTriggerFor]="sessionMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #sessionMenu="matMenu">
+            <button mat-menu-item (click)="onExtendSession()">
+              <mat-icon>schedule</mat-icon>
+              {{ 'GUEST.DASHBOARD.EXTEND_SESSION' | translate }}
+            </button>
+            <button mat-menu-item (click)="onChangePin()">
+              <mat-icon>lock</mat-icon>
+              {{ 'GUEST.DASHBOARD.CHANGE_PIN' | translate }}
+            </button>
+            <button mat-menu-item (click)="onLogout()">
+              <mat-icon>logout</mat-icon>
+              {{ 'GUEST.DASHBOARD.LOGOUT' | translate }}
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="isLoading$ | async">
+    <div class="container">
+      <div class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p class="m-l-16 f-s-16">{{ 'GUEST.DASHBOARD.LOADING' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="error$ | async as error">
+    <div class="container">
+      <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 200px;">
+        <mat-icon class="text-error f-s-48">error</mat-icon>
+        <p class="f-s-16 m-t-16">{{ error }}</p>
+        <button mat-button color="primary" (click)="onClearError()">
+          {{ 'GUEST.DASHBOARD.DISMISS_ERROR' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="!data.isExpired">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap m-b-24">
+        <div class="d-flex align-items-center gap-8 m-b-10">
+          <h5 class="f-w-500 f-s-20">{{ 'GUEST.DASHBOARD.SERVICES_TITLE' | translate }}</h5>
+          <div class="p-x-6 p-y-2 rounded-pill bg-primary text-white">
+            <div class="f-s-14 lh-sm">{{ quickActions.length }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions Grid -->
+      <div class="row">
+        <div class="col-sm-6 col-lg-4" *ngFor="let action of quickActions">
+          <mat-card class="cardWithShadow productcard overflow-hidden b-1 rounded" (click)="onQuickAction(action)"
+            style="cursor: pointer;">
+            <a>
+              <img [src]="action.imgSrc" alt="Service Image" class="w-100 object-cover" height="220" mat-card-image />
+            </a>
+            <mat-card-content class="p-b-24 p-t-12 position-relative">
+              <mat-card-title class="mat-headline-2 f-s-16 m-b-4">
+                <div class="d-flex align-items-center justify-content-between">
+                  <!-- Left Side: Text Content -->
+                  <div>
+                    <h6 class="f-s-16 lh-sm f-w-600">{{ action.title | translate }}</h6>
+                    <p class="f-s-12 f-w-400 m-y-0">{{ action.description | translate }}</p>
+                  </div>
+                  <!-- Right Side: Icon -->
+                  <button mat-icon-button>
+                    <mat-icon>{{ action.icon }}</mat-icon>
+                  </button>
+                </div>
+              </mat-card-title>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Active Orders Section -->
+      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap m-b-24 m-t-48"
+        *ngIf="data.activeRequests.length > 0">
+        <div class="d-flex align-items-center gap-8 m-b-10">
+          <h5 class="f-w-500 f-s-20">{{ 'GUEST.DASHBOARD.ACTIVE_ORDERS_TITLE' | translate }}</h5>
+          <div class="p-x-6 p-y-2 rounded-pill bg-warning text-white">
+            <div class="f-s-14 lh-sm">{{ data.activeRequests.length }}</div>
+          </div>
+        </div>
+        <button mat-button color="primary" (click)="onViewAllRequests()">
+          {{ 'GUEST.DASHBOARD.VIEW_ALL_ORDERS' | translate }}
+        </button>
+      </div>
+
+      <!-- Active Orders Content -->
+      <div class="row" *ngIf="data.activeRequests.length > 0">
+        <div class="col-sm-6 col-lg-4" *ngFor="let request of data.activeRequests">
+          <mat-card class="cardWithShadow productcard overflow-hidden b-1 rounded">
+            <a>
+              <img [src]="getRequestImage(request.type)" alt="Order Image" class="w-100 object-cover" height="220"
+                mat-card-image />
+            </a>
+            <mat-card-content class="p-b-24 p-t-12 position-relative">
+              <mat-card-title class="mat-headline-2 f-s-16 m-b-4">
+                <div class="d-flex align-items-center justify-content-between">
+                  <!-- Left Side: Text Content -->
+                  <div>
+                    <h6 class="f-s-16 lh-sm f-w-600">{{ request.title }}</h6>
+                    <p class="f-s-12 f-w-400 m-y-0">{{ request.createdAt | date:'short' }}</p>
+                  </div>
+                  <!-- Right Side: Status Chip -->
+                  <mat-chip [color]="getStatusColor(request.status!)" class="f-s-12">
+                    {{ request.status }}
+                  </mat-chip>
+                </div>
+              </mat-card-title>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+
+      <!-- Cart Summary Section -->
+      <div class="row m-t-48" *ngIf="data.cartItemCount > 0">
+        <div class="col-12">
+          <mat-card class="cardWithShadow overflow-hidden b-1 rounded bg-primary text-white">
+            <mat-card-content class="p-24">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                  <mat-icon class="f-s-32">shopping_cart</mat-icon>
+                  <div>
+                    <h5 class="f-w-600 f-s-18 m-0">{{ 'GUEST.DASHBOARD.CART_SUMMARY' | translate }}</h5>
+                    <p class="f-s-14 m-0 opacity-75">{{ 'GUEST.DASHBOARD.CART_ITEMS' | translate: { count:
+                      data.cartItemCount } }}</p>
+                  </div>
+                </div>
+                <button mat-raised-button class="bg-white text-primary" (click)="onQuickAction(quickActions[0])">
+                  {{ 'GUEST.DASHBOARD.VIEW_CART' | translate }}
+                </button>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Expired Message -->
+  <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="data.isExpired">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <mat-card class="cardWithShadow overflow-hidden b-1 rounded text-center">
+            <mat-card-content class="p-48">
+              <mat-icon class="f-s-64 text-error m-b-24">schedule</mat-icon>
+              <h2 class="f-s-24 f-w-600 m-b-16">{{ 'GUEST.DASHBOARD.SESSION_EXPIRED_TITLE' | translate }}</h2>
+              <p class="f-s-16 m-b-24 text-muted">{{ 'GUEST.DASHBOARD.SESSION_EXPIRED_MESSAGE' | translate }}</p>
+              <button mat-raised-button color="primary" class="p-x-24" (click)="onScanQRAgain()">
+                {{ 'GUEST.DASHBOARD.SCAN_QR_AGAIN' | translate }}
+              </button>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,273 @@
+.pin-dialog-container {
+  width: 100%;
+  max-width: 500px;
+  padding: 0;
+  
+  .dialog-header {
+    padding: 24px 24px 16px;
+    text-align: center;
+    background: linear-gradient(135deg, #e8f5e8 0%, #f0f9ff 100%);
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      
+      .success-icon {
+        font-size: 32px;
+        color: #4caf50;
+      }
+      
+      .dialog-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+        color: #2e7d32;
+      }
+    }
+  }
+  
+  // Guest Information Summary
+  .guest-summary {
+    padding: 20px 24px;
+    background: #f8f9fa;
+    
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+      
+      .label {
+        font-weight: 500;
+        color: #666;
+        font-size: 14px;
+      }
+      
+      .value {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+      }
+    }
+  }
+  
+  // PIN Display Section
+  .pin-section {
+    padding: 24px;
+    text-align: center;
+    
+    .pin-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      
+      .pin-icon {
+        font-size: 20px;
+        color: #1976d2;
+      }
+      
+      .pin-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1976d2;
+      }
+    }
+    
+    .pin-display {
+      margin-bottom: 24px;
+      padding: 20px;
+      background: linear-gradient(135deg, #e3f2fd 0%, #f8f9ff 100%);
+      border-radius: 12px;
+      border: 2px dashed #1976d2;
+      
+      .pin-code {
+        font-family: 'Monaco', 'Menlo', 'Consolas', 'Courier New', monospace;
+        font-size: 36px;
+        font-weight: bold;
+        color: #1976d2;
+        letter-spacing: 4px;
+        margin-bottom: 8px;
+        user-select: all; // Allow easy selection for copying
+        cursor: text;
+        
+        &:hover {
+          background: rgba(25, 118, 210, 0.1);
+          padding: 4px 8px;
+          border-radius: 6px;
+          transition: all 0.2s ease;
+        }
+      }
+      
+      .pin-subtitle {
+        margin: 0;
+        font-size: 12px;
+        color: #666;
+        font-style: italic;
+      }
+    }
+    
+    .pin-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      
+      .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 100px;
+        
+        .btn-icon {
+          font-size: 16px;
+        }
+        
+        &.copy-btn {
+          color: #1976d2;
+          border-color: #1976d2;
+          
+          &:hover {
+            background: rgba(25, 118, 210, 0.1);
+          }
+        }
+        
+        &.print-btn {
+          color: #757575;
+          border-color: #757575;
+          
+          &:hover {
+            background: rgba(117, 117, 117, 0.1);
+          }
+        }
+      }
+    }
+  }
+  
+  // Security Warning Section
+  .security-warning {
+    padding: 20px 24px;
+    background: #fffbf0;
+    border-left: 4px solid #ff9800;
+    
+    .warning-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      
+      .warning-icon {
+        font-size: 20px;
+        color: #f57c00;
+      }
+      
+      .warning-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #e65100;
+      }
+    }
+    
+    .warning-content {
+      .warning-text {
+        margin: 6px 0;
+        font-size: 13px;
+        color: #bf360c;
+        line-height: 1.4;
+        
+        &.primary {
+          font-size: 14px;
+          margin-bottom: 10px;
+          color: #d32f2f;
+        }
+        
+        strong {
+          font-weight: 600;
+        }
+      }
+    }
+  }
+  
+  // Dialog Actions
+  .dialog-actions {
+    padding: 20px 24px;
+    text-align: center;
+    background: #f5f5f5;
+    
+    .confirm-button {
+      background: #4caf50;
+      color: white;
+      font-weight: 600;
+      min-width: 200px;
+      padding: 12px 24px;
+      font-size: 16px;
+      
+      .btn-icon {
+        font-size: 18px;
+        margin-right: 8px;
+      }
+      
+      &:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+      }
+      
+      &:focus {
+        outline: 3px solid rgba(76, 175, 80, 0.4);
+        outline-offset: 2px;
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 600px) {
+  .pin-dialog-container {
+    .pin-section {
+      .pin-display {
+        .pin-code {
+          font-size: 28px;
+          letter-spacing: 2px;
+        }
+      }
+      
+      .pin-actions {
+        flex-direction: column;
+        
+        .action-btn {
+          min-width: 150px;
+        }
+      }
+    }
+  }
+}
+
+// High contrast mode support
+@media (prefers-contrast: high) {
+  .pin-dialog-container {
+    .pin-section .pin-display {
+      background: #ffffff;
+      border-color: #000000;
+      
+      .pin-code {
+        color: #000000;
+      }
+    }
+  }
+}
+
+// Focus trap styling
+:host {
+  ::ng-deep .cdk-focus-trap-anchor {
+    display: none;
+  }
+}

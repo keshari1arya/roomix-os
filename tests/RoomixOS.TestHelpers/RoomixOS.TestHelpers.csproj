@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Core Testing Framework -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    
+    <!-- Assertion Libraries -->
+    <PackageReference Include="FluentAssertions" />
+    
+    <!-- Mocking Framework -->
+    <PackageReference Include="Moq" />
+    
+    <!-- Test Data Generation -->
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="AutoFixture" />
+    
+    <!-- Database Testing -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Respawn" />
+    
+    <!-- API Testing -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    
+    <!-- Coverage -->
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Project References -->
+    <ProjectReference Include="..\..\src\RoomixOS.Domain\RoomixOS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Application\RoomixOS.Application.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Infrastructure\RoomixOS.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Api\RoomixOS.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+    <Using Include="Moq" />
+    <Using Include="Bogus" />
+  </ItemGroup>
+
+</Project>

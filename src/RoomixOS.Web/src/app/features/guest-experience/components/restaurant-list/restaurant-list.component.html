@@ -1,0 +1,203 @@
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center m-b-32">
+  <div>
+    <h1 class="m-0">{{ 'GUEST.RESTAURANTS.TITLE' | translate }}</h1>
+    <p class="text-muted m-t-8">{{ 'GUEST.RESTAURANTS.SUBTITLE' | translate }}</p>
+  </div>
+</div>
+
+<!-- Filters Section -->
+<mat-card class="cardWithShadow m-b-24">
+  <mat-card-content>
+    <div class="row gap-16">
+      <!-- Search -->
+      <div class="col-sm-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'GUEST.RESTAURANTS.SEARCH' | translate }}</mat-label>
+          <input matInput 
+                 [value]="searchTerm()"
+                 (input)="onSearchChange($event.target.value)"
+                 placeholder="{{ 'GUEST.RESTAURANTS.SEARCH_PLACEHOLDER' | translate }}">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Cuisine Type Filter -->
+      <div class="col-sm-2">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'GUEST.RESTAURANTS.CUISINE_FILTER' | translate }}</mat-label>
+          <mat-select [value]="selectedCuisineType()" 
+                      (selectionChange)="onCuisineFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+            @for (cuisineType of availableCuisineTypes(); track cuisineType) {
+              <mat-option [value]="cuisineType">
+                <div class="d-flex align-items-center gap-8">
+                  <mat-icon class="icon-16">{{ getCuisineIcon(cuisineType) }}</mat-icon>
+                  {{ getCuisineLabel(cuisineType) }}
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Restaurant Type Filter -->
+      <div class="col-sm-2">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'GUEST.RESTAURANTS.TYPE_FILTER' | translate }}</mat-label>
+          <mat-select [value]="selectedRestaurantType()" 
+                      (selectionChange)="onTypeFilterChange($event.value)">
+            <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+            @for (restaurantType of availableRestaurantTypes(); track restaurantType) {
+              <mat-option [value]="restaurantType">
+                <div class="d-flex align-items-center gap-8">
+                  <mat-icon class="icon-16">{{ getRestaurantTypeIcon(restaurantType) }}</mat-icon>
+                  {{ getRestaurantTypeLabel(restaurantType) }}
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Actions -->
+      <div class="col-sm-4 d-flex align-items-center gap-8">
+        <mat-chip-listbox class="d-flex">
+          <mat-chip-option [selected]="showOnlyOpen()" (click)="onOpenFilterToggle()">
+            <mat-icon matChipAvatar>schedule</mat-icon>
+            {{ 'GUEST.RESTAURANTS.OPEN_NOW' | translate }}
+          </mat-chip-option>
+        </mat-chip-listbox>
+        
+        <button mat-stroked-button (click)="clearFilters()" class="m-l-auto">
+          <mat-icon>clear</mat-icon>
+          {{ 'COMMON.CLEAR_FILTERS' | translate }}
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<!-- Loading State -->
+@if (loading$ | async) {
+  <div class="d-flex justify-content-center p-y-80">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+} @else {
+  <!-- Restaurant List -->
+  @if (filteredRestaurants().length > 0) {
+    <div class="row">
+      @for (restaurant of filteredRestaurants(); track restaurant.restaurantId) {
+        <div class="col-md-6 col-lg-4 m-b-24">
+          <mat-card class="cardWithShadow h-100 cursor-pointer restaurant-card" 
+                    (click)="viewRestaurant(restaurant)">
+            <!-- Restaurant Image -->
+            <div class="position-relative">
+              <img [src]="restaurant.imageUrl || '/assets/images/restaurants/default.jpg'" 
+                   [alt]="restaurant.name"
+                   class="w-100" 
+                   style="height: 200px; object-fit: cover;">
+              
+              <!-- Status Badge -->
+              <div class="position-absolute top-0 end-0 m-12">
+                <span class="badge" [ngClass]="restaurant.isOpenNow ? 'badge-success' : 'badge-secondary'">
+                  @if (restaurant.isOpenNow) {
+                    <mat-icon class="icon-14">schedule</mat-icon>
+                    {{ 'COMMON.OPEN' | translate }}
+                  } @else {
+                    <mat-icon class="icon-14">schedule_off</mat-icon>
+                    {{ 'COMMON.CLOSED' | translate }}
+                  }
+                </span>
+              </div>
+            </div>
+
+            <mat-card-content class="p-20">
+              <!-- Restaurant Name -->
+              <div class="d-flex justify-content-between align-items-start m-b-12">
+                <h3 class="mat-card-title m-0">{{ restaurant.name }}</h3>
+                <div class="d-flex align-items-center gap-4" *ngIf="restaurant.menuCount">
+                  <mat-icon class="icon-16 text-muted">restaurant_menu</mat-icon>
+                  <span class="f-s-12 text-muted">{{ restaurant.menuCount }} menus</span>
+                </div>
+              </div>
+
+              <!-- Cuisine & Type Badges -->
+              <div class="d-flex gap-8 m-b-12">
+                @if (restaurant.cuisineType) {
+                  <mat-chip class="chip-small">
+                    <mat-icon matChipAvatar>{{ getCuisineIcon(restaurant.cuisineType) }}</mat-icon>
+                    {{ getCuisineLabel(restaurant.cuisineType) }}
+                  </mat-chip>
+                }
+                @if (restaurant.type) {
+                  <mat-chip class="chip-small">
+                    <mat-icon matChipAvatar>{{ getRestaurantTypeIcon(restaurant.type) }}</mat-icon>
+                    {{ getRestaurantTypeLabel(restaurant.type) }}
+                  </mat-chip>
+                }
+              </div>
+
+              <!-- Description -->
+              @if (restaurant.description) {
+                <p class="text-muted f-s-14 m-b-16 line-clamp-2">{{ restaurant.description }}</p>
+              }
+
+              <!-- Details -->
+              <div class="d-flex flex-column gap-8">
+                @if (restaurant.location) {
+                  <div class="d-flex align-items-center gap-8">
+                    <mat-icon class="icon-16 text-muted">location_on</mat-icon>
+                    <span class="f-s-12 text-muted">{{ restaurant.location }}</span>
+                  </div>
+                }
+                
+                @if (restaurant.openingTime && restaurant.closingTime) {
+                  <div class="d-flex align-items-center gap-8">
+                    <mat-icon class="icon-16 text-muted">schedule</mat-icon>
+                    <span class="f-s-12 text-muted">{{ restaurant.openingTime }} - {{ restaurant.closingTime }}</span>
+                  </div>
+                }
+
+                @if (restaurant.seatingCapacity) {
+                  <div class="d-flex align-items-center gap-8">
+                    <mat-icon class="icon-16 text-muted">event_seat</mat-icon>
+                    <span class="f-s-12 text-muted">{{ restaurant.seatingCapacity }} {{ 'COMMON.SEATS' | translate }}</span>
+                  </div>
+                }
+              </div>
+            </mat-card-content>
+
+            <!-- Card Actions -->
+            <mat-card-actions class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-8">
+                @if (restaurant.allowsRoomService) {
+                  <mat-icon class="icon-16 text-success" matTooltip="Room Service Available">room_service</mat-icon>
+                }
+                @if (restaurant.acceptsReservations) {
+                  <mat-icon class="icon-16 text-primary" matTooltip="Reservations Available">event_available</mat-icon>
+                }
+              </div>
+              
+              <button mat-flat-button color="primary" (click)="viewRestaurant(restaurant)" class="m-l-auto">
+                {{ 'GUEST.RESTAURANTS.VIEW_MENU' | translate }}
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Empty State -->
+    <div class="d-flex flex-column align-items-center justify-content-center text-center p-y-80">
+      <mat-icon class="icon-80 text-muted m-b-24">restaurant</mat-icon>
+      <h2 class="m-b-16">{{ 'GUEST.RESTAURANTS.NO_RESTAURANTS' | translate }}</h2>
+      <p class="text-muted m-b-32">{{ 'GUEST.RESTAURANTS.NO_RESTAURANTS_MESSAGE' | translate }}</p>
+      <button mat-stroked-button (click)="clearFilters()">
+        <mat-icon>refresh</mat-icon>
+        {{ 'COMMON.CLEAR_FILTERS' | translate }}
+      </button>
+    </div>
+  }
+}

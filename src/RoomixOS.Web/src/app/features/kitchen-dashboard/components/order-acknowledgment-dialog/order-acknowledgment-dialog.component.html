@@ -1,0 +1,136 @@
+<!-- Main Dialog Container with Sophisticated Background -->
+<div class="order-dialog-container bg-white shadow-lg rounded-border overflow-hidden">
+  <!-- Header Section with Elegant Gradient -->
+  <div class="header-section position-relative bg-light text-white p-24 m-b-0">
+    <div class="d-flex align-items-center justify-content-between w-100">
+      <div class="d-flex align-items-center gap-16">
+        <div class="bg-white text-primary rounded-circle icon-50 d-flex align-items-center justify-content-center shadow-sm">
+          <i-tabler name="bell-ringing" class="icon-24 d-flex"></i-tabler>
+        </div>
+        <div>
+          <h4 class="m-b-0 f-s-20 f-w-700 text-dark">#{{ data.order.id?.substring(0, 8) }}</h4>
+          <div class="d-flex align-items-center gap-8">
+            <div class="d-flex align-items-center gap-8">
+              <div class="f-s-14 text-muted f-w-600">{{ 'KITCHEN.ORDER.PLACED_AT' | translate }} {{ getFormattedOrderTime() }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="text-end">
+        <div class="bg-white-20 rounded-pill p-x-16 p-y-8">
+          <mat-chip class="f-s-12 f-w-600" [color]="getOrderTypeColor()">
+            {{ getOrderTypeLabel() | translate }}
+          </mat-chip>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items Section -->
+  <div class="items-section bg-white p-24 m-b-0">
+    <div class="d-flex align-items-center justify-content-between m-b-20">
+      <div class="d-flex align-items-center gap-8">
+        <i-tabler name="list" class="icon-20 d-flex text-primary"></i-tabler>
+        <h3 class="m-b-0 f-s-18 f-w-600">{{ 'KITCHEN.ORDER_DETAILS.ITEMS' | translate }}</h3>
+      </div>
+      <span class="f-s-14 text-muted">{{ data.order.items?.length || 0 }} {{ 'KITCHEN.ORDER.ITEMS' | translate }}</span>
+    </div>
+
+    <div class="items-list">
+      <div *ngFor="let item of data.order.items; let i = index" class="item-row d-flex align-items-center justify-content-between p-16 m-b-12 bg-light rounded border">
+        <div class="d-flex align-items-center flex-1">
+          <div class="bg-light-primary rounded-circle icon-40 d-flex align-items-center justify-content-center m-r-16">
+            <i-tabler name="utensils" class="icon-18 d-flex text-primary"></i-tabler>
+          </div>
+          <div class="flex-1">
+            <h5 class="m-b-4 f-s-16 f-w-600">{{ item.name }}</h5>
+            <div class="f-s-14 text-muted d-flex align-items-center" *ngIf="item.estimatedPrepMinutes">
+              <i-tabler name="clock" class="icon-14 d-flex m-r-4"></i-tabler>
+              {{ item.estimatedPrepMinutes }} {{ 'KITCHEN.ORDER.PREP_MINUTES' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-12">
+          <span class="bg-light-primary text-primary f-s-12 f-w-600 p-x-8 p-y-4 rounded-pill">× {{ item.quantity }}</span>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- Message Communication Section -->
+  <div class="message-section bg-light p-24 m-b-0">
+    <div class="d-flex align-items-center gap-8 m-b-16">
+      <i-tabler name="message-circle" class="icon-20 d-flex text-primary"></i-tabler>
+      <h3 class="m-b-0 f-s-16 f-w-600">{{ 'KITCHEN.MESSAGE.COMMUNICATION' | translate }}</h3>
+    </div>
+    
+    <!-- Rejection Message Input -->
+    <div class="rejection-message-section">      
+      <mat-form-field appearance="outline" class="w-100" [class.mat-form-field-invalid]="showRejectionError">
+        <mat-label>{{ 'KITCHEN.MESSAGE.ENTER_REJECTION_REASON' | translate }}</mat-label>
+        <textarea matInput 
+                  [(ngModel)]="rejectionMessage"
+                  (ngModelChange)="onRejectionMessageChange()"
+                  [placeholder]="'KITCHEN.MESSAGE.REJECTION_PLACEHOLDER' | translate"
+                  rows="2"
+                  maxlength="200"
+                  [class.mat-input-invalid]="showRejectionError"></textarea>
+        <mat-hint *ngIf="rejectionMessage" align="end">{{ rejectionMessage.length }}/200</mat-hint>
+        <mat-error *ngIf="showRejectionError">{{ 'KITCHEN.MESSAGE.REJECTION_REQUIRED' | translate }}</mat-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Order Notes Section -->
+  <div class="notes-section bg-light p-24 m-b-0" *ngIf="data.order.notes">
+    <div class="d-flex align-items-center gap-8 m-b-16">
+      <i-tabler name="note" class="icon-18 d-flex text-warning"></i-tabler>
+      <h3 class="m-b-0 f-s-16 f-w-600">{{ 'KITCHEN.ORDER_DETAILS.NOTES' | translate }}</h3>
+    </div>
+    <div class="bg-white p-16 rounded border">
+      <p class="m-b-0 f-s-14 f-w-500">{{ data.order.notes }}</p>
+    </div>
+  </div>
+
+  <!-- Priority Section -->
+  <div class="priority-section text-center bg-white p-24 m-b-0" *ngIf="data.order.priority && data.order.priority > 0">
+    <mat-chip [color]="getPriorityColor()" class="f-s-14 f-w-600 p-x-20 p-y-8">
+      <i-tabler name="alert-circle" class="icon-18 d-flex"></i-tabler>
+      {{ getPriorityLabel() | translate }} {{ 'KITCHEN.NEW_ORDER_ALERT.PRIORITY' | translate }}
+    </mat-chip>
+  </div>
+
+  <!-- Action Buttons Section -->
+  <div class="actions-section bg-white p-24 rounded-b-16">
+    <div class="row">
+      <div class="col-4">
+        <button mat-flat-button color="warn" 
+                (click)="onMute()" 
+                [disabled]="isProcessing"
+                class="w-100 h-48 f-s-14 f-w-600">
+          <mat-spinner diameter="20" *ngIf="isProcessing && selectedAction === 'mute'"></mat-spinner>
+          <span class="m-l-6">{{ 'KITCHEN.NEW_ORDER_ALERT.MUTE' | translate }}</span>
+        </button>
+      </div>
+      <div class="col-4">
+        <button mat-flat-button color="primary" 
+                (click)="onAccept()" 
+                [disabled]="isProcessing"
+                class="w-100 h-48 f-s-14 f-w-600">
+          <mat-spinner diameter="20" *ngIf="isProcessing && selectedAction === 'accept'"></mat-spinner>
+          <span class="m-l-6">{{ 'KITCHEN.NEW_ORDER_ALERT.ACCEPT' | translate }}</span>
+        </button>
+      </div>
+      <div class="col-4">
+        <button mat-stroked-button color="warn" 
+                (click)="onReject()" 
+                [disabled]="isProcessing"
+                class="w-100 h-48 f-s-14 f-w-600">
+          <mat-spinner diameter="20" *ngIf="isProcessing && selectedAction === 'reject'"></mat-spinner>
+          <span class="m-l-6">{{ 'KITCHEN.NEW_ORDER_ALERT.REJECT' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

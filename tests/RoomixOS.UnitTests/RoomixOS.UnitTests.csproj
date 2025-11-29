@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    
+    <!-- Testing Libraries -->
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Moq" />
+    
+    <!-- In-Memory Database for Unit Tests -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Project References -->
+    <ProjectReference Include="..\..\src\RoomixOS.Domain\RoomixOS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Application\RoomixOS.Application.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Infrastructure\RoomixOS.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Api\RoomixOS.Api.csproj" />
+    
+    <!-- Test Helper Reference - only for MockCurrentUserContext -->
+    <ProjectReference Include="..\RoomixOS.TestHelpers\RoomixOS.TestHelpers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+    <Using Include="Moq" />
+    <!-- TestHelpers using statements - temporarily commented out due to build issues -->
+    <!-- <Using Include="RoomixOS.TestHelpers.Base" /> -->
+    <!-- <Using Include="RoomixOS.TestHelpers.Builders" /> -->
+  </ItemGroup>
+
+</Project>

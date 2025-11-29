@@ -1,0 +1,68 @@
+<mat-card class="cardWithShadow">
+  <mat-card-header>
+    <mat-card-title class="d-flex align-items-center gap-8">
+      <i-tabler name="key-plus" class="icon-24"></i-tabler>
+      Create New Permission
+    </mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="permissionForm" (ngSubmit)="onSubmit()">
+      <!-- Basic Information Section -->
+      <div class="row m-b-16">
+        <div class="col-12">
+          <h5 class="f-w-600 m-b-16">Basic Information</h5>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Permission Name *</mat-label>
+            <input matInput formControlName="name" placeholder="Enter permission name">
+            <mat-error *ngIf="getFieldError('name')">{{ getFieldError('name') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" placeholder="Enter permission description (optional)" rows="3">
+            </textarea>
+            <mat-error *ngIf="getFieldError('description')">{{ getFieldError('description') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Resource *</mat-label>
+            <input matInput formControlName="resource" placeholder="e.g., Users, Roles, Hotels">
+            <mat-hint>Resource this permission applies to</mat-hint>
+            <mat-error *ngIf="getFieldError('resource')">{{ getFieldError('resource') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 m-b-16">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Action *</mat-label>
+            <input matInput formControlName="action" placeholder="e.g., View, Create, Update, Delete">
+            <mat-hint>Action this permission allows</mat-hint>
+            <mat-error *ngIf="getFieldError('action')">{{ getFieldError('action') }}</mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions align="end" class="p-16">
+    <button mat-button (click)="onCancel()" [disabled]="createLoading$ | async">
+      Cancel
+    </button>
+    <button mat-flat-button color="primary" (click)="onSubmit()"
+      [disabled]="!permissionForm.valid || (createLoading$ | async)" class="d-flex align-items-center gap-8">
+      <mat-spinner *ngIf="createLoading$ | async" diameter="16" class="m-r-8">
+      </mat-spinner>
+      <i-tabler name="plus" class="icon-16" *ngIf="!(createLoading$ | async)"></i-tabler>
+      Create Permission
+    </button>
+  </mat-card-actions>
+</mat-card>
+

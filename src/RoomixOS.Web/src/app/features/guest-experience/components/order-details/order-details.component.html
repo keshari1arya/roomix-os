@@ -1,0 +1,202 @@
+<!-- Loading Spinner -->
+<div class="loading-container" *ngIf="orderDetailsLoading$ | async">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>{{ 'GUEST.ORDER_DETAILS.LOADING' | translate }}</p>
+</div>
+
+<!-- Error Message -->
+<div class="error-container" *ngIf="error$ | async as error">
+  <mat-card class="error-card">
+    <mat-card-content>
+      <mat-icon>error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-button (click)="onClearError()">
+        {{ 'GUEST.ORDER_DETAILS.DISMISS_ERROR' | translate }}
+      </button>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Order Details Content -->
+<mat-card class="cardWithShadow" *ngIf="!(orderDetailsLoading$ | async) && !(error$ | async)">
+  <mat-card-content class="p-x-24 p-y-24 p-sm-x-32 p-sm-y-32">
+    <ng-container *ngIf="orderDetails$ | async as order">
+      <!-- Header with Order Number and Actions -->
+      <div class="row m-b-24">
+        <div class="col-12 col-sm-4 d-flex align-items-center m-b-10 m-sm-b-0">
+          <h4 class="f-s-16 f-sm-s-18 f-w-600 m-b-0">#{{ order.orderNumber }}</h4>
+        </div>
+        <div class="col-12 col-sm-8 text-left text-sm-right">
+          <div class="d-flex flex-column flex-sm-row gap-10 gap-sm-0">
+            <button mat-stroked-button (click)="onBackToOrders()" class="m-r-sm-10 m-b-10 m-sm-b-0 w-100 w-sm-auto">
+              {{ 'GUEST.ORDER_DETAILS.BACK_TO_DASHBOARD' | translate }}
+            </button>
+            <button 
+              mat-flat-button 
+              color="accent"
+              [disabled]="!canTrackOrder(order.status)"
+              (click)="onTrackOrder(order)"
+              class="m-r-sm-10 m-b-10 m-sm-b-0 w-100 w-sm-auto">
+              <mat-icon>track_changes</mat-icon>
+              {{ 'GUEST.ORDER_DETAILS.TRACK' | translate }}
+            </button>
+            <button 
+              mat-flat-button 
+              color="primary" 
+              (click)="onReorderItems(order)"
+              class="w-100 w-sm-auto">
+              <mat-icon>refresh</mat-icon>
+              {{ 'GUEST.ORDER_DETAILS.REORDER' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+
+      <!-- Order Status and Date -->
+      <div class="row p-y-16 p-sm-y-24">
+        <div class="col-12 col-sm-6 m-b-16 m-sm-b-0">
+          <span class="f-w-600 f-s-14 f-sm-s-15 d-block m-b-5">{{ 'GUEST.ORDER_DETAILS.ORDER_STATUS' | translate }}:</span>
+          <h6 class="m-t-0 m-b-0 f-w-500 f-s-13 f-sm-s-14">
+            <mat-chip [color]="getStatusColor(order.status)" selected class="status-chip">
+              <mat-icon class="icon-16">{{ getStatusIcon(order.status) }}</mat-icon>
+              <span class="f-s-12 f-sm-s-14">{{ getStatusLabel(order.status) }}</span>
+            </mat-chip>
+          </h6>
+        </div>
+        <div class="col-12 col-sm-6 text-left text-sm-right">
+          <span class="f-w-600 f-s-14 f-sm-s-15 d-block m-b-5">{{ 'GUEST.ORDER_DETAILS.ORDER_DATE' | translate }}:</span>
+          <h6 class="m-t-0 m-b-0 f-w-500 f-s-13 f-sm-s-14">
+            {{ order.placedAt | date:'fullDate' }}
+          </h6>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+
+      <!-- Order Type and Item Count -->
+      <div class="row p-y-16 p-sm-y-24">
+        <div class="col-12 col-sm-6 m-b-16 m-sm-b-0">
+          <span class="f-w-600 f-s-14 f-sm-s-15 d-block m-b-5">{{ 'GUEST.ORDER_DETAILS.ORDER_TYPE_LABEL' | translate }}:</span>
+          <h6 class="m-t-0 m-b-0 f-w-500 f-s-13 f-sm-s-14">
+            {{ formatOrderType(order.orderType) }}
+          </h6>
+        </div>
+        <div class="col-12 col-sm-6 text-left text-sm-right">
+          <span class="f-w-600 f-s-14 f-sm-s-15 d-block m-b-5">{{ 'GUEST.ORDER_DETAILS.TOTAL_ITEMS' | translate }}:</span>
+          <h6 class="m-t-0 m-b-0 f-w-500 f-s-13 f-sm-s-14">
+            {{ order.itemCount || 0 }}
+          </h6>
+        </div>
+      </div>
+
+      <!-- Order Tracking (if not delivered) -->
+      <div *ngIf="!(isOrderDelivered$ | async)">
+        <mat-divider></mat-divider>
+        <div class="row p-y-16 p-sm-y-24">
+          <div class="col-12">
+            <span class="f-w-600 f-s-14 f-sm-s-15 m-b-10 d-block">
+              <mat-icon class="v-middle icon-18">local_shipping</mat-icon>
+              {{ 'GUEST.ORDER_DETAILS.TRACKING_TITLE' | translate }}
+            </span>
+            <div class="tracking-steps" *ngIf="orderSteps$ | async as steps">
+              <div 
+                *ngFor="let step of steps; let i = index" 
+                class="tracking-step d-flex align-items-center m-b-10"
+                [class.completed]="step.completed"
+                [class.active]="step.active">
+                
+                <div class="step-icon m-r-8 m-sm-r-10">
+                  <mat-icon class="icon-18" [class.completed]="step.completed" [class.active]="step.active">
+                    {{ step.icon }}
+                  </mat-icon>
+                </div>
+                
+                <div class="step-content">
+                  <h6 class="m-b-0 f-w-500 f-s-13 f-sm-s-14">{{ step.label }}</h6>
+                  <p class="m-b-0 f-s-11 f-sm-s-12 text-muted" *ngIf="step.timestamp">
+                    {{ step.timestamp | date:'medium' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Items Table -->
+      <div class="b-1 table-responsive m-t-16 m-sm-t-24">
+        <table mat-table [dataSource]="order.items || []" class="no-wrap v-middle">
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef class="f-s-13 f-sm-s-15 f-w-600">
+              {{ 'GUEST.ORDER_DETAILS.ITEM_NAME' | translate }}
+            </th>
+            <td class="font-normal f-s-13 f-sm-s-14" mat-cell *matCellDef="let element">
+              <div>
+                <strong class="d-block m-b-5">{{ element.name }}</strong>
+                <p class="m-b-0 f-s-11 f-sm-s-12 text-muted" *ngIf="element.notes">
+                  <mat-icon class="icon-12 v-middle">note</mat-icon>
+                  {{ element.notes }}
+                </p>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef class="f-s-13 f-sm-s-15 f-w-600">
+              {{ 'GUEST.ORDER_DETAILS.QUANTITY' | translate }}
+            </th>
+            <td class="font-normal f-s-13 f-sm-s-14" mat-cell *matCellDef="let element">
+              {{ element.quantity }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="unitPrice">
+            <th mat-header-cell *matHeaderCellDef class="f-s-13 f-sm-s-15 f-w-600">
+              {{ 'GUEST.ORDER_DETAILS.UNIT_PRICE' | translate }}
+            </th>
+            <td class="font-normal f-s-13 f-sm-s-14" mat-cell *matCellDef="let element">
+              ${{ element.unitPrice | number:'1.2-2' }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef class="f-s-13 f-sm-s-15 f-w-600">
+              {{ 'GUEST.ORDER_DETAILS.TOTAL' | translate }}
+            </th>
+            <td class="font-normal f-s-13 f-sm-s-14" mat-cell *matCellDef="let element">
+              ${{ element.lineTotal | number:'1.2-2' }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+        <div class="text-center p-y-20" *ngIf="!order.items || order.items.length === 0">
+          <mat-icon>restaurant</mat-icon>
+          <p class="m-t-10 f-s-14">{{ 'GUEST.ORDER_DETAILS.NO_ITEMS' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- Special Instructions -->
+      <div *ngIf="order.specialInstructions" class="m-t-16 m-sm-t-24">
+        <mat-divider></mat-divider>
+        <div class="row p-y-16 p-sm-y-24">
+          <div class="col-12">
+            <span class="f-w-600 f-s-14 f-sm-s-15 m-b-10 d-block">
+              <mat-icon class="v-middle icon-18">note</mat-icon>
+              {{ 'GUEST.ORDER_DETAILS.SPECIAL_INSTRUCTIONS_TITLE' | translate }}
+            </span>
+            <p class="f-s-13 f-sm-s-14 m-b-0">{{ order.specialInstructions }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="text-left text-sm-right m-t-20 m-sm-t-30">
+        <h5 class="m-b-5 f-w-600 f-s-14 f-sm-s-16">
+          {{ 'GUEST.ORDER_DETAILS.SUBTOTAL' | translate }}: ${{ ((order.totalAmount || 0) / 1.1) | number:'1.2-2' }}
+        </h5>
+        <span class="f-w-600 f-s-14 f-sm-s-16 d-block m-b-10">{{ 'GUEST.ORDER_DETAILS.SERVICE_FEE' | translate }}: 10%</span>
+        <h3 class="m-b-0 b-t-1 p-t-16 p-sm-t-20 f-s-16 f-sm-s-18 m-t-16 m-sm-t-24">
+          {{ 'GUEST.ORDER_DETAILS.GRAND_TOTAL' | translate }}: ${{ (order.totalAmount || 0) | number:'1.2-2' }}
+        </h3>
+      </div>
+    </ng-container>
+  </mat-card-content>
+</mat-card>

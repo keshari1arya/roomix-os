@@ -1,0 +1,104 @@
+<mat-card class="cardWithShadow mat-elevation-z2 position-relative card-hover cursor-pointer overflow-hidden"
+    [class.unavailable]="!menuItem.isAvailable">
+    <!-- Food Image - Only show if image exists -->
+    @if (getItemImage()) {
+    <div class="menu-item-image-container">
+      <img [src]="getItemImage()!" [alt]="menuItem.name" (error)="onImageError($event)">
+    </div>
+    }
+
+    <!-- Image Overlay - Only show if image exists -->
+    @if (getItemImage()) {
+    <div class="card-overlay d-flex p-8 align-items-start justify-content-between position-absolute">
+        <!-- Chef's Special Badge -->
+        @if (isChefSpecial()) {
+        <span class="f-s-12 f-w-600 bg-warning text-white rounded-pill p-x-8 p-y-4 m-t-16">
+            <mat-icon class="icon-14 m-r-4">star</mat-icon>
+            {{ 'GUEST.ROOM_SERVICE.CHEF_SPECIAL' | translate }}
+        </span>
+        }
+
+        <!-- Unavailable overlay -->
+        @if (!menuItem.isAvailable) {
+        <span class="f-s-12 f-w-600 bg-error text-white rounded-pill p-x-8 p-y-4 m-t-16">
+            {{ 'GUEST.ROOM_SERVICE.UNAVAILABLE' | translate }}
+        </span>
+        }
+
+        <!-- Price Badge -->
+        <span class="f-s-14 f-w-600 bg-primary text-white rounded-pill p-x-8 p-y-4 m-t-16">
+            {{ getPrice() | currency:'USD':'symbol':'1.2-2' }}
+        </span>
+    </div>
+    }
+
+    <mat-card-content>
+        <!-- Item Title and Description -->
+        <mat-card-title class="mat-headline-6 m-t-15">{{ menuItem.name }}</mat-card-title>
+        <p class="text-muted f-s-14 m-t-8">{{ menuItem.description }}</p>
+
+        <!-- Dietary Info and Preparation Time -->
+        @if (getDietaryInfo().length > 0 || menuItem.preparationTimeMinutes) {
+        <div class="d-flex align-items-center justify-content-between m-t-16">
+            <!-- Dietary Information -->
+            @if (getDietaryInfo().length > 0) {
+            <div class="d-flex align-items-center gap-4">
+                @for (info of getDietaryInfo(); track info) {
+                <span class="f-s-12 bg-light-success text-success rounded-pill p-x-8 p-y-2">
+                    <mat-icon class="icon-12 m-r-4">{{ getDietaryIcon(info) }}</mat-icon>
+                    {{ info | translate }}
+                </span>
+                }
+            </div>
+            }
+
+            <!-- Preparation Time -->
+            @if (menuItem.preparationTimeMinutes) {
+            <div class="d-flex align-items-center gap-4">
+                <span class="f-s-12 text-muted d-flex align-items-center gap-4">
+                    <mat-icon class="icon-14">schedule</mat-icon>
+                    {{ getPreparationTimeText() }}
+                </span>
+            </div>
+            }
+        </div>
+        }
+
+        <!-- Action Buttons -->
+        <div class="d-flex align-items-center justify-content-between m-t-24">
+            <!-- Add to Cart Button (when quantity is 0) -->
+            @if (quantity === 0) {
+            <button mat-raised-button color="primary" [disabled]="!menuItem.isAvailable" (click)="onAddToCart()"
+                class="w-100">
+                <mat-icon class="m-r-8">add_shopping_cart</mat-icon>
+                {{ 'GUEST.ROOM_SERVICE.ADD_TO_CART' | translate }}
+            </button>
+            }
+
+            <!-- Quantity Controls (when quantity > 0) -->
+            @if (quantity > 0) {
+            <div class="d-flex align-items-center justify-content-center gap-8 w-100">
+                <button mat-icon-button color="primary" [disabled]="!menuItem.isAvailable"
+                    (click)="onDecreaseQuantity()">
+                    <mat-icon>remove</mat-icon>
+                </button>
+                <span class="f-s-16 f-w-600 m-x-16">{{ quantity }}</span>
+                <button mat-icon-button color="primary" [disabled]="!menuItem.isAvailable"
+                    (click)="onIncreaseQuantity()">
+                    <mat-icon>add</mat-icon>
+                </button>
+            </div>
+            }
+        </div>
+
+        <!-- Allergens Warning -->
+        @if (menuItem.allergens) {
+        <div class="m-t-8">
+            <p class="f-s-12 text-warning d-flex align-items-center gap-4">
+                <mat-icon class="icon-14">warning</mat-icon>
+                {{ getAllergenText() }}
+            </p>
+        </div>
+        }
+    </mat-card-content>
+</mat-card>

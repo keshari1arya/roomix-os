@@ -1,0 +1,273 @@
+<!-- No Hotel Message -->
+<app-no-hotel *ngIf="!(hasHotels$ | async)"></app-no-hotel>
+
+<!-- Main Content -->
+<ng-container *ngIf="hasHotels$ | async">
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+        <div class="row justify-content-between">
+            <div class="col-lg-4">
+                <mat-form-field appearance="outline" class="w-100 hide-hint">
+                    <input matInput placeholder="Search Request" (keyup)="applyFilter($any($event.target).value)" />
+                    <mat-icon matSuffix>
+                        <i-tabler name="search" class="icon-20"></i-tabler>
+                    </mat-icon>
+                </mat-form-field>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end gap-2">
+                <button mat-icon-button (click)="toggleAutoRefresh()" [color]="autoRefreshEnabled ? 'primary' : ''">
+                    <mat-icon>{{ autoRefreshEnabled ? 'pause' : 'play_arrow' }}</mat-icon>
+                </button>
+                <button mat-flat-button (click)="refreshRequests()" color="primary">
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow mt-3">
+    <mat-card-content>
+        <mat-tab-group [(selectedIndex)]="activeTabIndex" (selectedTabChange)="onTabChange($event.index)">
+            <!-- Active Tab -->
+            <mat-tab label="Active" [matBadge]="activeCount" matBadgeColor="warn">
+                <ng-template matTabContent>
+                    <div class="table-responsive">
+                        <table mat-table [dataSource]="dataSource" class="w-100">
+                            <ng-container matColumnDef="type">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Type</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getRequestTypeColor(element.requestType)">
+                                        {{ getRequestTypeLabel(element.requestType) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="room">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Room</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.roomNumber }}</td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="details">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Details</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ getRequestDetails(element) }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="priority">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Priority</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getPriorityColor(element.priority)">
+                                        {{ getPriorityLabel(element.priority) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="requested">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Requested</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.requestedUtc | date : 'short' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="duration">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Duration</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.estimatedDurationMinutes || 10 }} mins
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="assigned">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Assigned To</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.assignedToUserName || 'Unassigned' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="action">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Action</th>
+                                <td mat-cell *matCellDef="let element" class="action-link">
+                                    <button mat-icon-button *ngIf="canAccept(element)" 
+                                        (click)="acceptRequest(element); $event.stopPropagation()"
+                                        [disabled]="updatingRequestId === element.id" class="m-r-10">
+                                        <mat-icon>check_circle</mat-icon>
+                                    </button>
+                                    <button mat-icon-button *ngIf="canComplete(element)"
+                                        (click)="completeRequest(element); $event.stopPropagation()" 
+                                        [disabled]="updatingRequestId === element.id"
+                                        class="m-r-10">
+                                        <mat-icon>done</mat-icon>
+                                    </button>
+                                </td>
+                            </ng-container>
+
+                            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                            <tr mat-row *matRowDef="let row; columns: displayedColumns" 
+                                (click)="viewRequest(row)" 
+                                class="cursor-pointer"></tr>
+                        </table>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+                    </div>
+                </ng-template>
+            </mat-tab>
+
+            <!-- Completed Tab -->
+            <mat-tab label="Completed" [matBadge]="completedCount" matBadgeColor="primary">
+                <ng-template matTabContent>
+                    <div class="table-responsive">
+                        <table mat-table [dataSource]="completedDataSource" class="w-100">
+                            <ng-container matColumnDef="type">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Type</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getRequestTypeColor(element.requestType)">
+                                        {{ getRequestTypeLabel(element.requestType) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="room">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Room</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.roomNumber }}</td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="details">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Details</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ getRequestDetails(element) }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="priority">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Priority</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getPriorityColor(element.priority)">
+                                        {{ getPriorityLabel(element.priority) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="requested">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Requested</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.requestedUtc | date : 'short' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="completed">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Completed At</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.completedAtUtc | date : 'short' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="action">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Action</th>
+                                <td mat-cell *matCellDef="let element" class="action-link">
+                                    <button mat-icon-button (click)="viewRequest(element); $event.stopPropagation()">
+                                        <mat-icon>visibility</mat-icon>
+                                    </button>
+                                </td>
+                            </ng-container>
+
+                            <tr mat-header-row *matHeaderRowDef="completedDisplayedColumns"></tr>
+                            <tr mat-row *matRowDef="let row; columns: completedDisplayedColumns"
+                                (click)="viewRequest(row)"
+                                class="cursor-pointer"></tr>
+                        </table>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+                    </div>
+                </ng-template>
+            </mat-tab>
+
+            <!-- All Tab -->
+            <mat-tab label="All" [matBadge]="allCount" matBadgeColor="accent">
+                <ng-template matTabContent>
+                    <div class="table-responsive">
+                        <table mat-table [dataSource]="allDataSource" class="w-100">
+                            <ng-container matColumnDef="type">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Type</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getRequestTypeColor(element.requestType)">
+                                        {{ getRequestTypeLabel(element.requestType) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="room">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Room</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.roomNumber }}</td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="details">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Details</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ getRequestDetails(element) }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="priority">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Priority</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getPriorityColor(element.priority)">
+                                        {{ getPriorityLabel(element.priority) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="requested">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Requested</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.requestedUtc | date : 'short' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="status">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Status</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <mat-chip [color]="getStatusColor(element.status)">
+                                        {{ getStatusLabel(element.status) }}
+                                    </mat-chip>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="completed">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Completed At</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.completedAtUtc ? (element.completedAtUtc | date : 'short') : '-' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="action">
+                                <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Action</th>
+                                <td mat-cell *matCellDef="let element" class="action-link">
+                                    <button mat-icon-button *ngIf="canAccept(element)" 
+                                        (click)="acceptRequest(element); $event.stopPropagation()"
+                                        [disabled]="updatingRequestId === element.id" class="m-r-10">
+                                        <mat-icon>check_circle</mat-icon>
+                                    </button>
+                                    <button mat-icon-button *ngIf="canComplete(element)"
+                                        (click)="completeRequest(element); $event.stopPropagation()" 
+                                        [disabled]="updatingRequestId === element.id"
+                                        class="m-r-10">
+                                        <mat-icon>done</mat-icon>
+                                    </button>
+                                    <button mat-icon-button (click)="viewRequest(element); $event.stopPropagation()">
+                                        <mat-icon>visibility</mat-icon>
+                                    </button>
+                                </td>
+                            </ng-container>
+
+                            <tr mat-header-row *matHeaderRowDef="allDisplayedColumns"></tr>
+                            <tr mat-row *matRowDef="let row; columns: allDisplayedColumns"
+                                (click)="viewRequest(row)"
+                                class="cursor-pointer"></tr>
+                        </table>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+                    </div>
+                </ng-template>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-card-content>
+</mat-card>
+</ng-container>

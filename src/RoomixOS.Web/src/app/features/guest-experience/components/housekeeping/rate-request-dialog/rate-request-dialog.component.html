@@ -1,0 +1,79 @@
+<h2 mat-dialog-title>{{ 'GUEST.HOUSEKEEPING.RATE_REQUEST' | translate }}</h2>
+
+<mat-dialog-content class="rate-request-dialog">
+  <!-- Request Info -->
+  <div class="request-info m-b-24" *ngIf="data?.request">
+    <div class="d-flex align-items-center gap-3">
+      <mat-icon color="primary">{{ data.request.requestType === 1 ? 'cleaning_services' : 'room_service' }}</mat-icon>
+      <div>
+        <h3 class="m-0 f-s-16 f-w-600">
+          {{ data.request.requestType === 1 ? ('GUEST.HOUSEKEEPING.CLEANING_REQUEST' | translate) : ('GUEST.HOUSEKEEPING.AMENITY_REQUEST' | translate) }}
+        </h3>
+        <p class="m-0 f-s-12 text-muted">
+          {{ 'GUEST.HOUSEKEEPING.COMPLETED_AT' | translate }}: {{ data.request.completedAtUtc | date:'short' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Form -->
+  <form [formGroup]="ratingForm" class="rating-form">
+    <!-- Star Rating -->
+    <div class="rating-section m-b-24">
+      <label class="form-label">{{ 'GUEST.HOUSEKEEPING.RATING' | translate }}</label>
+      <div class="star-rating d-flex gap-1 justify-content-center">
+        <button 
+          *ngFor="let star of getStars(); let i = index"
+          mat-icon-button
+          (click)="onRatingSelect(i + 1)"
+          [color]="getStarColor(i + 1)">
+          <mat-icon>{{ getStarIcon(i + 1) }}</mat-icon>
+        </button>
+      </div>
+      <p class="text-center f-s-12 text-muted m-t-8">
+        {{ selectedRating === 0 ? ('GUEST.HOUSEKEEPING.SELECT_RATING' | translate) : 
+           selectedRating === 1 ? ('GUEST.HOUSEKEEPING.RATING_POOR' | translate) :
+           selectedRating === 2 ? ('GUEST.HOUSEKEEPING.RATING_FAIR' | translate) :
+           selectedRating === 3 ? ('GUEST.HOUSEKEEPING.RATING_GOOD' | translate) :
+           selectedRating === 4 ? ('GUEST.HOUSEKEEPING.RATING_VERY_GOOD' | translate) :
+           ('GUEST.HOUSEKEEPING.RATING_EXCELLENT' | translate) }}
+      </p>
+    </div>
+
+    <!-- Comments -->
+    <div class="comments-section m-b-24">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ 'GUEST.HOUSEKEEPING.COMMENTS' | translate }}</mat-label>
+        <textarea matInput formControlName="comments" rows="4" 
+                  placeholder="{{ 'GUEST.HOUSEKEEPING.COMMENTS_PLACEHOLDER' | translate }}"></textarea>
+        <mat-hint>{{ 'GUEST.HOUSEKEEPING.COMMENTS_HINT' | translate }}</mat-hint>
+        <mat-error *ngIf="ratingForm.get('comments')?.hasError('maxlength')">
+          {{ 'GUEST.HOUSEKEEPING.VALIDATION.COMMENTS_TOO_LONG' | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </form>
+
+  <!-- Loading State -->
+  <div *ngIf="loading$ | async" class="loading-state text-center p-y-24">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p class="m-t-16">{{ 'GUEST.HOUSEKEEPING.SUBMITTING_FEEDBACK' | translate }}</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="error-state text-center p-y-24">
+    <mat-icon class="text-error f-s-48">error</mat-icon>
+    <p class="text-error m-t-16">{{ error }}</p>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" *ngIf="!(loading$ | async)">
+  <button mat-button (click)="onCancel()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button mat-flat-button color="primary" 
+          [disabled]="!isFormValid()" 
+          (click)="onSubmit()">
+    {{ 'GUEST.HOUSEKEEPING.SUBMIT_FEEDBACK' | translate }}
+  </button>
+</mat-dialog-actions>

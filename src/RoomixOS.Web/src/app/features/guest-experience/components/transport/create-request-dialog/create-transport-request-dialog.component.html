@@ -1,0 +1,87 @@
+<h2 mat-dialog-title>{{ 'TRANSPORT.BOOK_TRANSPORT' | translate }}</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="transportForm">
+        <!-- Transport Type Selection -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSPORT.TYPE_LABEL' | translate }}</mat-label>
+            <mat-select formControlName="transportType" required>
+                <mat-option *ngFor="let type of transportTypes" [value]="type.value">
+                    <mat-icon>{{ type.icon }}</mat-icon>
+                    {{ type.labelKey | translate }}
+                </mat-option>
+            </mat-select>
+            <mat-error *ngIf="transportForm.get('transportType')?.hasError('required')">
+                {{ 'VALIDATION.REQUIRED' | translate }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Pickup Location -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSPORT.PICKUP_LOCATION' | translate }}</mat-label>
+            <input matInput formControlName="pickupLocation" required maxlength="200">
+            <mat-icon matPrefix>place</mat-icon>
+            <mat-error *ngIf="transportForm.get('pickupLocation')?.hasError('required')">
+                {{ 'VALIDATION.REQUIRED' | translate }}
+            </mat-error>
+            <mat-error *ngIf="transportForm.get('pickupLocation')?.hasError('maxlength')">
+                {{ 'VALIDATION.MAX_LENGTH' | translate: {max: 200} }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Pickup Date & Time -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSPORT.PICKUP_DATE_TIME' | translate }}</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="pickupDateTime" required>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-icon matPrefix>schedule</mat-icon>
+            <mat-error *ngIf="transportForm.get('pickupDateTime')?.hasError('required')">
+                {{ 'VALIDATION.REQUIRED' | translate }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Dropoff Location (Optional) -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSPORT.DROP_OFF_LOCATION' | translate }} ({{ 'COMMON.OPTIONAL' | translate }})</mat-label>
+            <input matInput formControlName="dropoffLocation" maxlength="200">
+            <mat-icon matPrefix>flag</mat-icon>
+            <mat-error *ngIf="transportForm.get('dropoffLocation')?.hasError('maxlength')">
+                {{ 'VALIDATION.MAX_LENGTH' | translate: {max: 200} }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Passenger Count -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSPORT.PASSENGER_COUNT' | translate }}</mat-label>
+            <input matInput type="number" formControlName="passengerCount" required min="1" max="20">
+            <mat-icon matPrefix>people</mat-icon>
+            <mat-error *ngIf="transportForm.get('passengerCount')?.hasError('required')">
+                {{ 'VALIDATION.REQUIRED' | translate }}
+            </mat-error>
+            <mat-error *ngIf="transportForm.get('passengerCount')?.hasError('min')">
+                {{ 'VALIDATION.MIN' | translate: {min: 1} }}
+            </mat-error>
+            <mat-error *ngIf="transportForm.get('passengerCount')?.hasError('max')">
+                {{ 'VALIDATION.MAX' | translate: {max: 20} }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Special Requests -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'TRANSPORT.SPECIAL_REQUESTS' | translate }} ({{ 'COMMON.OPTIONAL' | translate }})</mat-label>
+            <textarea matInput formControlName="specialRequests" rows="3" maxlength="500"></textarea>
+            <mat-hint align="end">{{ transportForm.get('specialRequests')?.value?.length || 0 }}/500</mat-hint>
+            <mat-error *ngIf="transportForm.get('specialRequests')?.hasError('maxlength')">
+                {{ 'VALIDATION.MAX_LENGTH' | translate: {max: 500} }}
+            </mat-error>
+        </mat-form-field>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!transportForm.valid">
+        {{ 'COMMON.SUBMIT' | translate }}
+    </button>
+</mat-dialog-actions>

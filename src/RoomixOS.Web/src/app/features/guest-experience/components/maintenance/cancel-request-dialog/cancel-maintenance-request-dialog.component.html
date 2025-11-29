@@ -1,0 +1,63 @@
+<h2 mat-dialog-title>{{ 'GUEST.MAINTENANCE.CANCEL_REQUEST' | translate }}</h2>
+
+<mat-dialog-content class="cancel-request-dialog">
+    <!-- Request Info -->
+    <div class="request-info m-b-24" *ngIf="data?.request">
+        <div class="d-flex align-items-center gap-3">
+            <mat-icon color="warn">{{ getRequestTypeIcon(data.request.requestType) }}</mat-icon>
+            <div>
+                <h3 class="m-0 f-s-16 f-w-600">
+                    {{ data.request.title || getRequestTypeLabel(data.request.requestType) }}
+                </h3>
+                <p class="m-0 f-s-12 text-muted">
+                    {{ 'GUEST.MAINTENANCE.REQUESTED_AT' | translate }}: {{ data.request.requestedAt | date:'short' }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Message -->
+    <div class="warning-message m-b-24">
+        <mat-icon color="warn" class="m-r-8">warning</mat-icon>
+        <span class="f-s-14">{{ 'GUEST.MAINTENANCE.CONFIRM_CANCEL' | translate }}</span>
+    </div>
+
+    <!-- Cancel Form -->
+    <form [formGroup]="cancelForm" class="cancel-form">
+        <!-- Cancellation Reason -->
+        <div class="reason-section m-b-24">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.MAINTENANCE.CANCEL_REASON' | translate }}</mat-label>
+                <textarea matInput formControlName="reason" rows="3"
+                    placeholder="{{ 'GUEST.MAINTENANCE.CANCEL_REASON_PLACEHOLDER' | translate }}"></textarea>
+                <mat-hint>{{ 'GUEST.MAINTENANCE.CANCEL_REASON_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="getFormErrors('reason').length">
+                    {{ getFormErrors('reason')[0] | translate }}
+                </mat-error>
+            </mat-form-field>
+        </div>
+    </form>
+
+    <!-- Loading State -->
+    <div *ngIf="isCanceling$ | async" class="loading-state text-center p-y-24">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p class="m-t-16 f-s-14">{{ 'GUEST.MAINTENANCE.CANCELLING_REQUEST' | translate }}</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="(error$ | async) as error" class="error-state text-center p-y-24">
+        <mat-icon class="text-error f-s-48 m-b-8">error</mat-icon>
+        <p class="text-error f-s-14 m-0">{{ error }}</p>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" *ngIf="!(isCanceling$ | async)">
+    <button mat-button (click)="onCancel()" [disabled]="isCanceling$ | async">
+        {{ 'COMMON.CANCEL' | translate }}
+    </button>
+    <button mat-flat-button color="warn" [disabled]="!isFormValid() || (isCanceling$ | async)" (click)="onSubmit()">
+        <mat-icon *ngIf="isCanceling$ | async" class="m-r-4">hourglass_empty</mat-icon>
+        {{ 'GUEST.MAINTENANCE.CONFIRM_CANCEL_BUTTON' | translate }}
+    </button>
+</mat-dialog-actions>
+

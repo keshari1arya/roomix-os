@@ -1,0 +1,208 @@
+<mat-card class="cardWithShadow">
+    <!-- <mat-card-title>
+        <h4 class="f-s-18 f-w-600 m-b-0">{{ 'TENANT.CREATE.TITLE' | translate }}</h4>
+    </mat-card-title> -->
+    <mat-card-content>
+
+        <div output>
+            <!-- Loading State -->
+            <div *ngIf="isUpdating$ | async" class="loading-container text-center p-4">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p class="m-t-16">{{ 'TENANT.UPDATE.UPDATING' | translate }}</p>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="error$ | async as error" class="alert alert-danger m-b-24">
+                <strong>{{ 'COMMON.ERROR' | translate }}:</strong> {{ error | translate }}
+            </div>
+
+            <form [formGroup]="tenantForm" (ngSubmit)="onSubmit()" *ngIf="!(isUpdating$ | async)">
+
+                <!-- Hotel Chain Information Section -->
+                <div class="p-16 bg-light-primary rounded">
+                    <h5 class="f-s-14 text-primary d-flex align-items-center f-w-600">
+                        <i-tabler name="building-skyscraper" class="icon-20 m-r-8 d-flex"></i-tabler>{{
+                        'TENANT.EDIT.COMPANY_INFO' | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-6">
+                        <!-- Hotel Chain Name -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+                            {{ 'TENANT.EDIT.NAME' | translate }}
+                            <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="name"
+                                [placeholder]="'TENANT.EDIT.NAME_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="building" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('name')">
+                                {{ getErrorMessage('name') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-lg-6">
+                        <!-- Website -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.WEBSITE' | translate
+                            }}</mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="website"
+                                [placeholder]="'TENANT.EDIT.WEBSITE_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="world" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('website')">
+                                {{ getErrorMessage('website') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="p-16 bg-light-success rounded m-y-20">
+                    <h5 class="f-s-14 text-success d-flex align-items-center f-w-600">
+                        <i-tabler name="phone" class="icon-20 m-r-8 d-flex"></i-tabler>{{ 'TENANT.EDIT.CONTACT_INFO' |
+                        translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-6">
+                        <!-- Contact Email -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.CONTACT_EMAIL' | translate }}
+                            *</mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput type="email" formControlName="contactEmail"
+                                [placeholder]="'TENANT.EDIT.CONTACT_EMAIL_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="mail" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('contactEmail')">
+                                {{ getErrorMessage('contactEmail') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- Contact Phone -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.CONTACT_PHONE' | translate
+                            }} <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="contactPhone"
+                                [placeholder]="'TENANT.EDIT.CONTACT_PHONE_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="phone" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('contactPhone')">
+                                {{ getErrorMessage('contactPhone') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- Address Information Section -->
+                <div class="p-16 bg-light-warning rounded m-y-20">
+                    <h5 class="f-s-14 text-warning d-flex align-items-center f-w-600">
+                        <i-tabler name="map-pin" class="icon-20 m-r-8 d-flex"></i-tabler>{{ 'TENANT.EDIT.ADDRESS_INFO'
+                        | translate }}
+                    </h5>
+                </div>
+
+                <div class="row m-t-20">
+                    <div class="col-lg-12">
+                        <!-- Street Address -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.ADDRESS' | translate
+                            }} <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="headquartersAddress"
+                                [placeholder]="'TENANT.EDIT.ADDRESS_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="map-pin" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('headquartersAddress')">
+                                {{ getErrorMessage('headquartersAddress') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- City -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.CITY' | translate
+                            }} <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="headquartersCity"
+                                [placeholder]="'TENANT.EDIT.CITY_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="building" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('headquartersCity')">
+                                {{ getErrorMessage('headquartersCity') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- State -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.STATE' | translate
+                            }} <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="headquartersState"
+                                [placeholder]="'TENANT.EDIT.STATE_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="map" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('headquartersState')">
+                                {{ getErrorMessage('headquartersState') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- ZIP Code -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.ZIP_CODE' | translate
+                            }} <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="headquartersPostalCode"
+                                [placeholder]="'TENANT.EDIT.ZIP_CODE_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="hash" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('headquartersPostalCode')">
+                                {{ getErrorMessage('headquartersPostalCode') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- Country -->
+                        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'TENANT.EDIT.COUNTRY' | translate
+                            }} <span class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <input matInput formControlName="headquartersCountry"
+                                [placeholder]="'TENANT.EDIT.COUNTRY_PLACEHOLDER' | translate" />
+                            <mat-icon matSuffix>
+                                <i-tabler name="flag" class="icon-20 d-flex"></i-tabler>
+                            </mat-icon>
+                            <mat-error *ngIf="hasError('headquartersCountry')">
+                                {{ getErrorMessage('headquartersCountry') | translate }}
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+                <div class="d-flex ">
+                    <button mat-flat-button class="bg-error text-white" (click)="onCancel()">
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                    <button mat-flat-button class="m-l-8" (click)="onSubmit()">
+                        {{ 'COMMON.SAVE' | translate }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </mat-card-content>
+</mat-card>
+<!-- </app-code-view> -->

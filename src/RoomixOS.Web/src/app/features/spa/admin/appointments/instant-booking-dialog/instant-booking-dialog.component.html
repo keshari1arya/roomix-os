@@ -1,0 +1,207 @@
+<div class="d-flex align-items-center justify-content-between m-b-16 p-x-20 p-t-16">
+  <h3 class="d-flex align-items-center gap-8 m-0">
+    <mat-icon class="icon-20 d-flex">bolt</mat-icon>
+    Instant Spa Booking
+  </h3>
+  <button mat-icon-button mat-dialog-close class="d-flex justify-content-center">
+    <mat-icon class="icon-20 d-flex">close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="p-x-20">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row">
+      <div class="col-lg-6 col-md-6 col-12">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Treatment *</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-select formControlName="treatmentId" required>
+            <mat-option *ngFor="let treatment of treatments$ | async" [value]="treatment.id">
+              {{ treatment.name }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('treatmentId')?.hasError('required')">Treatment is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-6 col-12" *ngIf="treatmentVariants.length > 0">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Variant</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-select formControlName="variantId">
+            <mat-option [value]="null">Default</mat-option>
+            <mat-option *ngFor="let variant of treatmentVariants" [value]="variant.id">
+              {{ variant.name }} • {{ variant.durationMinutes }} mins
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-6 col-md-6 col-12">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Therapist (optional)</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-select formControlName="therapistId">
+            <mat-option [value]="null">Any available therapist</mat-option>
+            <mat-option *ngFor="let therapist of (therapists$ | async)" [value]="therapist.id">
+              {{ therapist.fullName }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-12 col-md-12 col-12">
+        <div class="row">
+          <div class="col-sm-6 col-12">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Date *</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput [matDatepicker]="datePicker" formControlName="date" />
+              <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+              <mat-datepicker #datePicker></mat-datepicker>
+              <mat-error *ngIf="form.get('date')?.hasError('required')">Date is required</mat-error>
+            </mat-form-field>
+          </div>
+          <!-- <div class="col-sm-6 col-12">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Available slots *</mat-label>
+            <mat-form-field appearance="outline" class="w-100" *ngIf="(availability$ | async) as slots">
+              <mat-select formControlName="timeSlot" [disabled]="(availabilityLoading$ | async) ?? false">
+                <mat-option *ngFor="let slot of slots" [value]="slot.startUtc"
+                  [matTooltip]="'Available / total capacity: ' + slot.availableSlots + '/' + slot.totalCapacity">
+                  {{ formatSlot(slot) }} • {{ slot.availableSlots }}/{{ slot.totalCapacity }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('timeSlot')?.invalid && form.get('timeSlot')?.touched">
+                Please select a time slot.
+              </mat-error>
+            </mat-form-field>
+          </div> -->
+        </div>
+      </div>
+    </div>
+
+    <mat-divider class="m-y-16"></mat-divider>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between">
+          <h4 class="f-s-16 f-w-600 m-b-8">Available slots</h4>
+          <mat-progress-spinner *ngIf="availabilityLoading$ | async" diameter="24"></mat-progress-spinner>
+        </div>
+        <div class="text-danger f-s-12 m-b-8" *ngIf="(availabilityError$ | async) as availabilityError">
+          {{ availabilityError }}
+        </div>
+        <ng-container *ngIf="(availability$ | async) as slots">
+          <div class="text-muted f-s-12 m-b-12" *ngIf="!slots.length && !(availabilityLoading$ | async)">
+            No slots are available for the selected filters. Try a different combination.
+          </div>
+          <mat-form-field appearance="outline" class="w-100" *ngIf="slots.length">
+            <mat-label>Select a slot</mat-label>
+            <mat-select formControlName="timeSlot" [disabled]="(availabilityLoading$ | async) ?? false">
+              <mat-option *ngFor="let slot of slots" [value]="slot.startUtc"
+                [matTooltip]="'Available / total capacity: ' + slot.availableSlots + '/' + slot.totalCapacity">
+                <ng-container *ngIf="currentTreatment">
+                  {{ slot.startUtc | hotelTime }} - {{ getSlotEndTime(slot.startUtc!, currentTreatment,
+                  form.get('variantId')?.value) | hotelTime }} • {{ slot.availableSlots }}/{{ slot.totalCapacity }}
+                </ng-container>
+                <ng-container *ngIf="!currentTreatment">
+                  {{ slot.startUtc | hotelTime }} • {{ slot.availableSlots }}/{{ slot.totalCapacity }}
+                </ng-container>
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('timeSlot')?.invalid && form.get('timeSlot')?.touched">
+              Please select a time slot.
+            </mat-error>
+          </mat-form-field>
+        </ng-container>
+      </div>
+    </div>
+
+    <mat-divider class="m-y-16"></mat-divider>
+
+    <div class="row">
+      <div class="col-lg-6 col-12">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Occupied room (optional)</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-select formControlName="roomId">
+            <mat-option [value]="null">Walk-in / no room</mat-option>
+            <mat-option *ngFor="let room of (rooms$ | async)" [value]="room.id">
+              Room {{ room.roomNumber }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between m-b-12">
+          <p class="f-s-14 f-w-600 m-0">Guest details</p>
+          <span class="text-muted f-s-12" *ngIf="form.get('roomId')?.value">
+            Auto-filled from occupied room selection (editable if needed)
+          </span>
+          <span class="text-muted f-s-12" *ngIf="!form.get('roomId')?.value">
+            Required when no room is selected
+          </span>
+        </div>
+        <div class="row">
+          <div class="col-lg-4 col-md-6 col-12">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+              Guest name<span *ngIf="!form.get('roomId')?.value">&nbsp;*</span>
+            </mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput formControlName="guestName" />
+              <mat-error *ngIf="form.get('guestName')?.hasError('required')">
+                Guest name is required for walk-in bookings
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-lg-4 col-md-6 col-12">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">
+              Guest phone<span *ngIf="!form.get('roomId')?.value">&nbsp;*</span>
+            </mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput formControlName="guestPhone" />
+              <mat-error *ngIf="form.get('guestPhone')?.hasError('required')">
+                Guest phone is required for walk-in bookings
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-lg-4 col-md-6 col-12">
+            <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Guest email (optional)</mat-label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput formControlName="guestEmail" />
+              <mat-error *ngIf="form.get('guestEmail')?.hasError('email')">
+                Please enter a valid email
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider class="m-y-16"></mat-divider>
+
+    <div class="row">
+      <div class="col-12">
+        <mat-checkbox formControlName="notifyGuest">Send confirmation notification to guest</mat-checkbox>
+      </div>
+      <div class="col-12">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Customization notes (optional)</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <textarea matInput rows="3" formControlName="customizationNotes"></textarea>
+          <mat-hint align="end">{{ form.get('customizationNotes')?.value?.length || 0 }}/200</mat-hint>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div *ngIf="(bookingError$ | async) as bookingError" class="text-danger f-s-14 m-t-8">
+      {{ bookingError }}
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end" class="p-x-20 p-y-12">
+  <button mat-flat-button type="button" (click)="cancel()">
+    Cancel
+  </button>
+  <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || (bookingSaving$ | async)"
+    (click)="submit()">
+    <mat-progress-spinner *ngIf="bookingSaving$ | async" diameter="20" mode="indeterminate"></mat-progress-spinner>
+    <span>Book appointment</span>
+  </button>
+</mat-dialog-actions>

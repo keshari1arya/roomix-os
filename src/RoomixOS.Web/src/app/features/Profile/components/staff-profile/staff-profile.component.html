@@ -1,0 +1,146 @@
+<div class="profileContent">
+    <div class="profileCard">
+      <mat-card class="cardWithShadow overflow-hidden">
+        <!-- Cover Image -->
+        <img mat-card-image src="assets/images/backgrounds/profilebg.jpg" alt="Profile Cover" class="w-100" />
+  
+        <div class="row align-items-center">
+          <div class="col-lg-4 order-1">
+            <div class="d-flex align-items-center justify-content-center gap-16 social-btns m-y-16">
+              <button mat-mini-fab class="bg-primary text-white icon-32"
+              aria-label="Example icon button with a bookmark icon">
+              <i-tabler class="icon-18 d-flex" name="brand-facebook"></i-tabler>
+            </button>
+            <button mat-mini-fab class="bg-secondary text-white icon-32"
+              aria-label="Example icon button with a home icon">
+              <i-tabler class="icon-18 d-flex" name="brand-twitter"></i-tabler>
+            </button>
+            <button mat-mini-fab class="bg-success text-white icon-32"
+              aria-label="Example icon button with a home icon">
+              <i-tabler class="icon-18 d-flex" name="brand-dribbble"></i-tabler>
+            </button>
+            <button mat-mini-fab class="bg-error text-white icon-32" aria-label="Example icon button with a home icon">
+              <i-tabler class="icon-18 d-flex" name="brand-youtube"></i-tabler>
+            </button>
+            </div>
+          
+          </div>
+          <div class="col-lg-4 order-2">
+            <div class="profile-img-container text-center m-t--48">
+              <div class="profile-border-bg d-flex align-items-center justify-content-center rounded-circle m-x-auto">
+                <div class="profile-border d-flex align-items-center justify-content-center rounded-circle">
+                  <img src="assets/images/profile/user-1.jpg" class="profile-pic rounded-circle w-100 h-100 object-cover"
+                    alt="user" />
+                  </div>
+                </div>
+                <div class="text-center m-t-2">
+                  <div *ngIf="profile$ | async as profile">
+                    <h4 class="f-s-18 f-w-600">{{ profile.name }}</h4>
+                    <p class="m-y-0">{{ profile.department }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+             <div class="col-lg-4 order-3 d-flex align-items-center justify-content-center">
+               <div class="d-flex align-items-center justify-content-center w-100 h-100">
+                 <div class="d-flex align-items-center justify-content-center">
+                   <button mat-stroked-button [matMenuTriggerFor]="hotelMenu" class="d-flex align-items-center gap-8">
+                     <i-tabler name="building" class="icon-16"></i-tabler>
+                     <span class="f-s-14 f-w-500">
+                       @if (currentHotel$ | async; as currentHotel) {
+                         {{ currentHotel.name }}
+                       } @else {
+                         Select Hotel
+                       }
+                     </span>
+                     <i-tabler name="chevron-down" class="icon-14"></i-tabler>
+                   </button>
+                 </div>
+
+                  <mat-menu #hotelMenu="matMenu" class="hotel-dropdown-menu cardWithShadow">
+                    <div class="hotel-menu-header p-12 b-b-1">
+                        <h6 class="f-s-14 f-w-600 m-0">Switch Hotel</h6>
+                    </div>
+            
+                    @if (availableHotels$ | async; as hotels) {
+                    @if (hotels.length > 0) {
+                    @for (hotel of hotels; track hotel.id) {
+                    <button mat-menu-item (click)="switchToHotel(hotel)" [disabled]="isHotelLoading">
+                        <div class="d-flex align-items-center w-100">
+                            <i-tabler name="building" class="icon-16 m-r-8" [class.text-success]="hotel.isActive"
+                                [class.text-muted]="!hotel.isActive"></i-tabler>
+                            <div class="flex-1">
+                                <div class="hotel-name f-s-13 f-w-500">{{ hotel.name }}</div>
+                                @if (hotel.city) {
+                                <div class="hotel-location f-s-11 text-muted">{{ hotel.city }}</div>
+                                }
+                            </div>
+                            @if ((currentHotel$ | async)?.id === hotel.id) {
+                            <i-tabler name="check" class="icon-14 text-primary"></i-tabler>
+                            }
+                            @if (!hotel.isActive) {
+                            <span class="inactive-badge f-s-10">Inactive</span>
+                            }
+                        </div>
+                    </button>
+                    }
+                    } @else {
+                    <div class="no-hotels p-16 text-center">
+                        <i-tabler name="building-store" class="icon-24 text-muted m-b-8"></i-tabler>
+                        <p class="f-s-12 text-muted m-0">No hotels available</p>
+                    </div>
+                    }
+                    } @else {
+                    <div class="loading-hotels p-16 text-center">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <div class="spinner-border spinner-border-sm m-r-8" role="status"></div>
+                            <span class="f-s-12">Loading...</span>
+                        </div>
+                    </div>
+                    }
+                  </mat-menu>
+                </div>
+              </div>
+            </div>
+  
+  
+  
+          <!-- Navigation Tabs -->
+          <div class="profileTabs m-t-16">
+            <mat-tab-group [(selectedIndex)]="selectedTab" mat-stretch-tabs="false" mat-align-tabs="end">
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <tabler-icon name="user-circle" class="m-r-8 icon-20"></tabler-icon>
+                  Profile
+                </ng-template>
+              </mat-tab>
+  
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <tabler-icon name="settings" class="m-r-8 icon-20"></tabler-icon>
+                  Settings
+                </ng-template>
+              </mat-tab>
+            </mat-tab-group>
+          </div>
+        </mat-card>
+  
+        <div class="tabContent">
+          @switch (selectedTab) {
+            @case (0) {
+              <div>
+                <app-profile-details 
+                  [profile]="profile$ | async" 
+                  (profileUpdated)="onProfileUpdated($event)">
+                </app-profile-details>
+              </div>
+            }
+            @case (1) {
+              <div>
+                <app-profile-settings></app-profile-settings>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>

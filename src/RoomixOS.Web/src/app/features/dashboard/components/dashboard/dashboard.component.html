@@ -1,0 +1,56 @@
+<div class="dashboard-container">
+    <!-- Loading State -->
+    <div *ngIf="isLoading$ | async" class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>{{ 'DASHBOARD.LOADING' | translate }}</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error$ | async as error" class="error-container">
+        <mat-card class="error-card">
+            <mat-card-content>
+                <div class="text-center">
+                    <tabler-icon name="alert-circle" class="error-icon"></tabler-icon>
+                    <h3>{{ 'DASHBOARD.ERROR_TITLE' | translate }}</h3>
+                    <p>{{ error }}</p>
+                    <button mat-raised-button color="primary" (click)="retryLoad()">
+                        {{ 'COMMON.RETRY' | translate }}
+                    </button>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="!(isLoading$ | async) && !(error$ | async)" class="dashboard-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section mb-4">
+            <mat-card class="welcome-card">
+                <mat-card-content>
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h1 class="welcome-title">
+                                {{ 'DASHBOARD.WELCOME' | translate }},
+                                <span class="user-name">{{ (user$ | async)?.email || 'Guest' }}</span>!
+                            </h1>
+                            <p class="welcome-subtitle">
+                                {{ 'DASHBOARD.WELCOME_SUBTITLE' | translate }}
+                            </p>
+                            <p class="welcome-date">
+                                {{ today | date:'EEEE, MMMM d, y' }}
+                            </p>
+                        </div>
+                        <div class="col-lg-4 text-end">
+                            <tabler-icon name="building-hotel" class="welcome-icon"></tabler-icon>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <!-- Subscription Plan -->
+        <div class="pricing spacing-top-bottom  ">
+            <app-subscription-plan></app-subscription-plan>
+        </div>
+    </div>
+</div>

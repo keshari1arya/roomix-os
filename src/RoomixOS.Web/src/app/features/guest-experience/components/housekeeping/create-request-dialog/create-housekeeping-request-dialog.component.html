@@ -1,0 +1,157 @@
+<h2 mat-dialog-title>{{ 'GUEST.HOUSEKEEPING.CREATE_REQUEST' | translate }}</h2>
+
+<mat-dialog-content class="create-request-dialog">
+    <!-- Step 1: Type Selection -->
+    <div *ngIf="!selectedType" class="type-selection">
+        <p class="f-s-16 m-b-24">{{ 'GUEST.HOUSEKEEPING.CHOOSE_TYPE' | translate }}</p>
+
+        <div class="d-flex gap-3 justify-content-center">
+            <!-- Cleaning Chip -->
+            <mat-chip class="type-chip" [class.selected]="selectedType === RequestType.$1"
+                (click)="onTypeSelect(RequestType.$1)">
+                <mat-icon>cleaning_services</mat-icon>
+                <span>{{ 'GUEST.HOUSEKEEPING.CLEANING_REQUEST' | translate }}</span>
+            </mat-chip>
+
+            <!-- Amenity Chip -->
+            <mat-chip class="type-chip" [class.selected]="selectedType === RequestType.$2"
+                (click)="onTypeSelect(RequestType.$2)">
+                <mat-icon>room_service</mat-icon>
+                <span>{{ 'GUEST.HOUSEKEEPING.AMENITY_REQUEST' | translate }}</span>
+            </mat-chip>
+        </div>
+    </div>
+
+    <!-- Step 2: Cleaning Form -->
+    <div *ngIf="selectedType === RequestType.$1" class="request-form">
+        <div class="d-flex align-items-center gap-2 m-b-16">
+            <button mat-icon-button (click)="onBackToTypeSelection()">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+            <h3 class="m-0">{{ 'GUEST.HOUSEKEEPING.CREATE_CLEANING' | translate }}</h3>
+        </div>
+
+        <form [formGroup]="cleaningForm" class="cleaning-form">
+            <!-- Cleaning Type Selection -->
+            <div class="form-section m-b-24">
+                <label class="form-label">{{ 'GUEST.HOUSEKEEPING.CLEANING_TYPE' | translate }}</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <mat-chip *ngFor="let type of [CleaningType.$1, CleaningType.$2, CleaningType.$3, CleaningType.$4]"
+                        [class.selected]="cleaningForm.get('cleaningType')?.value === type"
+                        (click)="cleaningForm.patchValue({ cleaningType: type })">
+                        {{ getCleaningTypeLabel(type) }}
+                    </mat-chip>
+                </div>
+            </div>
+
+            <!-- Priority Selection -->
+            <div class="form-section m-b-24">
+                <label class="form-label">{{ 'GUEST.HOUSEKEEPING.PRIORITY' | translate }}</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <mat-chip
+                        *ngFor="let priority of [RequestPriority.$1, RequestPriority.$2, RequestPriority.$3, RequestPriority.$4]"
+                        [class.selected]="cleaningForm.get('priority')?.value === priority"
+                        [color]="getPriorityColor(priority)" (click)="cleaningForm.patchValue({ priority: priority })">
+                        {{ getPriorityLabel(priority) }}
+                    </mat-chip>
+                </div>
+            </div>
+
+            <!-- Scheduling -->
+            <div class="form-section m-b-24">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.HOUSEKEEPING.SCHEDULED_FOR' | translate }}</mat-label>
+                    <input matInput type="datetime-local" formControlName="scheduledForUtc">
+                    <mat-hint>{{ 'GUEST.HOUSEKEEPING.SCHEDULE_LATER' | translate }}</mat-hint>
+                </mat-form-field>
+            </div>
+
+            <!-- Special Requests -->
+            <div class="form-section m-b-24">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.HOUSEKEEPING.SPECIAL_REQUESTS' | translate }}</mat-label>
+                    <textarea matInput formControlName="specialRequests" rows="3"
+                        placeholder="Eco-friendly products, Quiet hours, Extra towels..."></textarea>
+                </mat-form-field>
+            </div>
+
+            <!-- Notes -->
+            <div class="form-section m-b-24">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.HOUSEKEEPING.NOTES' | translate }}</mat-label>
+                    <textarea matInput formControlName="notes" rows="3"
+                        placeholder="Any additional instructions or requests..."></textarea>
+                    <mat-error *ngIf="getFormErrors(cleaningForm, 'notes').length">
+                        {{ getFormErrors(cleaningForm, 'notes')[0] | translate }}
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- Recurring Request -->
+            <div class="form-section m-b-24">
+                <mat-checkbox formControlName="isRecurring">
+                    {{ 'GUEST.HOUSEKEEPING.RECURRING_REQUEST' | translate }}
+                </mat-checkbox>
+            </div>
+        </form>
+    </div>
+
+    <!-- Step 2: Amenity Form -->
+    <div *ngIf="selectedType === RequestType.$2" class="request-form">
+        <div class="d-flex align-items-center gap-2 m-b-16">
+            <button mat-icon-button (click)="onBackToTypeSelection()">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+            <h3 class="m-0">{{ 'GUEST.HOUSEKEEPING.CREATE_AMENITY' | translate }}</h3>
+        </div>
+
+        <form [formGroup]="amenityForm" class="amenity-form">
+            <!-- Requested Items -->
+            <div class="form-section m-b-24">
+                <label class="form-label">{{ 'GUEST.HOUSEKEEPING.REQUESTED_ITEMS' | translate }}</label>
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.HOUSEKEEPING.REQUESTED_ITEMS' | translate }}</mat-label>
+                    <textarea matInput formControlName="requestedItems" rows="4"
+                        placeholder="Bath Towel, Pool Towel, Shampoo, Toilet Paper, Extra Pillows..."></textarea>
+                    <mat-hint>Enter items separated by commas</mat-hint>
+                    <mat-error *ngIf="getFormErrors(amenityForm, 'requestedItems').length">
+                        {{ getFormErrors(amenityForm, 'requestedItems')[0] | translate }}
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- Notes -->
+            <div class="form-section m-b-24">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.HOUSEKEEPING.NOTES' | translate }}</mat-label>
+                    <textarea matInput formControlName="notes" rows="3"
+                        placeholder="Any special instructions or preferences..."></textarea>
+                    <mat-error *ngIf="getFormErrors(amenityForm, 'notes').length">
+                        {{ getFormErrors(amenityForm, 'notes')[0] | translate }}
+                    </mat-error>
+                </mat-form-field>
+            </div>
+        </form>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading$ | async" class="loading-state text-center p-y-24">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p class="m-t-16">{{ 'GUEST.HOUSEKEEPING.CREATING_REQUEST' | translate }}</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error$ | async as error" class="error-state text-center p-y-24">
+        <mat-icon class="text-error f-s-48">error</mat-icon>
+        <p class="text-error m-t-16">{{ error }}</p>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" *ngIf="!(loading$ | async)">
+    <button mat-button (click)="onCancel()">
+        {{ 'COMMON.CANCEL' | translate }}
+    </button>
+    <button mat-flat-button color="primary" [disabled]="!isFormValid()" (click)="onSubmit()">
+        {{ 'GUEST.HOUSEKEEPING.SUBMIT_REQUEST' | translate }}
+    </button>
+</mat-dialog-actions>

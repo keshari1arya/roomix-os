@@ -1,0 +1,139 @@
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+    <div class="row justify-content-between gap-16">
+      <div class="col-lg-3">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input 
+            matInput 
+            placeholder="Search Permissions" 
+            (keyup)="applyPermissionFilter($any($event.target).value)"
+            [value]="permissionFilter" />
+          <mat-icon matSuffix>
+            <i-tabler name="search" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+      
+      <div class="col-lg-8 d-flex align-items-center justify-content-end gap-8">
+        <button mat-stroked-button (click)="clearPermissionFilters()" color="accent">
+          Clear Filters
+        </button>
+        <button mat-stroked-button color="warn" (click)="removePermissions()" 
+                matTooltip="Remove selected permissions"
+                [disabled]="!hasSelectedPermissions() || (removingPermissions$ | async)">
+          <mat-spinner *ngIf="removingPermissions$ | async" diameter="16" class="m-r-8"></mat-spinner>
+          Remove
+        </button>
+        <button mat-flat-button color="primary" (click)="addPermissions()" 
+                matTooltip="Add new permissions to this role"
+                [disabled]="assigningPermissions$ | async">
+          <mat-spinner *ngIf="assigningPermissions$ | async" diameter="16" class="m-r-8"></mat-spinner>
+          Add
+        </button>
+      </div>
+    </div>
+    </mat-card-content>
+  </mat-card>
+
+<!-- Permissions Table Section -->
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+        <h5 class="f-w-600 m-b-16">Role Permissions</h5>
+        
+        <!-- Error Messages -->
+        <div *ngIf="assignPermissionsError$ | async as error" class="alert alert-danger m-b-16" role="alert">
+          <i-tabler name="alert-circle" class="icon-16 m-r-8"></i-tabler>
+          <strong>Error assigning permissions:</strong> {{ error }}
+        </div>
+        <div *ngIf="removePermissionsError$ | async as error" class="alert alert-danger m-b-16" role="alert">
+          <i-tabler name="alert-circle" class="icon-16 m-r-8"></i-tabler>
+          <strong>Error removing permissions:</strong> {{ error }}
+        </div>
+        <div class="table-responsive">
+            <table mat-table [dataSource]="(paginatedPermissions$ | async) || []" class="w-100">
+                <!-- Permission Name Column -->
+                <ng-container matColumnDef="name">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Permission Name</th>
+                    <td mat-cell *matCellDef="let element">
+                        <div class="d-flex align-items-center gap-12">
+                            <div class="permission-icon">
+                                <i-tabler name="key" class="icon-16"></i-tabler>
+                            </div>
+                            <span class="f-w-500">{{ element.name }}</span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <!-- Permission Description Column -->
+                <ng-container matColumnDef="description">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Description</th>
+                    <td mat-cell *matCellDef="let element" class="f-s-14">
+                        {{ element.description || 'No description available' }}
+                    </td>
+                </ng-container>
+
+                <!-- Permission Action Column -->
+                <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Action</th>
+                    <td mat-cell *matCellDef="let element" class="f-s-14">
+                        <span class="badge badge-light-info">
+                            {{ element.action || 'N/A' }}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Permission Resource Column -->
+                <ng-container matColumnDef="resource">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Resource</th>
+                    <td mat-cell *matCellDef="let element" class="f-s-14">
+                        <span class="badge badge-light-secondary">
+                            {{ element.resource || 'N/A' }}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Select</th>
+                    <td mat-cell *matCellDef="let element" class="f-s-14">
+                        <div class="d-flex align-items-center gap-8">
+                            <mat-checkbox 
+                                [checked]="isPermissionSelected(element.id)"
+                                (change)="onPermissionSelect($event, element)"
+                                matTooltip="Select Permission">
+                            </mat-checkbox>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="permissionColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: permissionColumns"></tr>
+            </table>
+
+            <!-- Empty State for Permissions -->
+            <div *ngIf="(paginatedPermissions$ | async)?.length === 0" class="text-center p-24">
+                <i-tabler name="key-off" class="icon-48 text-muted"></i-tabler>
+                <h5 class="m-t-16 m-b-8">No permissions found</h5>
+                <p class="text-muted m-b-16">
+                    <span *ngIf="permissionFilter; else noPermissionsAssigned">
+                        No permissions match your search criteria.
+                    </span>
+                    <ng-template #noPermissionsAssigned>
+                        This role doesn't have any permissions assigned yet.
+                    </ng-template>
+                </p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <mat-paginator 
+            [length]="totalPermissions"
+            [pageSize]="pageSize"
+            [pageIndex]="pageIndex"
+            [pageSizeOptions]="[5, 10, 25, 50]"
+            [showFirstLastButtons]="true"
+            (page)="onPageChange($event)"
+            class="m-t-16">
+        </mat-paginator>
+    </mat-card-content>
+</mat-card>

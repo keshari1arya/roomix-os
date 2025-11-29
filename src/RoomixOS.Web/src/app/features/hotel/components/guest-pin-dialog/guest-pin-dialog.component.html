@@ -1,0 +1,84 @@
+<div class="pin-dialog-container">
+  <div class="dialog-header">
+    <div class="header-content">
+      <i-tabler name="check-circle" class="success-icon"></i-tabler>
+      <h2 class="dialog-title">{{ 'GUEST_CHECKIN.PIN_DIALOG.TITLE' | translate }}</h2>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Guest Information Summary -->
+  <div class="guest-summary">
+    <div class="summary-row">
+      <span class="label">{{ 'GUEST_CHECKIN.PIN_DIALOG.HOTEL_LABEL' | translate }}:</span>
+      <span class="value">{{ data.hotelName }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">{{ 'GUEST_CHECKIN.PIN_DIALOG.ROOM_LABEL' | translate }}:</span>
+      <span class="value">{{ data.roomNumber }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label">{{ 'GUEST_CHECKIN.PIN_DIALOG.GUEST_LABEL' | translate }}:</span>
+      <span class="value">{{ data.guestName }}</span>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- PIN Display Section -->
+  <div class="pin-section">
+    <div class="pin-header">
+      <i-tabler name="key" class="pin-icon"></i-tabler>
+      <h3 class="pin-title">{{ 'GUEST_CHECKIN.PIN_DIALOG.PIN_TITLE' | translate }}</h3>
+    </div>
+    
+    <div class="pin-display">
+      <div class="pin-code">{{ data.pinCode }}</div>
+      <p class="pin-subtitle">{{ 'GUEST_CHECKIN.PIN_DIALOG.PIN_SUBTITLE' | translate }}</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="pin-actions">
+      <button mat-stroked-button (click)="onCopyPin()" class="action-btn copy-btn">
+        <i-tabler name="copy" class="btn-icon"></i-tabler>
+        {{ 'GUEST_CHECKIN.PIN_DIALOG.COPY_PIN' | translate }}
+      </button>
+      <button mat-stroked-button (click)="onPrintPin()" class="action-btn print-btn">
+        <i-tabler name="printer" class="btn-icon"></i-tabler>
+        {{ 'GUEST_CHECKIN.PIN_DIALOG.PRINT' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Security Warning -->
+  <div class="security-warning">
+    <div class="warning-header">
+      <i-tabler name="alert-triangle" class="warning-icon"></i-tabler>
+      <h4 class="warning-title">{{ 'GUEST_CHECKIN.PIN_DIALOG.SECURITY_WARNING.TITLE' | translate }}</h4>
+    </div>
+    <div class="warning-content">
+      <p class="warning-text primary">
+        <strong>{{ 'GUEST_CHECKIN.PIN_DIALOG.SECURITY_WARNING.PRIMARY_MESSAGE' | translate }}</strong>
+      </p>
+      <p class="warning-text">{{ 'GUEST_CHECKIN.PIN_DIALOG.SECURITY_WARNING.INSTRUCTION_1' | translate }}</p>
+      <p class="warning-text">{{ 'GUEST_CHECKIN.PIN_DIALOG.SECURITY_WARNING.INSTRUCTION_2' | translate }}</p>
+      <p class="warning-text">{{ 'GUEST_CHECKIN.PIN_DIALOG.SECURITY_WARNING.INSTRUCTION_3' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Confirmation Button -->
+  <div class="dialog-actions">
+    <button 
+      id="pin-dialog-ok-button"
+      mat-flat-button 
+      class="confirm-button"
+      (click)="onConfirmAndClose()"
+      cdkTrapFocus>
+      <i-tabler name="check" class="btn-icon"></i-tabler>
+      {{ 'GUEST_CHECKIN.PIN_DIALOG.CONFIRM_BUTTON' | translate }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,249 @@
+<div class="p-30">
+    <mat-card class="cardWithShadow b-1 rounded p-30">
+        <div class="d-flex align-items-center justify-content-between m-b-24">
+            <div>
+                <h4 class="f-s-20 f-w-600 m-b-4">My Schedule</h4>
+                <p class="f-s-14 text-muted m-b-0">View and manage your appointments</p>
+            </div>
+            <div class="d-flex align-items-center gap-8">
+                <button mat-icon-button (click)="previousPeriod()" matTooltip="Previous">
+                    <i-tabler name="chevron-left"></i-tabler>
+                </button>
+                <button mat-stroked-button (click)="today()">Today</button>
+                <button mat-icon-button (click)="nextPeriod()" matTooltip="Next">
+                    <i-tabler name="chevron-right"></i-tabler>
+                </button>
+                <mat-button-toggle-group [value]="viewMode" (change)="setViewMode($event.value)">
+                    <mat-button-toggle value="week">Week</mat-button-toggle>
+                    <mat-button-toggle value="month">Month</mat-button-toggle>
+                </mat-button-toggle-group>
+            </div>
+        </div>
+
+        <div class="calendar-header m-b-16">
+            <h5 class="f-s-18 f-w-600">
+                {{ viewMode === 'week' ? getWeekLabel() : getMonthYearLabel() }}
+            </h5>
+        </div>
+
+        <!-- Week View -->
+        @if (viewMode === 'week') {
+        <div class="calendar-week-view">
+            <div class="week-grid">
+                <!-- Hour labels column -->
+                <div class="hour-column">
+                    <div class="hour-header"></div>
+                    @for (hour of getHourSlots(); track $index) {
+                    <div class="hour-cell">
+                        {{ hour === 0 ? '12 AM' : hour < 12 ? hour + ' AM' : hour===12 ? '12 PM' : (hour - 12) + ' PM'
+                            }} </div>
+                            }
+                    </div>
+
+                    <!-- Days columns -->
+                    @for (day of calendarDays; track $index) {
+                    <div class="day-column">
+                        <div class="day-header" [class.today]="day.isToday">
+                            <div class="f-s-12 text-muted">{{ weekDays[day.date.getDay()] }}</div>
+                            <div class="f-s-16 f-w-600" [class.text-primary]="day.isToday">
+                                {{ day.date.getDate() }}
+                            </div>
+                        </div>
+                        <div class="day-content">
+                            @for (hour of getHourSlots(); track $index) {
+                            <div class="hour-slot">
+                                @for (apt of getAppointmentsForHour(day.date, hour); track apt.id) {
+                                <div class="appointment-block" [style.background-color]="getStatusColor(apt.status)"
+                                    (click)="openAppointmentDetails(apt)">
+                                    <div class="f-s-12 f-w-600">{{ apt.treatmentName || 'Treatment' }}</div>
+                                    <div class="f-s-10">
+                                        {{ apt.startUtc | hotelTime }}
+                                    </div>
+                                </div>
+                                }
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+            <!-- Month View -->
+            @if (viewMode === 'month') {
+            <div class="calendar-month-view">
+                <div class="month-grid-header">
+                    @for (day of weekDays; track $index) {
+                    <div class="month-day-header">
+                        {{ day }}
+                    </div>
+                    }
+                </div>
+                <div class="month-grid">
+                    @for (day of calendarDays; track $index) {
+                    <div class="month-day-cell" [class.today]="day.isToday" [class.other-month]="!day.isCurrentMonth">
+                        <div class="day-number">{{ day.date.getDate() }}</div>
+                        <div class="appointments-list">
+                            @for (apt of day.appointments.slice(0, 3); track apt.id) {
+                            <div class="appointment-item" (click)="openAppointmentDetails(apt)">
+                                <div class="f-s-10">
+                                    {{ apt.startUtc | hotelTime }}
+                                </div>
+                                <div class="f-s-10 f-w-600">{{ apt.treatmentName || 'Treatment' }}</div>
+                            </div>
+                            }
+                            @if (day.appointments.length > 3) {
+                            <div class="more-appointments">
+                                +{{ day.appointments.length - 3 }} more
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+    </mat-card>
+</div>
+
+<style>
+    .calendar-week-view {
+        overflow-x: auto;
+    }
+
+    .week-grid {
+        display: flex;
+        min-width: 1000px;
+    }
+
+    .hour-column {
+        width: 80px;
+        flex-shrink: 0;
+    }
+
+    .hour-header {
+        height: 60px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .hour-cell {
+        height: 60px;
+        padding: 4px 8px;
+        font-size: 12px;
+        color: #666;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .day-column {
+        flex: 1;
+        min-width: 120px;
+        border-right: 1px solid #e0e0e0;
+    }
+
+    .day-header {
+        height: 60px;
+        padding: 8px;
+        text-align: center;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .day-header.today {
+        background-color: #e3f2fd;
+    }
+
+    .day-content {
+        position: relative;
+    }
+
+    .hour-slot {
+        height: 60px;
+        border-bottom: 1px solid #f0f0f0;
+        position: relative;
+    }
+
+    .appointment-block {
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 11px;
+        z-index: 1;
+        margin-bottom: 2px;
+    }
+
+    .appointment-block:hover {
+        opacity: 0.9;
+    }
+
+    .calendar-month-view {
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+    }
+
+    .month-grid-header {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        background-color: #f5f5f5;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .month-day-header {
+        padding: 12px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .month-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+    }
+
+    .month-day-cell {
+        min-height: 100px;
+        border-right: 1px solid #e0e0e0;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 8px;
+        position: relative;
+    }
+
+    .month-day-cell.other-month {
+        background-color: #fafafa;
+        color: #bbb;
+    }
+
+    .month-day-cell.today {
+        background-color: #e3f2fd;
+    }
+
+    .day-number {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .appointments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .appointment-item {
+        font-size: 10px;
+        padding: 2px 4px;
+        background-color: #2196f3;
+        color: white;
+        border-radius: 2px;
+        cursor: pointer;
+    }
+
+    .more-appointments {
+        font-size: 10px;
+        color: #666;
+        margin-top: 4px;
+    }
+</style>

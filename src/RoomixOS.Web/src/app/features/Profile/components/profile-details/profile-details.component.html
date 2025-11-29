@@ -1,0 +1,117 @@
+<div class="profile-details-content">
+  <div class="row">
+    <!-- Personal Information Card -->
+    <div class="col-lg-6">
+      <mat-card class="cardWithShadow shadow-none b-1">
+        <mat-card-content>
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 class="f-s-21 f-w-600 m-b-16">
+              <i-tabler name="user-circle" class="icon-20 m-r-8"></i-tabler>
+              Personal Information
+            </h5>
+            <button mat-icon-button color="primary" (click)="openEditDialog()">
+              <i-tabler name="pencil" class="icon-16"></i-tabler>
+            </button>
+          </div>
+          
+          <div class="row g-4">
+            <!-- Full Name Field -->
+            <div class="col-12 col-sm-6 mb-4">
+              <div class="d-flex align-items-start gap-16">
+                <i-tabler name="user" class="icon-20 text-primary mt-1"></i-tabler>
+                <div>
+                  <h6 class="f-s-16 f-w-600 mb-2">Full Name</h6>
+                  <p class="f-s-14 text-muted mb-0">{{ profile?.name || 'Not provided' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="col-12 col-sm-6 mb-5">
+              <div class="d-flex align-items-start gap-16">
+                <i-tabler name="mail" class="icon-20 text-primary mt-1"></i-tabler>
+                <div>
+                  <h6 class="f-s-16 f-w-600 mb-2">Email Address</h6>
+                  <p class="f-s-14 text-muted mb-1">{{ profile?.email || 'Not provided' }}</p>
+                  @if (profile?.emailVerified) {
+                    <span class="badge bg-success f-s-12">Verified</span>
+                  } @else {
+                    <span class="badge bg-warning f-s-12">Unverified</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone Field -->
+            <div class="col-12 col-sm-6 mb-4">
+              <div class="d-flex align-items-start gap-16">
+                <i-tabler name="phone" class="icon-20 text-primary mt-1"></i-tabler>
+                <div>
+                  <h6 class="f-s-16 f-w-600 mb-2">Phone Number</h6>
+                  <p class="f-s-14 text-muted mb-0">{{ profile?.phoneNumber || 'Not provided' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Department Field -->
+            <div class="col-12 col-sm-6 mb-5 mt-3">
+              <div class="d-flex align-items-start gap-16">
+                <i-tabler name="briefcase" class="icon-20 text-primary mt-1"></i-tabler>
+                <div>
+                  <h6 class="f-s-16 f-w-600 mb-2">Department</h6>
+                  <p class="f-s-14 text-muted mb-0">{{ profile?.department || 'Not assigned' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Account Status Field -->
+            <div class="col-12 mb-4 mt-3">
+              <div class="d-flex align-items-start gap-16">
+                <i-tabler name="toggle-right" class="icon-20 text-primary mt-1"></i-tabler>
+                <div>
+                  <h6 class="f-s-16 f-w-600 mb-1">Account Status</h6>
+                  @if (profile?.isActive) {
+                    <span class="badge bg-success f-s-12">Active</span>
+                  } @else {
+                    <span class="badge bg-danger f-s-12">Inactive</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Roles & Permissions Card -->
+    <div class="col-lg-6">
+      <mat-card class="cardWithShadow shadow-none b-1">
+        <mat-card-content>
+          <h5 class="f-s-21 f-w-600 m-b-16">
+            <i-tabler name="shield-check" class="icon-20 m-r-8"></i-tabler>
+            User's Roles
+          </h5>
+          
+          @if (profile && profile.roles && profile.roles.length > 0) {
+            <div class="roles-container">
+              @for (role of profile.roles; track $index) {
+                <div class="role-item d-flex align-items-center gap-12 m-b-16 p-12 bg-light rounded">
+                  <i-tabler name="user-check" class="icon-18 text-primary"></i-tabler>
+                  <div class="flex-grow-1">
+                    <h6 class="f-s-16 f-w-600 m-b-0">{{ role?.name || 'Unknown Role' }}</h6>
+                    <p class="f-s-12 m-b-0 text-muted">{{ role?.description || 'No description available' }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-center p-24">
+              <i-tabler name="user-x" class="icon-48 text-muted m-b-16"></i-tabler>
+              <p class="f-s-14 text-muted m-b-0">No roles assigned</p>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

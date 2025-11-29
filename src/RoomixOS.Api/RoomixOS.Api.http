@@ -1,0 +1,6 @@
+@RoomixOS.Api_HostAddress = http://localhost:5263
+
+GET {{RoomixOS.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

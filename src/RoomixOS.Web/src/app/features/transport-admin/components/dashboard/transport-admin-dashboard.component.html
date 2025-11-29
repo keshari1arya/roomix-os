@@ -1,0 +1,392 @@
+<!-- No Hotel Message -->
+<app-no-hotel *ngIf="!(hasHotels$ | async)"></app-no-hotel>
+
+<!-- Main Content -->
+<ng-container *ngIf="hasHotels$ | async">
+<!-- Header Card with Search and Refresh -->
+<mat-card class="cardWithShadow">
+    <mat-card-content>
+        <div class="row justify-content-between">
+            <div class="col-lg-4">
+                <mat-form-field appearance="outline" class="w-100 hide-hint">
+                    <input matInput placeholder="Search Request" (keyup)="applyFilter($any($event.target).value)" />
+                    <mat-icon matSuffix>
+                        <i-tabler name="search" class="icon-20"></i-tabler>
+                    </mat-icon>
+                </mat-form-field>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end gap-2">
+                <button mat-flat-button (click)="onRefresh()" color="primary" [disabled]="loading$ | async">
+                    <i-tabler name="refresh" class="icon-16 m-r-4"></i-tabler>
+                    Refresh
+    </button>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>
+
+<!-- Table Card -->
+<mat-card class="cardWithShadow mt-3">
+  <mat-card-content>
+        <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
+            <!-- All Tab -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <div class="d-flex align-items-center">
+                        <mat-icon class="d-flex align-items-center">
+                            <i-tabler name="list-details" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        </mat-icon>
+                        All
+                    </div>
+                </ng-template>
+                <div class="p-y-24">
+                    @if (loading$ | async) {
+                    <div class="loading-container">
+                        <mat-spinner diameter="40"></mat-spinner>
+                    </div>
+                    }
+
+                    @if (error$ | async; as error) {
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+                    }
+
+                    @if (!(loading$ | async) && !(error$ | async)) {
+                    <div class="table-responsive">
+                        <table mat-table [dataSource]="allDataSource" matSort class="no-wrap m-t-0 v-middle w-100">
+            <ng-container matColumnDef="transportType">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Type</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <mat-chip [color]="'primary'">{{ element.transportType }}</mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="pickupLocation">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Pickup Location</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.pickupLocation }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="pickupDateTime">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Pickup Time</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.pickupDateTime | date:'short' }}
+                                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="passengerCount">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Passengers</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.passengerCount }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Status</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <span class="p-x-8 p-y-4 f-w-500 rounded-pill f-s-12" 
+                                          [ngStyle]="getStatusColorStyle(element.status)">
+                                        {{ getStatusString(element.status) }}
+                                    </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="driver">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Driver</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span [class.text-muted]="!element.assignedToDriverName">
+                                            {{ getDriverDisplayName(element) }}
+                                        </span>
+                                        @if (canReassignDriver(element)) {
+                                        <button mat-icon-button 
+                                                color="primary"
+                                                (click)="onAssignDriver(element, false)"
+                                                [matTooltip]="'TRANSPORT.CHANGE_DRIVER' | translate"
+                                                class="d-flex align-items-center justify-content-center">
+                                            <i-tabler name="car" class="icon-16 d-flex align-items-center"></i-tabler>
+                                        </button>
+                                        }
+                                    </div>
+                                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                                <th mat-header-cell *matHeaderCellDef class="f-w-600 f-s-15">Actions</th>
+                                <td mat-cell *matCellDef="let element" class="d-flex">
+                <button mat-icon-button color="primary"
+                                            *ngIf="canAssign(element) && (isManager || isDriver)"
+                                            (click)="onAssignDriver(element, isDriver)"
+                                            [matTooltip]="isDriver ? 'Accept Request' : 'Assign Driver'"
+                                            class="d-flex align-items-center justify-content-center">
+                                        <i-tabler [name]="isDriver ? 'check-circle' : 'user-plus'" class="icon-18 d-flex align-items-center"></i-tabler>
+                </button>
+
+                <button mat-icon-button color="accent"
+                                            *ngIf="canStart(element)"
+                                            (click)="onStartTrip(element)"
+                                            matTooltip="Start Trip"
+                                            class="d-flex align-items-center justify-content-center">
+                                        <i-tabler name="player-play" class="icon-18 d-flex align-items-center"></i-tabler>
+                </button>
+
+                                    <button mat-icon-button color="primary"
+                                            *ngIf="canComplete(element)"
+                                            (click)="onCompleteRequest(element)"
+                                            matTooltip="Complete"
+                                            class="d-flex align-items-center justify-content-center">
+                                        <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['transportType', 'pickupLocation', 'pickupDateTime', 'passengerCount', 'status', 'driver', 'actions']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['transportType', 'pickupLocation', 'pickupDateTime', 'passengerCount', 'status', 'driver', 'actions']"></tr>
+
+                            <tr class="mat-row" *matNoDataRow>
+                                <td class="mat-cell" [attr.colspan]="7">
+                                    No transport requests
+                                </td>
+                            </tr>
+          </table>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+          </div>
+                    }
+        </div>
+      </mat-tab>
+
+            <!-- Active Tab -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <div class="d-flex align-items-center">
+                        <mat-icon class="d-flex align-items-center">
+                            <i-tabler name="clock" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        </mat-icon>
+                        Active
+                    </div>
+                </ng-template>
+                <div class="p-y-24">
+                    @if (loading$ | async) {
+                    <div class="loading-container">
+                        <mat-spinner diameter="40"></mat-spinner>
+                    </div>
+                    }
+
+                    @if (error$ | async; as error) {
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+                    }
+
+                    @if (!(loading$ | async) && !(error$ | async)) {
+                    <div class="table-responsive">
+                        <table mat-table [dataSource]="activeDataSource" matSort class="no-wrap m-t-0 v-middle w-100">
+            <ng-container matColumnDef="transportType">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Type</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <mat-chip [color]="'primary'">{{ element.transportType }}</mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="pickupLocation">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Pickup Location</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.pickupLocation }}</td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="pickupDateTime">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Pickup Time</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.pickupDateTime | date:'short' }}
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="passengerCount">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Passengers</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.passengerCount }}</td>
+            </ng-container>
+
+                            <ng-container matColumnDef="status">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Status</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <span class="p-x-8 p-y-4 f-w-500 rounded-pill f-s-12" 
+                                          [ngStyle]="getStatusColorStyle(element.status)">
+                                        {{ getStatusString(element.status) }}
+                                    </span>
+                                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="driver">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Driver</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span [class.text-muted]="!element.assignedToDriverName">
+                                            {{ getDriverDisplayName(element) }}
+                                        </span>
+                                        @if (canReassignDriver(element)) {
+                                        <button mat-icon-button 
+                                                color="primary"
+                                                (click)="onAssignDriver(element, false)"
+                                                [matTooltip]="'TRANSPORT.CHANGE_DRIVER' | translate"
+                                                class="d-flex align-items-center justify-content-center">
+                                            <i-tabler name="car" class="icon-16 d-flex align-items-center"></i-tabler>
+                                        </button>
+                                        }
+                                    </div>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="actions">
+                                <th mat-header-cell *matHeaderCellDef class="f-w-600 f-s-15">Actions</th>
+                                <td mat-cell *matCellDef="let element" class="d-flex">
+                                    <button mat-icon-button color="primary"
+                                            *ngIf="canAssign(element) && (isManager || isDriver)"
+                                            (click)="onAssignDriver(element, isDriver)"
+                                            [matTooltip]="isDriver ? 'Accept Request' : 'Assign Driver'"
+                                            class="d-flex align-items-center justify-content-center">
+                                        <i-tabler [name]="isDriver ? 'check-circle' : 'user-plus'" class="icon-18 d-flex align-items-center"></i-tabler>
+                                    </button>
+
+                                    <button mat-icon-button color="accent"
+                                            *ngIf="canStart(element)"
+                                            (click)="onStartTrip(element)"
+                                            matTooltip="Start Trip"
+                                            class="d-flex align-items-center justify-content-center">
+                                        <i-tabler name="player-play" class="icon-18 d-flex align-items-center"></i-tabler>
+                                    </button>
+
+                                    <button mat-icon-button color="primary"
+                                            *ngIf="canComplete(element)"
+                                            (click)="onCompleteRequest(element)"
+                                            matTooltip="Complete"
+                                            class="d-flex align-items-center justify-content-center">
+                                        <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                                    </button>
+                                </td>
+            </ng-container>
+
+                            <tr mat-header-row *matHeaderRowDef="['transportType', 'pickupLocation', 'pickupDateTime', 'passengerCount', 'status', 'driver', 'actions']"></tr>
+                            <tr mat-row *matRowDef="let row; columns: ['transportType', 'pickupLocation', 'pickupDateTime', 'passengerCount', 'status', 'driver', 'actions']"></tr>
+
+                            <tr class="mat-row" *matNoDataRow>
+                                <td class="mat-cell" [attr.colspan]="7">
+                                    No active transport requests
+                                </td>
+                            </tr>
+          </table>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+          </div>
+                    }
+        </div>
+      </mat-tab>
+
+            <!-- Completed Tab -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <div class="d-flex align-items-center">
+                        <mat-icon class="d-flex align-items-center">
+                            <i-tabler name="check-circle" class="icon-20 m-r-8 d-flex"></i-tabler>
+                        </mat-icon>
+                        Completed
+                    </div>
+                </ng-template>
+                <div class="p-y-24">
+                    @if (loading$ | async) {
+                    <div class="loading-container">
+                        <mat-spinner diameter="40"></mat-spinner>
+                    </div>
+                    }
+
+                    @if (error$ | async; as error) {
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+                    }
+
+                    @if (!(loading$ | async) && !(error$ | async)) {
+                    <div class="table-responsive">
+                        <table mat-table [dataSource]="completedDataSource" matSort class="no-wrap m-t-0 v-middle w-100">
+            <ng-container matColumnDef="transportType">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Type</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    <mat-chip [color]="'primary'">{{ element.transportType }}</mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="pickupLocation">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Pickup Location</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">{{ element.pickupLocation }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="pickupDateTime">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Pickup Time</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.pickupDateTime | date:'short' }}
+                                </td>
+            </ng-container>
+
+                            <ng-container matColumnDef="completedAt">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Completed At</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.completedAtUtc | date:'short' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="driver">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 f-s-15">Driver</th>
+                                <td mat-cell *matCellDef="let element" class="f-s-14">
+                                    {{ element.assignedToDriverName || 'N/A' }}
+                                </td>
+            </ng-container>
+
+                            <tr mat-header-row *matHeaderRowDef="['transportType', 'pickupLocation', 'pickupDateTime', 'completedAt', 'driver']"></tr>
+                            <tr mat-row *matRowDef="let row; columns: ['transportType', 'pickupLocation', 'pickupDateTime', 'completedAt', 'driver']"></tr>
+
+                            <tr class="mat-row" *matNoDataRow>
+                                <td class="mat-cell" [attr.colspan]="5">
+                                    No completed transport requests
+                                </td>
+                            </tr>
+          </table>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+          </div>
+                    }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>
+</ng-container>
+
+<style scoped>
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .error-message {
+    color: red;
+    padding: 16px;
+  }
+
+  .gap-2 {
+    gap: 8px;
+  }
+
+  .m-r-4 {
+    margin-right: 4px;
+  }
+
+  .p-y-24 {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive table {
+    width: 100%;
+    min-width: 800px;
+  }
+</style>

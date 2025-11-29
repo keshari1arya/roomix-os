@@ -1,0 +1,224 @@
+<!-- <mat-card class="cardWithShadow overflow-hidden"> -->
+<!-- Mobile Header -->
+<div class="bg-primary text-white p-10 d-block d-lg-none position-sticky"
+  style="top: 0; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+  <div class="d-flex align-items-center">
+    <button mat-icon-button (click)="onBackToDashboard()" class="text-white">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <button (click)="menunav.toggle()" class="text-white m-l-8" mat-icon-button>
+      <mat-icon>short_text</mat-icon>
+    </button>
+    <div class="f-s-14 m-b-0 m-l-16">
+      <mat-icon class="m-r-8">room_service</mat-icon>
+      {{ 'GUEST.ROOM_SERVICE.TITLE' | translate }}
+    </div>
+    <!-- Cart Icon for Mobile -->
+    <button mat-icon-button (click)="onNavigateToCart()" *ngIf="(cartItemCount$ | async) as itemCount"
+      [style.display]="itemCount > 0 ? 'block' : 'none'" [matBadge]="itemCount" matBadgeColor="warn"
+      class="text-white m-l-auto">
+      <mat-icon>shopping_cart</mat-icon>
+    </button>
+  </div>
+</div>
+
+<!-- Sidenav Container -->
+<mat-sidenav-container class="email-box" [ngClass]="{
+      'side-panel-opened': sidePanelOpened,
+      'side-panel-closed': !sidePanelOpened
+    }">
+  <!-- Left Sidebar -->
+  <mat-sidenav #menunav [mode]="isOver() ? 'over' : 'side'" [opened]="!isOver()" (open)="sidePanelOpened = true"
+    (close)="sidePanelOpened = false" class="mail-sidebar bg-white">
+
+    <!-- Cart/Back Button -->
+    <div class="p-16 p-b-0">
+      <button mat-flat-button (click)="onNavigateToCart()"
+        *ngIf="(cartItemCount$ | async) as itemCount; else backButton" [disabled]="itemCount === 0" color="primary"
+        class="w-100 btn-block">
+        <mat-icon class="m-r-8">shopping_cart</mat-icon>
+        {{ 'GUEST.ROOM_SERVICE.VIEW_CART' | translate }} ({{itemCount}})
+      </button>
+      <ng-template #backButton>
+        <button mat-flat-button (click)="onBackToDashboard()" color="primary" class="w-100 btn-block">
+          <mat-icon class="m-r-8">arrow_back</mat-icon>
+          {{ 'COMMON.BACK_TO_DASHBOARD' | translate }}
+        </button>
+      </ng-template>
+    </div>
+
+    <ng-scrollbar style="height: calc(100vh - 100px)" class="position-relative">
+      <!-- Menu Categories Section -->
+      <div class="p-16">
+        <mat-nav-list>
+          <mat-list-item *ngFor="let menu of (menus$ | async)" role="listitem" (click)="onMenuChange(menu.id!)"
+            [class.bg-light-primary]="selectedMenuId === menu.id" class="m-b-2 gap-10">
+            <span matListItemIcon class="m-r-0">
+              <mat-icon class="icon-18">{{ getMenuIcon(menu.type) }}</mat-icon>
+            </span>
+            <span matListItemTitle class="f-w-400 f-s-14">{{ getMenuLabel(menu.type) }}</span>
+            <span matListItemLine class="f-s-12 text-muted">{{ menu.name }}</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </div>
+
+      <!-- Categories Section -->
+      <div *ngIf="(categories$ | async) as categories; else noCategories">
+        <h5 class="m-0 p-t-16 p-x-32 f-s-14 f-w-600 b-t-1">{{ 'GUEST.ROOM_SERVICE.CATEGORIES' | translate }}</h5>
+        <div class="p-16">
+          <mat-nav-list>
+            <mat-list-item role="listitem" (click)="onCategoryChange('all')"
+              [class.bg-light-primary]="selectedCategory === 'all'" class="m-b-2 gap-10">
+              <span matListItemIcon class="m-r-0">
+                <mat-icon class="icon-18">restaurant_menu</mat-icon>
+              </span>
+              <span class="f-w-400 f-s-14" matListItemTitle>
+                {{ 'GUEST.ROOM_SERVICE.ALL_ITEMS' | translate }}
+              </span>
+            </mat-list-item>
+            <mat-list-item *ngFor="let category of categories" role="listitem" (click)="onCategoryChange(category.id!)"
+              [class.bg-light-primary]="selectedCategory === category.id" class="m-b-2 gap-10">
+              <span matListItemIcon class="m-r-0">
+                <mat-icon class="icon-18">{{ getCategoryIcon(category.name || '') }}</mat-icon>
+              </span>
+              <span class="f-w-400 f-s-14" matListItemTitle>{{ category.name }}</span>
+            </mat-list-item>
+          </mat-nav-list>
+        </div>
+      </div>
+      <ng-template #noCategories>
+        <div *ngIf="selectedMenuId" class="p-16">
+          <p class="f-s-12 text-muted text-center">{{ 'GUEST.ROOM_SERVICE.LOADING_CATEGORIES' | translate }}</p>
+        </div>
+      </ng-template>
+
+      <!-- Filters Section -->
+      <h5 class="m-0 p-t-16 p-x-32 f-s-14 f-w-600 b-t-1">{{ 'GUEST.ROOM_SERVICE.FILTERS' | translate }}</h5>
+      <div class="p-16">
+        <mat-nav-list>
+          <mat-list-item role="listitem" (click)="onFilterToggle('vegetarian')"
+            [class.bg-light-primary]="activeFilters.has('vegetarian')" class="m-b-2 gap-10">
+            <span matListItemIcon class="m-r-0">
+              <mat-icon class="icon-18">eco</mat-icon>
+            </span>
+            <span class="f-w-400 f-s-14" matListItemTitle>{{ 'GUEST.ROOM_SERVICE.VEGETARIAN' | translate }}</span>
+          </mat-list-item>
+          <mat-list-item role="listitem" (click)="onFilterToggle('vegan')"
+            [class.bg-light-primary]="activeFilters.has('vegan')" class="m-b-2 gap-10">
+            <span matListItemIcon class="m-r-0">
+              <mat-icon class="icon-18">nature</mat-icon>
+            </span>
+            <span class="f-w-400 f-s-14" matListItemTitle>{{ 'GUEST.ROOM_SERVICE.VEGAN' | translate }}</span>
+          </mat-list-item>
+          <mat-list-item role="listitem" (click)="onFilterToggle('spicy')"
+            [class.bg-light-primary]="activeFilters.has('spicy')" class="m-b-2 gap-10">
+            <span matListItemIcon class="m-r-0">
+              <mat-icon class="icon-18">local_fire_department</mat-icon>
+            </span>
+            <span class="f-w-400 f-s-14" matListItemTitle>{{ 'GUEST.ROOM_SERVICE.SPICY' | translate }}</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </div>
+    </ng-scrollbar>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <!-- Desktop Header -->
+    <div class="p-x-20 d-none d-lg-block bg-white b-b-1 position-sticky"
+      style="top: 0; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+      <div class="d-flex align-items-center justify-content-between p-y-16">
+        <div class="d-flex align-items-center">
+          <button mat-icon-button (click)="onBackToDashboard()">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div class="m-l-8">
+            <h5 class="f-w-500 f-s-16 m-0">
+              {{ getCategoryHeaderTitle() || ('GUEST.ROOM_SERVICE.SELECT_MENU' | translate) }}
+            </h5>
+            <div *ngIf="selectedMenuId && (menuItems$ | async) as menuItems">
+              <span class="f-s-12 text-muted">{{ getFilteredAndSortedMenuItems(menuItems).length }} items</span>
+            </div>
+          </div>
+          <!-- Cart Icon for Desktop -->
+          <button mat-icon-button (click)="onNavigateToCart()" *ngIf="(cartItemCount$ | async) as itemCount"
+            [style.display]="itemCount > 0 ? 'block' : 'none'" [matBadge]="itemCount" matBadgeColor="warn"
+            class="m-l-auto">
+            <mat-icon>shopping_cart</mat-icon>
+          </button>
+        </div>
+        <!-- Search Bar -->
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>{{ 'GUEST.ROOM_SERVICE.SEARCH_PLACEHOLDER' | translate }}</mat-label>
+          <input matInput [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange($event)"
+            placeholder="{{ 'GUEST.ROOM_SERVICE.SEARCH_PLACEHOLDER' | translate }}">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="p-x-8 p-x-md-15 bg-white">
+      <div class="row h-100">
+        <div class="col-12 p-0">
+          <!-- Loading Spinner -->
+          <div *ngIf="isLoading$ | async" class="d-flex align-items-center justify-content-center">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p class="m-l-16">{{ 'GUEST.ROOM_SERVICE.LOADING' | translate }}</p>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="error$ | async as error" class="d-flex align-items-center justify-content-center flex-column">
+            <mat-icon class="icon-48 text-error">error</mat-icon>
+            <p class="m-t-16">{{ error }}</p>
+            <button mat-button (click)="onClearError()">
+              {{ 'GUEST.ROOM_SERVICE.DISMISS_ERROR' | translate }}
+            </button>
+          </div>
+
+          <!-- Menu Items Grid -->
+          <div *ngIf="!(isLoading$ | async) && !(error$ | async) && (menuItems$ | async) as menuItems">
+            <ng-scrollbar class="position-relative">
+              <div class="p-8 p-md-20">
+                <!-- Menu Items Grid -->
+                <div class="row" *ngIf="getFilteredAndSortedMenuItems(menuItems).length > 0; else noItemsTemplate">
+                  <div class="col-sm-6 col-md-6 col-lg-4 col-xl-3 m-b-16"
+                    *ngFor="let item of getFilteredAndSortedMenuItems(menuItems); trackBy: trackByItemId">
+                    <div class="p-x-8 p-x-sm-12">
+                      <app-menu-item-card [menuItem]="item" [quantity]="(getItemQuantity(item.id || '') | async) || 0"
+                        (addToCart)="onAddToCart($event)" (increaseQuantity)="onIncreaseQuantity($event)"
+                        (decreaseQuantity)="onDecreaseQuantity($event)">
+                      </app-menu-item-card>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- No Items Found Template -->
+                <ng-template #noItemsTemplate>
+                  <div class="d-flex align-items-center cardWithShadow justify-content-center flex-column">
+                    <mat-icon class="icon-48 text-muted">restaurant</mat-icon>
+                    <h3 class="m-t-16">{{ 'GUEST.ROOM_SERVICE.NO_ITEMS_FOUND' | translate }}</h3>
+                    <p class="text-muted">{{ 'GUEST.ROOM_SERVICE.NO_ITEMS_MESSAGE' | translate }}</p>
+                    <button mat-button (click)="clearFilters()">
+                      {{ 'GUEST.ROOM_SERVICE.CLEAR_FILTERS' | translate }}
+                    </button>
+                  </div>
+                </ng-template>
+              </div>
+            </ng-scrollbar>
+          </div>
+
+          <!-- Empty State -->
+          <div *ngIf="!(isLoading$ | async) && !(error$ | async) && !selectedMenuId"
+            class="d-flex align-items-center justify-content-center flex-column">
+            <div class="text-center">
+              <mat-icon class="icon-48 text-muted">restaurant_menu</mat-icon>
+              <h3 class="m-t-16">{{ 'GUEST.ROOM_SERVICE.SELECT_MENU' | translate }}</h3>
+              <p class="text-muted">{{ 'GUEST.ROOM_SERVICE.SELECT_MENU_MESSAGE' | translate }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+<!-- </mat-card> -->

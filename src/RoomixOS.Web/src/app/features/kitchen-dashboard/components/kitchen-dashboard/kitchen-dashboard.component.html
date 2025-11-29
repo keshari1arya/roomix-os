@@ -1,0 +1,140 @@
+<div>
+  <!-- No Hotel Message -->
+  <app-no-hotel *ngIf="!(hasHotels$ | async)"></app-no-hotel>
+
+  <!-- Dashboard Content (shown only when hotel exists and restaurant is selected) -->
+  <div *ngIf="(hasHotels$ | async) && (selectedRestaurant$ | async)">
+    <!-- Dashboard - Courses Style Layout -->
+    <mat-card class="cardWithShadow">
+      <mat-card-content>
+        <div class="row justify-content-between">
+
+          <!-- Restaurant Selector and Status Filter -->
+          <div class="col-lg-6">
+            <div class="d-flex gap-16">
+              <!-- Restaurant Selector -->
+              <mat-form-field appearance="outline" class="flex-1 hide-hint">
+                <mat-label>Select Restaurant</mat-label>
+                <mat-select [value]="selectedRestaurantId$ | async" (selectionChange)="onRestaurantChange($event.value)"
+                  [disabled]="restaurantsLoading$ | async">
+                  <mat-option *ngFor="let restaurant of restaurants$ | async" [value]="restaurant.id">
+                    {{ restaurant.name }}
+                  </mat-option>
+                </mat-select>
+                <mat-hint *ngIf="restaurantsLoading$ | async">Loading...</mat-hint>
+              </mat-form-field>
+
+              <!-- Status Filter -->
+              <mat-form-field appearance="outline" class="flex-1 hide-hint">
+                <mat-label>{{ 'KITCHEN.FILTERS.STATUS_FILTER' | translate }}</mat-label>
+            <mat-select [value]="selectedStatus()" (selectionChange)="onStatusFilterChange($event.value)">
+              <mat-option *ngFor="let option of statusOptions$ | async" [value]="option.value">
+                {{ option.label | translate }}
+              </mat-option>
+            </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="col-lg-6">
+            <div class="d-flex justify-content-end align-items-center gap-16">
+              <!-- Auto Refresh Toggle -->
+              <mat-slide-toggle [checked]="autoRefreshEnabled$ | async" (change)="onToggleAutoRefresh()" class="f-s-14">
+                {{ 'KITCHEN.DASHBOARD.AUTO_REFRESH' | translate }}
+              </mat-slide-toggle>
+
+              <!-- Manual Refresh Button -->
+              <button mat-icon-button (click)="onRefreshOrders()" [disabled]="loading$ | async"
+                matTooltip="{{ 'KITCHEN.DASHBOARD.REFRESH' | translate }}">
+                <i-tabler name="refresh" class="icon-20 d-flex"></i-tabler>
+              </button>
+
+
+              <!-- Debug Button (for testing) -->
+              <button mat-button (click)="testAudio()" class="d-flex align-items-center gap-4">
+                <i-tabler name="volume-2" class="icon-16 d-flex"></i-tabler>
+
+              </button>
+
+              <!-- Last Refresh Time -->
+              <div *ngIf="lastRefresh$ | async as lastRefresh" class="f-s-12 text-muted">
+                {{ 'KITCHEN.DASHBOARD.LAST_REFRESH' | translate }}: {{ lastRefresh | date:'HH:mm:ss' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Error Display -->
+    <mat-card *ngIf="error$ | async as error" class="m-3 bg-error-light border-left-error">
+      <mat-card-content class="d-flex align-items-center gap-12">
+        <mat-icon color="warn">error</mat-icon>
+        <span class="flex-1">{{ error }}</span>
+        <button mat-button (click)="onClearError()">
+          {{ 'KITCHEN.DASHBOARD.DISMISS' | translate }}
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="loading$ | async" class="text-center p-4">
+      <mat-spinner></mat-spinner>
+      <p class="mat-body-1 text-muted m-t-16">{{ 'KITCHEN.DASHBOARD.LOADING_ORDERS' | translate }}</p>
+    </div>
+
+    <!-- Orders Grid - Courses Style -->
+    <div *ngIf="!(loading$ | async)">
+      <ng-container *ngIf="orders$ | async as orders">
+        <!-- Orders List -->
+        <div *ngIf="orders.length > 0" class="row">
+          <div class="col-sm-12 col-md-6 col-lg-4" *ngFor="let order of orders; trackBy: trackOrderById">
+            <app-order-card [order]="order" [workflow]="(dashboardType$ | async) === 'delivery' ? 'delivery' : 'kitchen'"
+              (statusUpdate)="onUpdateOrderStatus($event)" (orderSelect)="onSelectOrder($event)">
+            </app-order-card>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="orders.length === 0" class="d-flex justify-content-center align-items-center p-4">
+          <mat-card class="cardWithShadow">
+            <mat-card-content class="text-center p-4">
+              <mat-icon class="icon-64 text-muted mb-3"
+                *ngIf="(dashboardType$ | async) === 'kitchen'">restaurant</mat-icon>
+              <mat-icon class="icon-64 text-muted mb-3"
+                *ngIf="(dashboardType$ | async) === 'delivery'">local_shipping</mat-icon>
+              <ng-container *ngIf="(dashboardType$ | async) === 'kitchen'">
+                <h2 class="mat-h2 text-muted mb-0">No Kitchen Orders</h2>
+                <p class="mat-body-1 text-muted mb-3">There are currently no orders in the kitchen queue. New orders
+                  will appear here automatically.</p>
+              </ng-container>
+              <ng-container *ngIf="(dashboardType$ | async) === 'delivery'">
+                <h2 class="mat-h2 text-muted mb-0">No Delivery Orders</h2>
+                <p class="mat-body-1 text-muted mb-3">There are currently no orders ready for delivery. Orders will
+                  appear here when they're prepared and ready to go.</p>
+              </ng-container>
+              <button mat-raised-button color="primary" (click)="onRefreshOrders()">
+                <mat-icon>refresh</mat-icon>
+                {{ 'KITCHEN.DASHBOARD.REFRESH' | translate }}
+              </button>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </ng-container>
+    </div>
+  </div> <!-- End of selectedRestaurant div -->
+
+  <!-- No Restaurant Selected State -->
+  <div *ngIf="(hasHotels$ | async) && !(selectedRestaurant$ | async) && !(restaurantsLoading$ | async)" class="no-restaurant-selected">
+    <mat-card class="cardWithShadow text-center p-4">
+      <mat-card-content>
+        <mat-icon class="icon-64 text-muted mb-3">restaurant</mat-icon>
+        <h2 class="mat-h2 text-muted mb-0">Select a Restaurant</h2>
+        <p class="mat-body-1 text-muted mb-3">Please select a restaurant from the dropdown above to view {{
+          (dashboardTitle$ | async)?.toLowerCase() }} orders.</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+</div>

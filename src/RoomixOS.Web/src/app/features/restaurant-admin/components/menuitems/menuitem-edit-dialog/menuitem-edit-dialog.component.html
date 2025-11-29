@@ -1,0 +1,152 @@
+<div class="d-flex align-items-center justify-content-between m-b-16 p-x-20 p-t-16">
+  <h3>{{ (data && data.initial) ? ('RESTAURANT.ADMIN.MENUITEMS.EDIT.TITLE' | translate) :
+    ('RESTAURANT.ADMIN.MENUITEMS.CREATE' | translate) }}</h3>
+  <button mat-icon-button mat-dialog-close class="d-flex justify-content-center">
+    <i-tabler name="x" class="icon-20 d-flex"></i-tabler>
+  </button>
+</div>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row">
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.ADMIN.MENUS.FIELDS.NAME' | translate
+          }}</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput formControlName="name" />
+        </mat-form-field>
+      </div>
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.ADMIN.MENUS.FIELDS.DESCRIPTION' | translate
+          }}</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput formControlName="description" />
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-6" *ngIf="(data?.categories?.length || 0) > 0; else noCategoriesHint">
+        <mat-label class="f-s-14 f-w-600 m-b-4 d-block">Menu section</mat-label>
+        <p class="text-muted f-s-12 m-b-8">
+          Choose the section where this dish belongs (for example “Starters”, “Mains”, or “Drinks”).
+        </p>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-select formControlName="menuCategoryId">
+            <mat-option *ngFor="let c of (data?.categories || [])" [value]="c.id">{{ c.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <ng-template #noCategoriesHint>
+        <div class="col-lg-12">
+          <mat-card appearance="outlined" class="m-b-16 p-16">
+            <h4 class="f-s-14 f-w-600 m-b-4">No menu sections yet</h4>
+            <p class="text-muted f-s-12 m-b-0">
+              Create a menu section first (for example “Starters” or “Beverages”) before adding dishes. Menu items must be
+              attached to a section.
+            </p>
+          </mat-card>
+        </div>
+      </ng-template>
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.ADMIN.MENUITEMS.PRICE' | translate }}</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput type="number" formControlName="basePrice" />
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-4 d-block">Room service price</mat-label>
+        <p class="text-muted f-s-12 m-b-8">
+          Leave blank to reuse the base price. Enter a value only if room service should cost more.
+        </p>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput type="number" formControlName="roomServicePrice" />
+        </mat-form-field>
+      </div>
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Preparation Time (minutes)</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput type="number" formControlName="preparationTimeMinutes" />
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-12 m-b-8">
+        <mat-checkbox formControlName="isAvailable" class="m-r-12">{{ 'COMMON.AVAILABLE' | translate }}</mat-checkbox>
+        <mat-checkbox formControlName="isFeatured" class="m-r-12">Featured dish</mat-checkbox>
+        <mat-checkbox formControlName="isSpicy">Spicy</mat-checkbox>
+      </div>
+
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Spicy Level</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput type="number" formControlName="spicyLevel" />
+        </mat-form-field>
+      </div>
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.ADMIN.MENUS.FIELDS.DISPLAY_ORDER' | translate
+          }}</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput type="number" formControlName="displayOrder" />
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">{{ 'RESTAURANT.ADMIN.MENUS.FIELDS.IMAGE_URL' | translate
+          }}</mat-label>
+        
+        <app-asset-upload 
+          [config]="imageConfig" 
+          [existingImageUrl]="existingImageUrl"
+          (assetUploaded)="onImageUploaded($event)"
+          (assetRemoved)="onImageRemoved()">
+        </app-asset-upload>
+      </div>
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Thumbnail Image</mat-label>
+        
+        <app-asset-upload 
+          [config]="thumbnailConfig" 
+          [existingImageUrl]="existingThumbnailUrl"
+          (assetUploaded)="onThumbnailUploaded($event)"
+          (assetRemoved)="onThumbnailRemoved()">
+        </app-asset-upload>
+      </div>
+
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Ingredients</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput formControlName="ingredients" />
+        </mat-form-field>
+      </div>
+      <div class="col-lg-6">
+        <mat-label class="f-s-14 f-w-600 m-b-8 d-block">Dietary Restrictions</mat-label>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput formControlName="dietaryRestrictions" />
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-12">
+        <mat-label class="f-s-14 f-w-600 m-b-4 d-block">Allergens</mat-label>
+        <p class="text-muted f-s-12 m-b-8">
+          Mention common allergens (e.g., nuts, dairy, gluten) to help guests make safe choices.
+        </p>
+        <mat-form-field appearance="outline" class="w-100">
+          <input matInput formControlName="allergens" />
+        </mat-form-field>
+      </div>
+      <div class="col-lg-12">
+        <mat-divider class="m-y-16"></mat-divider>
+        <p class="text-muted f-s-12">
+          Need different sizes or portions? Create one dish per size (for example “Pizza – Small”, “Pizza – Large”). Variant
+          support is planned, so keeping names consistent now will make migration easy later.
+        </p>
+      </div>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions>
+  <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid" (click)="submit()">{{ 'ACTIONS.SAVE' |
+    translate }}</button>
+  <button mat-flat-button class="bg-error text-white" type="button" (click)="cancel()">{{ 'ACTIONS.CANCEL' | translate
+    }}</button>
+</mat-dialog-actions>

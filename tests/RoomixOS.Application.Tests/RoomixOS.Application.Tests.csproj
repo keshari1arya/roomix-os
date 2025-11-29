@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Parallelization: Allow parallel execution within assemblies -->
+    <ParallelizeAssemblies>true</ParallelizeAssemblies>
+    <ParallelizeTestCollections>true</ParallelizeTestCollections>
+    <!-- Code Coverage -->
+    <CollectCoverage>true</CollectCoverage>
+    <CoverletOutputFormat>opencover,cobertura,json</CoverletOutputFormat>
+    <CoverletOutput>./TestResults/</CoverletOutput>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    
+    <!-- Testing Libraries -->
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Moq" />
+  <!-- EF Core InMemory for AuthService in-memory context tests -->
+  <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Project References -->
+    <ProjectReference Include="..\..\src\RoomixOS.Domain\RoomixOS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\RoomixOS.Application\RoomixOS.Application.csproj" />
+    
+    <!-- Test Helper Reference -->
+    <ProjectReference Include="..\RoomixOS.TestHelpers\RoomixOS.TestHelpers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+    <Using Include="Moq" />
+    <Using Include="RoomixOS.TestHelpers.Base" />
+  </ItemGroup>
+
+</Project>

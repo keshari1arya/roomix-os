@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>{{ 'GUEST_ADMIN.EARLY_CHECKOUT_DIALOG.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <p><strong>{{ 'GUEST_ADMIN.EARLY_CHECKOUT_DIALOG.GUEST' | translate }}:</strong> {{ data.guest.firstName }} {{ data.guest.lastName }}</p>
+  <p><strong>{{ 'GUEST_ADMIN.EARLY_CHECKOUT_DIALOG.SCHEDULED_CHECKOUT' | translate }}:</strong> {{ data.guest.checkOutDate | date }}</p>
+  
+  <p class="warning-text">{{ 'GUEST_ADMIN.EARLY_CHECKOUT_DIALOG.CONFIRMATION_MESSAGE' | translate }}</p>
+  
+  <form [formGroup]="earlyCheckoutForm">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'GUEST_ADMIN.EARLY_CHECKOUT_DIALOG.REASON' | translate }} ({{ 'COMMON.OPTIONAL' | translate }})</mat-label>
+      <textarea matInput formControlName="reason" rows="3"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button mat-raised-button color="warn" (click)="onSubmit()">
+    {{ 'GUEST_ADMIN.EARLY_CHECKOUT_DIALOG.CONFIRM' | translate }}
+  </button>
+</mat-dialog-actions>
+

@@ -1,0 +1,128 @@
+<!-- No Hotel Message -->
+<app-no-hotel *ngIf="!(hasHotels$ | async)"></app-no-hotel>
+
+<!-- Main Content -->
+<ng-container *ngIf="hasHotels$ | async">
+<!-- Header section with Title, Search and buttons -->
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <h6 class="f-s-20 f-w-600 m-0 m-b-16">Available Therapists</h6>
+    <div class="row justify-content-between gap-16">
+      <div class="col-12 col-lg-6">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input
+            matInput
+            type="search"
+            placeholder="Search Therapists"
+            (input)="onSearch($any($event.target).value)"
+          />
+          <mat-icon matSuffix>
+            <i-tabler name="search" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end gap-8">
+        <button mat-flat-button color="accent" (click)="openCreateDialog()" class="w-100 w-lg-auto">
+          <i-tabler name="plus" class="icon-16 m-r-4"></i-tabler>
+          Add Therapist
+        </button>
+        <button mat-icon-button color="primary" (click)="refresh()" matTooltip="Refresh" class="flex-shrink-0">
+          <i-tabler name="refresh" class="icon-20"></i-tabler>
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<!-- Table section -->
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <!-- Loading State -->
+    @if (loading$ | async) {
+    <div class="text-center p-4">
+      <mat-spinner diameter="40"></mat-spinner>
+      <div class="f-s-14 f-w-500 text-muted m-t-16">Loading therapists...</div>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error$ | async; as error) {
+    <div class="text-danger p-4" role="alert">{{ error }}</div>
+    }
+
+    <!-- Table -->
+    @if (!(loading$ | async) && !(error$ | async)) {
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="w-100 f-w-500 no-wrap">
+        <!-- Name Column -->
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600 cursor-pointer" (click)="setSort('fullName')">
+            Name
+          </th>
+          <td mat-cell *matCellDef="let therapist" class="f-s-14">
+            {{ therapist.fullName }}
+          </td>
+        </ng-container>
+
+        <!-- Gender Column -->
+        <ng-container matColumnDef="gender">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600 cursor-pointer" (click)="setSort('gender')">
+            Gender
+          </th>
+          <td mat-cell *matCellDef="let therapist" class="f-s-14">
+            {{ therapist.gender }}
+          </td>
+        </ng-container>
+
+        <!-- Specializations Column -->
+        <ng-container matColumnDef="specializations">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Specializations</th>
+          <td mat-cell *matCellDef="let therapist" class="f-s-14">
+            {{ therapist.specializations?.length || 0 }}
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="f-s-16 f-w-600">Action</th>
+          <td mat-cell *matCellDef="let therapist" class="action-link">
+            <a
+              (click)="openEditDialog(therapist)"
+              class="m-r-10 cursor-pointer"
+              matTooltip="Edit Therapist">
+              <i-tabler name="edit" class="icon-18"></i-tabler>
+            </a>
+            <a
+              (click)="notifications.info('SPA.ADMIN.TODO.DELETE_CONFIRM')"
+              class="m-r-10 cursor-pointer text-danger"
+              matTooltip="Delete Therapist">
+              <i-tabler name="trash" class="icon-18"></i-tabler>
+            </a>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" [attr.data-id]="row.id"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <div class="text-center p-4 m-t-30">
+              <i-tabler name="user" class="icon-48 text-muted m-b-16"></i-tabler>
+              <div class="f-s-24 f-w-600 m-t-16">No Therapists Found</div>
+              <div class="f-s-14 f-w-500 text-muted m-t-8">
+                No therapists available in the system.
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+    }
+  </mat-card-content>
+</mat-card>
+</ng-container>

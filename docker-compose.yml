@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  roomixos-db:
+    image: postgres:15
+    container_name: roomixos-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: Roomix-OS
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - roomixos_db_data:/var/lib/postgresql/data/pgdata
+      - ./db-init:/docker-entrypoint-initdb.d/
+    networks:
+      - roomixos-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d Roomix-OS"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+# Volumes for data persistence
+volumes:
+  roomixos_db_data:
+    driver: local
+  roomixos_pgadmin_data:
+    driver: local
+
+# Network for inter-service communication
+networks:
+  roomixos-network:
+    driver: bridge

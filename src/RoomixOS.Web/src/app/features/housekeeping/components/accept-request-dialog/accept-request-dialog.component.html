@@ -1,0 +1,34 @@
+<h2 mat-dialog-title>New Housekeeping Request</h2>
+<mat-dialog-content>
+    <div class="d-flex align-items-center mb-3">
+        <mat-icon [color]="getRequestTypeColor(data.request.requestType)">
+            {{ getRequestIcon(data.request.requestType) }}
+        </mat-icon>
+        <div class="ml-3">
+            <h3 class="m-0">Room {{ data.request.roomId }}</h3>
+            <p class="m-0 f-s-14">{{ getRequestTypeLabel(data.request.requestType) }} Request</p>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <p class="f-s-14"><strong>Priority:</strong>
+            <mat-chip [color]="getPriorityColor(data.request.priority)" class="ml-2">
+                {{ getPriorityLabel(data.request.priority) }}
+            </mat-chip>
+        </p>
+        <p class="f-s-14" *ngIf="getRequestDetails(data.request)">
+            <strong>Details:</strong> {{ getRequestDetails(data.request) }}
+        </p>
+        <p class="f-s-14">
+            <strong>Requested:</strong> {{ data.request.requestedUtc | date : 'short' }}
+        </p>
+    </div>
+
+    <p class="f-s-14 text-warn">Would you like to accept this request?</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onDismiss()">Dismiss</button>
+    <button mat-flat-button color="primary" (click)="onAccept()" [disabled]="loading">
+        Accept Request
+    </button>
+</mat-dialog-actions>

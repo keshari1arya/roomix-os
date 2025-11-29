@@ -1,0 +1,44 @@
+# Terraform Variables Configuration
+# Copy this file to terraform.tfvars and fill in your values
+
+# Required Variables
+domain_name = "your-domain.com"
+ssl_email   = "your-email@domain.com"
+
+# AWS Configuration
+aws_region  = "us-east-1"
+environment = "production"
+
+# SSH Access (Restrict to your IP for better security)
+allowed_ssh_cidr = ["0.0.0.0/0"]  # Change to your IP: ["YOUR.IP.ADDRESS.HERE/32"]
+
+# SSH Key Configuration (choose one option)
+# Option 1: Use existing key pair
+# key_pair_name = "your-existing-key-pair"
+
+# Option 2: Create new key pair (provide your public key)
+# public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC... your-public-key-here"
+
+# EC2 Configuration
+instance_type = "t3.medium"  # 2 vCPU, 4GB RAM - good for small to medium load
+# instance_type = "t3.large"  # 2 vCPU, 8GB RAM - for higher load
+
+# Database Configuration  
+db_instance_class = "db.t3.micro"  # Free tier eligible
+# db_instance_class = "db.t3.small"  # For production with better performance
+
+db_name     = "roomixos_prod"
+db_username = "roomixos_user"
+
+# S3 Configuration
+s3_bucket_name   = "roomixos-assets-prod-your-unique-suffix"
+create_s3_bucket = true
+
+# Performance Options
+# For development/testing:
+# instance_type = "t3.small"
+# db_instance_class = "db.t3.micro"
+
+# For production with high traffic:
+# instance_type = "t3.large"
+# db_instance_class = "db.t3.small"

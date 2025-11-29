@@ -1,0 +1,69 @@
+<!-- @if (vm$ | async; as vm) {
+  <mat-card>
+    <mat-card-title>{{ vm.menu?.name }}</mat-card-title>
+    <mat-card-subtitle>
+      <span>{{ 'RESTAURANT.ADMIN.MENU.DETAILS.TYPE' | translate }}: {{ vm.menu?.type }}</span>
+      <span style="margin-left:12px">{{ 'RESTAURANT.ADMIN.MENU.DETAILS.STATUS' | translate }}: {{ vm.menu?.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}</span>
+    </mat-card-subtitle>
+    <mat-card-content>
+      <div style="display:flex; gap:24px; flex-wrap:wrap">
+        <div>
+          <div style="font-size:28px; font-weight:600">{{ vm.categoriesCount }}</div>
+          <div>{{ 'RESTAURANT.ADMIN.MENU.DETAILS.CATEGORIES' | translate }}</div>
+        </div>
+        <div>
+          <div style="font-size:28px; font-weight:600">{{ vm.itemsCount }}</div>
+          <div>{{ 'RESTAURANT.ADMIN.MENU.DETAILS.ITEMS' | translate }}</div>
+        </div>
+        <div>
+          <div style="font-size:28px; font-weight:600">{{ vm.activeItemsCount }}</div>
+          <div>{{ 'RESTAURANT.ADMIN.MENU.DETAILS.ACTIVE_ITEMS' | translate }}</div>
+        </div>
+      </div>
+    </mat-card-content>
+    <mat-card-actions>
+      <a mat-stroked-button color="primary" [routerLink]="['./categories']">{{ 'RESTAURANT.ADMIN.MENU.DETAILS.MANAGE_CATEGORIES' | translate }}</a>
+      <a mat-flat-button color="primary" [routerLink]="['./menuitems']">{{ 'RESTAURANT.ADMIN.MENU.DETAILS.MANAGE_ITEMS' | translate }}</a>
+    </mat-card-actions>
+  </mat-card>
+} -->
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <div class="row justify-content-between gap-16">
+      <div class="col-lg-4">
+        <mat-form-field appearance="outline" class="w-100 hide-hint">
+          <input matInput placeholder="Search menu items and categories" />
+          <mat-icon matSuffix>
+            <i-tabler name="search" class="icon-20 d-flex m-t-2"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-4 d-flex align-items-center justify-content-end gap-8">
+        <!-- add employee -->
+        <button mat-flat-button color="primary" (click)="addCategory()">
+          {{ 'RESTAURANT.ADMIN.CATEGORIES.CREATE' | translate }}
+        </button>
+
+        <button mat-flat-button color="primary" (click)="addMenuItem()">
+          {{ 'RESTAURANT.ADMIN.MENUITEMS.CREATE' | translate }}
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" (selectedTabChange)="onTabChange($event)">
+      <mat-tab label="{{ 'RESTAURANT.ADMIN.MENU.DETAILS.ITEMS' | translate }}">
+        <div class="m-t-12">
+          <rxos-restaurant-menuitems></rxos-restaurant-menuitems>
+        </div>
+      </mat-tab>
+      <mat-tab label="{{ 'RESTAURANT.ADMIN.MENU.DETAILS.CATEGORIES' | translate }}">
+        <div class="m-t-12">
+          <rxos-restaurant-categories></rxos-restaurant-categories>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

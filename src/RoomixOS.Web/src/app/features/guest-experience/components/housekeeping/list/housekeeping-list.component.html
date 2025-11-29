@@ -1,0 +1,157 @@
+<div class="housekeeping-list">
+    <!-- Header -->
+    <div class="banner-portfolio p-y-56">
+        <div class="container">
+            <div class="d-flex justify-content-between flex-wrap align-items-center height-row">
+                <div class="d-flex align-items-center gap-3">
+                    <button mat-icon-button (click)="router.navigate(['/guest/dashboard'])">
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                    <div>
+                        <h2 class="section-sub-title f-s-44 lh-normal f-w-700">{{ 'GUEST.HOUSEKEEPING.TITLE' | translate }}
+                        </h2>
+                        <p class="f-s-18 m-t-8">{{ 'GUEST.HOUSEKEEPING.SUBTITLE' | translate }}</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button mat-icon-button (click)="loadRequests()" matTooltip="{{ 'GUEST.HOUSEKEEPING.REFRESH' | translate }}">
+                        <mat-icon>refresh</mat-icon>
+                    </button>
+                    <button mat-flat-button color="primary" (click)="onCreateRequest()">
+                        <mat-icon>add</mat-icon>
+                        {{ 'GUEST.HOUSEKEEPING.ADD_REQUEST' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="loading$ | async">
+        <div class="container">
+            <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 400px;">
+                <mat-spinner diameter="50"></mat-spinner>
+                <p class="m-t-16 f-s-16">{{ 'GUEST.HOUSEKEEPING.LOADING' | translate }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="!(loading$ | async) && (error$ | async) as error">
+        <div class="container">
+            <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 400px;">
+                <mat-icon class="text-error icon-80 m-b-24">error</mat-icon>
+                <h3 class="f-s-20 f-w-500 m-b-8">{{ 'GUEST.HOUSEKEEPING.ERROR_TITLE' | translate }}</h3>
+                <p class="f-s-16 text-muted m-b-24">{{ error }}</p>
+                <button mat-raised-button color="primary" (click)="loadRequests()">
+                    <mat-icon>refresh</mat-icon>
+                    {{ 'GUEST.HOUSEKEEPING.RETRY' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="cards-list bg-white p-y-48 p-x-0" *ngIf="!(loading$ | async) && !(error$ | async)">
+        <div class="container">
+            <!-- Tabs Section -->
+            <div class="m-b-24">
+                <mat-tab-group [selectedIndex]="activeTab === 'active' ? 0 : 1" 
+                               (selectedIndexChange)="onTabChange($event === 0 ? 'active' : 'completed')">
+                    <mat-tab>
+                        <ng-template mat-tab-label>
+                            <div class="d-flex align-items-center gap-2">
+                                <mat-icon class="icon-80">schedule</mat-icon>
+                                <span>{{ 'GUEST.HOUSEKEEPING.ACTIVE_REQUESTS' | translate }}</span>
+                            </div>
+                        </ng-template>
+                    </mat-tab>
+                    <mat-tab>
+                        <ng-template mat-tab-label>
+                            <div class="d-flex align-items-center gap-2">
+                                <mat-icon class="icon-80">check_circle</mat-icon>
+                                <span>{{ 'GUEST.HOUSEKEEPING.COMPLETED_REQUESTS' | translate }}</span>
+                            </div>
+                        </ng-template>
+                    </mat-tab>
+                </mat-tab-group>
+            </div>
+
+            <!-- Requests List -->
+            <div *ngIf="filteredRequests$ | async as filteredRequests">
+                <div class="row" *ngIf="filteredRequests.length > 0; else emptyStateTemplate">
+                    <div class="col-sm-6 col-lg-4 m-b-12" *ngFor="let request of filteredRequests">
+                        <mat-card class="cardWithShadow productcard overflow-hidden b-1 rounded">
+                            <mat-card-content class="p-y-12 p-x-16 position-relative">
+                                <mat-card-title class="mat-headline-2 f-s-16 m-b-8">
+                                    <div class="d-flex align-items-center justify-content-between m-b-6">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <mat-icon [color]="activeTab === 'active' ? 'primary' : 'accent'" class="icon-80">
+                                                {{ getRequestTypeIcon(request.requestType) }}
+                                            </mat-icon>
+                                            <h6 class="f-s-15 lh-sm f-w-600 m-0">
+                                                {{ getRequestTypeLabel(request.requestType) }}
+                                            </h6>
+                                        </div>
+                                        <mat-chip [color]="getStatusColor(request.status)" class="f-s-11">
+                                            {{ getStatusLabel(request.status) }}
+                                        </mat-chip>
+                                    </div>
+                                    <p class="f-s-11 f-w-400 m-0 text-muted d-flex align-items-center gap-2">
+                                        <mat-icon class="icon-80 m-r-2">schedule</mat-icon>
+                                        {{ request.requestedUtc | date:'short' }}
+                                    </p>
+                                </mat-card-title>
+
+                                <!-- Notes -->
+                                <div class="m-t-8 m-b-10" *ngIf="request.notes">
+                                    <p class="f-s-13 text-muted m-0 line-clamp-2">{{ request.notes }}</p>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <mat-card-actions class="d-flex flex-wrap gap-2 p-0 m-0">
+                                    <button mat-button color="primary" (click)="onViewRequest(request); $event.stopPropagation()" 
+                                            class="flex-grow-1 flex-sm-grow-0 f-s-12">
+                                        <mat-icon class="icon-80">visibility</mat-icon>
+                                        <span class="m-l-2">{{ 'GUEST.HOUSEKEEPING.VIEW' | translate }}</span>
+                                    </button>
+
+                                    <button mat-button color="warn" *ngIf="canCancelRequest(request)"
+                                            (click)="onCancelRequest(request); $event.stopPropagation()" 
+                                            class="flex-grow-1 flex-sm-grow-0 f-s-12">
+                                        <mat-icon class="icon-80">cancel</mat-icon>
+                                        <span class="m-l-2">{{ 'GUEST.HOUSEKEEPING.CANCEL' | translate }}</span>
+                                    </button>
+
+                                    <button mat-button color="accent" *ngIf="canRateRequest(request)"
+                                            (click)="onRateRequest(request); $event.stopPropagation()" 
+                                            class="flex-grow-1 flex-sm-grow-0 f-s-12">
+                                        <mat-icon class="icon-80">star</mat-icon>
+                                        <span class="m-l-2">{{ 'GUEST.HOUSEKEEPING.RATE' | translate }}</span>
+                                    </button>
+                                </mat-card-actions>
+                            </mat-card-content>
+                        </mat-card>
+                    </div>
+                </div>
+
+                <!-- Empty State Template -->
+                <ng-template #emptyStateTemplate>
+                    <div class="d-flex flex-column align-items-center justify-content-center text-center p-y-80">
+                        <mat-icon class="icon-80 text-muted m-b-24">
+                            {{ activeTab === 'active' ? 'schedule' : 'check_circle' }}
+                        </mat-icon>
+                        <h2 class="f-s-24 f-w-600 m-b-16">{{ 'GUEST.HOUSEKEEPING.NO_REQUESTS_TITLE' | translate }}</h2>
+                        <p class="f-s-16 text-muted m-b-32" style="max-width: 500px;">
+                            {{ 'GUEST.HOUSEKEEPING.NO_REQUESTS_DESC' | translate }}
+                        </p>
+                        <button mat-raised-button color="primary" (click)="onCreateRequest()">
+                            <mat-icon>add</mat-icon>
+                            <span class="m-l-8">{{ 'GUEST.HOUSEKEEPING.CREATE_FIRST_REQUEST' | translate }}</span>
+                        </button>
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+    </div>
+</div>

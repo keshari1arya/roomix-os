@@ -1,0 +1,62 @@
+<div class="menu-sidebar">
+    <!-- Menu Categories Section -->
+    <div class="sidebar-section">
+        <h3 class="sidebar-section-title">
+            <mat-icon class="section-icon">restaurant</mat-icon>
+            {{ 'GUEST.ROOM_SERVICE.MENUS' | translate }}
+        </h3>
+        <mat-nav-list class="menu-list">
+            @for (menu of menus; track menu.id) {
+            <mat-list-item [class.active]="selectedMenuId === menu.id" (click)="onMenuSelect(menu.id!)">
+                <mat-icon matListItemIcon>{{ getMenuIcon(menu.type) }}</mat-icon>
+                <span matListItemTitle>{{ getMenuLabel(menu.type) }}</span>
+                <span matListItemLine>{{ menu.name }}</span>
+            </mat-list-item>
+            }
+        </mat-nav-list>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Categories Section -->
+    @if (categories && categories.length > 0) {
+    <div class="sidebar-section">
+        <h3 class="sidebar-section-title">
+            <mat-icon class="section-icon">category</mat-icon>
+            {{ 'GUEST.ROOM_SERVICE.CATEGORIES' | translate }}
+        </h3>
+        <mat-nav-list class="category-list">
+            <mat-list-item [class.active]="selectedCategory === 'all'" (click)="onCategorySelect('all')">
+                <mat-icon matListItemIcon>restaurant_menu</mat-icon>
+                <span matListItemTitle>{{ 'GUEST.ROOM_SERVICE.ALL_ITEMS' | translate }}</span>
+            </mat-list-item>
+            @for (category of categories; track category.id) {
+            <mat-list-item [class.active]="selectedCategory === category.id" (click)="onCategorySelect(category.id!)">
+                <mat-icon matListItemIcon>{{ getCategoryIcon(category.name || '') }}</mat-icon>
+                <span matListItemTitle>{{ category.name }}</span>
+            </mat-list-item>
+            }
+        </mat-nav-list>
+    </div>
+    }
+
+    <mat-divider></mat-divider>
+
+    <!-- Filters Section -->
+    <div class="sidebar-section">
+        <h3 class="sidebar-section-title">
+            <mat-icon class="section-icon">filter_list</mat-icon>
+            {{ 'GUEST.ROOM_SERVICE.FILTERS' | translate }}
+        </h3>
+        <div class="filter-list">
+            @for (filter of filters; track filter.id) {
+            <button mat-stroked-button [color]="filter.active ? 'primary' : ''" [class.active]="filter.active"
+                (click)="onFilterToggle(filter.id)" class="filter-button">
+                <mat-icon>{{ filter.icon }}</mat-icon>
+                {{ filter.label }}
+            </button>
+            }
+        </div>
+    </div>
+
+</div>

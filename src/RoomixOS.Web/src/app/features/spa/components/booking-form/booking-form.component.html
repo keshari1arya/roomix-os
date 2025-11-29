@@ -1,0 +1,157 @@
+<div class="booking-form-container">
+    <mat-card class="mat-elevation-z1">
+        <mat-card-header>
+            <mat-card-title>
+                <i-tabler name="calendar-plus" class="mr-2"></i-tabler>
+                {{ 'SPA.BOOK_APPOINTMENT' | translate }}
+            </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+                <!-- Treatment Selection -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>{{ 'SPA.SELECT_TREATMENT' | translate }}</mat-label>
+                    <mat-select formControlName="treatmentId" (selectionChange)="onTreatmentSelected($event.value)">
+                        @for (treatment of treatments$ | async; track treatment.id) {
+                        <mat-option [value]="treatment.id">
+                            {{ getTreatmentDisplayName(treatment) }}
+                            @if (treatment.basePrice) {
+                            <span class="text-muted ml-2">
+                                - {{ treatment.basePrice | currency }}
+                            </span>
+                            }
+                        </mat-option>
+                        }
+                    </mat-select>
+                    @if (bookingForm.get('treatmentId')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'SPA.TREATMENT_REQUIRED' | translate }}
+                    </mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- Therapist Selection -->
+                @if (selectedTreatment) {
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>{{ 'SPA.SELECT_THERAPIST' | translate }}</mat-label>
+                    <mat-select formControlName="therapistId" (selectionChange)="onTherapistSelected($event.value)">
+                        <mat-option value="">{{ 'SPA.NO_PREFERENCE' | translate }}</mat-option>
+                        @for (therapist of therapists$ | async; track therapist.id) {
+                        <mat-option [value]="therapist.id">
+                            {{ getTherapistDisplayName(therapist) }}
+                            @if (therapist.isRemote) {
+                            <span class="text-muted ml-2">({{ 'SPA.REMOTE' | translate }})</span>
+                            }
+                        </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                }
+
+                <!-- Date Selection -->
+                @if (selectedTreatment && selectedTherapist) {
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>{{ 'SPA.SELECT_DATE' | translate }}</mat-label>
+                    <input matInput [matDatepicker]="picker" (dateChange)="onDateSelected($event.value)" />
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+                }
+
+                <!-- Time Slot Selection -->
+                @if (selectedDate && availableTimeSlots.length > 0) {
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>{{ 'SPA.SELECT_TIME' | translate }}</mat-label>
+                    <mat-select formControlName="desiredStartUtc" (selectionChange)="onTimeSlotSelected($event.value)">
+                        @for (slot of availableTimeSlots; track slot.startUtc) {
+                        <mat-option [value]="slot.startUtc">
+                            @if (selectedTreatment) {
+                            <span>{{ slot.startUtc | hotelTime }} - {{ getSlotEndTime(slot.startUtc!,
+                                selectedTreatment.durationMinutes || 60) | hotelTime }}</span>
+                            } @else {
+                            <span>{{ slot.startUtc | hotelTime }}</span>
+                            }
+                        </mat-option>
+                        }
+                    </mat-select>
+                    @if (bookingForm.get('desiredStartUtc')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'SPA.TIME_SLOT_REQUIRED' | translate }}
+                    </mat-error>
+                    }
+                </mat-form-field>
+                }
+
+                <!-- Gender Preference -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>{{ 'SPA.GENDER_PREFERENCE' | translate }}</mat-label>
+                    <mat-select formControlName="genderPreference">
+                        <mat-option [value]="0">{{ 'SPA.NO_PREFERENCE' | translate }}</mat-option>
+                        <mat-option [value]="1">{{ 'SPA.MALE' | translate }}</mat-option>
+                        <mat-option [value]="2">{{ 'SPA.FEMALE' | translate }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- Customization Notes -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>{{ 'SPA.CUSTOMIZATION_NOTES' | translate }} ({{ 'COMMON.OPTIONAL' | translate
+                        }})</mat-label>
+                    <textarea matInput formControlName="customizationNotes" rows="3" [maxlength]="200"></textarea>
+                    <mat-hint align="end">
+                        {{ bookingForm.get('customizationNotes')?.value?.length || 0 }} / 200
+                    </mat-hint>
+                </mat-form-field>
+
+                <!-- Action Buttons -->
+                <div class="form-actions">
+                    <button mat-button type="button" (click)="onCancel()">
+                        <i-tabler name="x"></i-tabler>
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                    <button mat-raised-button color="primary" type="submit"
+                        [disabled]="bookingForm.invalid || (loading$ | async)">
+                        @if (loading$ | async) {
+                        <mat-spinner diameter="20" class="mr-2"></mat-spinner>
+                        } @else {
+                        <i-tabler name="check"></i-tabler>
+                        }
+                        {{ 'SPA.BOOK_APPOINTMENT' | translate }}
+                    </button>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</div>
+
+<style scoped>
+    .booking-form-container {
+        padding: 16px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .full-width {
+        width: 100%;
+        margin-bottom: 16px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .mr-2 {
+        margin-right: 8px;
+    }
+
+    .text-muted {
+        color: rgba(0, 0, 0, 0.54);
+    }
+
+    .ml-2 {
+        margin-left: 8px;
+    }
+</style>

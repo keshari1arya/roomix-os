@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>{{ 'GUEST_ADMIN.EXTEND_STAY_DIALOG.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="extendStayForm">
+    <p><strong>{{ 'GUEST_ADMIN.EXTEND_STAY_DIALOG.GUEST' | translate }}:</strong> {{ data.guest.firstName }} {{ data.guest.lastName }}</p>
+    <p><strong>{{ 'GUEST_ADMIN.EXTEND_STAY_DIALOG.CURRENT_CHECKOUT' | translate }}:</strong> {{ data.currentCheckOutDate | date }}</p>
+    
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'GUEST_ADMIN.EXTEND_STAY_DIALOG.NEW_CHECKOUT' | translate }}</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="newCheckOutDate">
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="extendStayForm.invalid">
+    {{ 'GUEST_ADMIN.EXTEND_STAY_DIALOG.EXTEND' | translate }}
+  </button>
+</mat-dialog-actions>
+

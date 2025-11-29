@@ -1,0 +1,25 @@
+<div class="d-flex align-items-center justify-content-center m-b-24">
+  <i-tabler name="circle-check" class="icon-48 text-success"></i-tabler>
+</div>
+
+<h2 mat-dialog-title class="text-center f-w-600 m-b-16">
+  Subscription Purchased Successfully!
+</h2>
+
+<mat-dialog-content class="mat-typography">
+  <p class="text-center f-s-16 m-b-0">
+    You have successfully purchased subscription. Please login again to access all features.
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions class="d-flex justify-content-center m-t-24">
+  <button 
+    mat-flat-button 
+    color="primary" 
+    class="w-100"
+    (click)="onLogout()">
+    <i-tabler name="logout" class="m-r-8"></i-tabler>
+    Logout
+  </button>
+</mat-dialog-actions>
+

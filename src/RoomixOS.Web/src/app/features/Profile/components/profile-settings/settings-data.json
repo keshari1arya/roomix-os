@@ -1,0 +1,196 @@
+{
+  "profileSettings": {
+    "security": {
+      "title": "Security Settings",
+      "icon": "shield-check",
+      "description": "Manage your account security and privacy",
+      "options": [
+        {
+          "id": "change-password",
+          "title": "Change Password",
+          "description": "Update your account password",
+          "icon": "key",
+          "action": "navigate",
+          "navigate": "/auth/change-password",
+          "status": "active",
+          "lastUpdated": "2024-01-15"
+        },
+        {
+          "id": "two-factor",
+          "title": "Two-Factor Authentication",
+          "description": "Add an extra layer of security",
+          "icon": "shield-check",
+          "action": "toggle",
+          "status": "enabled",
+          "lastUpdated": "2024-01-10"
+        },
+        {
+          "id": "login-sessions",
+          "title": "Active Sessions",
+          "description": "Manage your active login sessions",
+          "icon": "device-desktop",
+          "action": "navigate",
+          "navigate": "/profile/sessions",
+          "status": "active",
+          "lastUpdated": "2024-01-20"
+        },
+        {
+          "id": "privacy-settings",
+          "title": "Privacy Settings",
+          "description": "Control your privacy and data sharing",
+          "icon": "eye-off",
+          "action": "navigate",
+          "navigate": "/profile/privacy",
+          "status": "active",
+          "lastUpdated": "2024-01-12"
+        }
+      ]
+    },
+    "account": {
+      "title": "Account Settings",
+      "icon": "user-circle",
+      "description": "Manage your account information and preferences",
+      "options": [
+        {
+          "id": "email-preferences",
+          "title": "Email Preferences",
+          "description": "Configure email notifications",
+          "icon": "mail",
+          "action": "navigate",
+          "navigate": "/profile/email-preferences",
+          "status": "active",
+          "lastUpdated": "2024-01-14"
+        },
+        {
+          "id": "language-region",
+          "title": "Language & Region",
+          "description": "Set your language and timezone",
+          "icon": "world",
+          "action": "navigate",
+          "navigate": "/profile/language",
+          "status": "active",
+          "lastUpdated": "2024-01-16"
+        },
+        {
+          "id": "data-export",
+          "title": "Data Export",
+          "description": "Download your account data",
+          "icon": "download",
+          "action": "navigate",
+          "navigate": "/profile/data-export",
+          "status": "active",
+          "lastUpdated": "2024-01-08"
+        }
+      ]
+    },
+    "notifications": {
+      "title": "Notifications",
+      "icon": "bell",
+      "description": "Control how you receive notifications",
+      "options": [
+        {
+          "id": "email-notifications",
+          "title": "Email Notifications",
+          "description": "Receive notifications via email",
+          "icon": "mail",
+          "action": "toggle",
+          "status": "enabled",
+          "lastUpdated": "2024-01-19"
+        },
+        {
+          "id": "push-notifications",
+          "title": "Push Notifications",
+          "description": "Receive push notifications",
+          "icon": "bell",
+          "action": "toggle",
+          "status": "enabled",
+          "lastUpdated": "2024-01-17"
+        },
+        {
+          "id": "sms-notifications",
+          "title": "SMS Notifications",
+          "description": "Receive notifications via SMS",
+          "icon": "phone",
+          "action": "toggle",
+          "status": "disabled",
+          "lastUpdated": "2024-01-13"
+        },
+        {
+          "id": "notification-frequency",
+          "title": "Notification Frequency",
+          "description": "Set how often you want notifications",
+          "icon": "clock",
+          "action": "navigate",
+          "navigate": "/profile/notification-frequency",
+          "status": "active",
+          "lastUpdated": "2024-01-11"
+        }
+      ]
+    },
+    "appearance": {
+      "title": "Appearance",
+      "icon": "palette",
+      "description": "Customize the look and feel of your interface",
+      "options": [
+        {
+          "id": "theme",
+          "title": "Theme",
+          "description": "Choose between light and dark themes",
+          "icon": "sun",
+          "action": "navigate",
+          "navigate": "/profile/theme",
+          "status": "active",
+          "lastUpdated": "2024-01-20"
+        },
+        {
+          "id": "font-size",
+          "title": "Font Size",
+          "description": "Adjust the text size",
+          "icon": "type",
+          "action": "navigate",
+          "navigate": "/profile/font-size",
+          "status": "active",
+          "lastUpdated": "2024-01-15"
+        },
+        {
+          "id": "sidebar",
+          "title": "Sidebar Preferences",
+          "description": "Customize sidebar behavior",
+          "icon": "layout-sidebar",
+          "action": "navigate",
+          "navigate": "/profile/sidebar",
+          "status": "active",
+          "lastUpdated": "2024-01-12"
+        }
+      ]
+    }
+  },
+  "profileSummary": {
+    "stats": {
+      "accountAge": "2 years",
+      "totalLogins": "1,247",
+      "lastPasswordChange": "30 days ago",
+      "securityScore": 85
+    },
+    "quickActions": [
+      {
+        "title": "Change Password",
+        "icon": "key",
+        "action": "changePassword",
+        "route": "/auth/change-password"
+      },
+      {
+        "title": "Download Data",
+        "icon": "download",
+        "action": "downloadData",
+        "route": "/profile/data-export"
+      },
+      {
+        "title": "Privacy Policy",
+        "icon": "file-text",
+        "action": "privacyPolicy",
+        "route": "/profile/privacy"
+      }
+    ]
+  }
+}

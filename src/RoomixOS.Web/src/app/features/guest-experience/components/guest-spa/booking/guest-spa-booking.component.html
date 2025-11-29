@@ -1,0 +1,75 @@
+<div class="container p-24">
+    <div class="d-flex align-items-center justify-content-between m-b-16">
+        <h4 class="f-s-20 f-w-600 m-0">{{ 'GUEST.SPA.BOOK_TITLE' | translate }}</h4>
+        <button mat-stroked-button (click)="goBack()">
+            <mat-icon class="m-r-4">arrow_back</mat-icon>
+            {{ 'COMMON.BACK' | translate: { default: 'Back' } }}
+        </button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="book()">
+        <div class="row">
+            <div class="col-lg-4">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.SPA.TREATMENT' | translate }}</mat-label>
+                    <mat-select [value]="treatmentId" (selectionChange)="onTreatmentChange($event.value)" required>
+                        @for (t of (treatments$ | async); track t.id) {
+                        <mat-option [value]="t.id">{{ t.name }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+            <div class="col-lg-4">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.SPA.DATE' | translate }}</mat-label>
+                    <input matInput [matDatepicker]="picker" formControlName="date"
+                        (dateChange)="onDateChange($event.value)" [min]="minDate" [max]="maxDate"
+                        [matDatepickerFilter]="stayDateFilter" required />
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+            </div>
+            <div class="col-lg-4">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>{{ 'GUEST.SPA.GENDER_PREF' | translate }}</mat-label>
+                    <mat-select formControlName="genderPreference">
+                        <mat-option [value]="0">{{ 'GUEST.SPA.GENDER.ANY' | translate }}</mat-option>
+                        <mat-option [value]="1">{{ 'GUEST.SPA.GENDER.MALE' | translate }}</mat-option>
+                        <mat-option [value]="2">{{ 'GUEST.SPA.GENDER.FEMALE' | translate }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </div>
+
+        @if (slots$ | async; as slots) {
+        <div class="m-t-16">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.SPA.SELECT_TIME' | translate }}</mat-label>
+                <mat-select [value]="selectedStartUtc" (selectionChange)="selectSlot($event.value)" required>
+                    <mat-option [value]="null" disabled>
+                        {{ 'GUEST.SPA.SELECT_TIME_PLACEHOLDER' | translate: { default: 'Select a time slot' } }}
+                    </mat-option>
+                    @for (s of slots; track s.startUtc) {
+                    <mat-option [value]="s.startUtc">
+                        <div class="d-flex align-items-center justify-content-between w-100 gap-8">
+                            <span>{{ getFormattedTimeRange(s.startUtc) }}</span>
+                            @if (s.availableSlots !== undefined && s.totalCapacity !== undefined && s.totalCapacity > 1) {
+                            <span class="f-s-11" [class.text-muted]="s.availableSlots > 1"
+                                [class.text-warn]="s.availableSlots === 1">
+                                {{ s.availableSlots }}/{{ s.totalCapacity }}
+                            </span>
+                            }
+                        </div>
+                    </mat-option>
+                    }
+                </mat-select>
+                <mat-hint class="f-s-12">{{ 'GUEST.SPA.TIME_SLOT_HINT' | translate: { default: 'Time slots are available in 15-minute intervals' } }}</mat-hint>
+            </mat-form-field>
+        </div>
+        }
+
+        <div class="d-flex justify-content-end m-t-16">
+            <button mat-flat-button color="primary" type="submit" [disabled]="!form.valid || !selectedStartUtc">{{
+                'GUEST.SPA.BOOK' | translate }}</button>
+        </div>
+    </form>
+</div>

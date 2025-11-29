@@ -1,0 +1,126 @@
+<h2 mat-dialog-title>{{ 'GUEST.MAINTENANCE.CREATE_REQUEST' | translate }}</h2>
+
+<mat-dialog-content class="create-request-dialog">
+    <form [formGroup]="requestForm" class="maintenance-form">
+        <!-- Request Type Selection -->
+        <div class="form-section m-b-24">
+            <label class="form-label">{{ 'GUEST.MAINTENANCE.REQUEST_TYPE' | translate }}</label>
+            <div class="d-flex flex-wrap gap-2">
+                <mat-chip *ngFor="let type of requestTypes"
+                    [class.selected]="requestForm.get('requestType')?.value === type.value"
+                    (click)="requestForm.patchValue({ requestType: type.value })">
+                    <mat-icon>{{ type.icon }}</mat-icon>
+                    <span>{{ type.label }}</span>
+                </mat-chip>
+            </div>
+            <mat-error *ngIf="getFormErrors('requestType').length">
+                {{ getFormErrors('requestType')[0] | translate }}
+            </mat-error>
+        </div>
+
+        <!-- Title -->
+        <div class="form-section m-b-24">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.MAINTENANCE.TITLE' | translate }}</mat-label>
+                <input matInput formControlName="title" placeholder="e.g., AC not working, Leaky faucet">
+                <mat-error *ngIf="getFormErrors('title').length">
+                    {{ getFormErrors('title')[0] | translate }}
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- Description -->
+        <div class="form-section m-b-24">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.MAINTENANCE.DESCRIPTION' | translate }}</mat-label>
+                <textarea matInput formControlName="description" rows="4"
+                    placeholder="Please describe the issue in detail..."></textarea>
+                <mat-error *ngIf="getFormErrors('description').length">
+                    {{ getFormErrors('description')[0] | translate }}
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- Priority Selection -->
+        <div class="form-section m-b-24">
+            <label class="form-label">{{ 'GUEST.MAINTENANCE.PRIORITY' | translate }}</label>
+            <div class="d-flex flex-wrap gap-2">
+                <mat-chip
+                    *ngFor="let priority of priorityOptions"
+                    [class.selected]="requestForm.get('priority')?.value === priority.value"
+                    [color]="getPriorityColor(priority.value)"
+                    (click)="requestForm.patchValue({ priority: priority.value })">
+                    {{ priority.label }}
+                </mat-chip>
+            </div>
+        </div>
+
+        <!-- Urgency Selection -->
+        <div class="form-section m-b-24">
+            <label class="form-label">{{ 'GUEST.MAINTENANCE.URGENCY' | translate }}</label>
+            <div class="d-flex flex-wrap gap-2">
+                <mat-chip
+                    *ngFor="let urgency of urgencyOptions"
+                    [class.selected]="requestForm.get('urgency')?.value === urgency.value"
+                    (click)="requestForm.patchValue({ urgency: urgency.value })">
+                    {{ urgency.label }}
+                </mat-chip>
+            </div>
+        </div>
+
+        <!-- Scheduling (Optional) -->
+        <div class="form-section m-b-24">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.MAINTENANCE.SCHEDULED_FOR' | translate }}</mat-label>
+                <input matInput type="datetime-local" formControlName="scheduledForUtc">
+                <mat-hint>{{ 'GUEST.MAINTENANCE.SCHEDULE_LATER' | translate }}</mat-hint>
+            </mat-form-field>
+        </div>
+
+        <!-- Estimated Duration (Optional) -->
+        <div class="form-section m-b-24">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.MAINTENANCE.ESTIMATED_DURATION' | translate }}</mat-label>
+                <input matInput type="number" formControlName="estimatedDurationMinutes" placeholder="Minutes">
+                <mat-hint>{{ 'GUEST.MAINTENANCE.ESTIMATED_DURATION_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="getFormErrors('estimatedDurationMinutes').length">
+                    {{ getFormErrors('estimatedDurationMinutes')[0] | translate }}
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- Notes (Optional) -->
+        <div class="form-section m-b-24">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>{{ 'GUEST.MAINTENANCE.NOTES' | translate }}</mat-label>
+                <textarea matInput formControlName="notes" rows="3"
+                    placeholder="Any additional information or special instructions..."></textarea>
+                <mat-error *ngIf="getFormErrors('notes').length">
+                    {{ getFormErrors('notes')[0] | translate }}
+                </mat-error>
+            </mat-form-field>
+        </div>
+    </form>
+
+    <!-- Loading State -->
+    <div *ngIf="loading$ | async" class="loading-state text-center p-y-24">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p class="m-t-16">{{ 'GUEST.MAINTENANCE.CREATING_REQUEST' | translate }}</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error$ | async as error" class="error-state text-center p-y-24">
+        <mat-icon class="text-error f-s-48">error</mat-icon>
+        <p class="text-error m-t-16">{{ error }}</p>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" *ngIf="!(loading$ | async)">
+    <button mat-button (click)="onCancel()">
+        {{ 'COMMON.CANCEL' | translate }}
+    </button>
+    <button mat-flat-button color="primary" [disabled]="!requestForm.valid" (click)="onSubmit()">
+        {{ 'GUEST.MAINTENANCE.SUBMIT_REQUEST' | translate }}
+    </button>
+</mat-dialog-actions>
+

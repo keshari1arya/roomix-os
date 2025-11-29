@@ -1,0 +1,133 @@
+<div class="rating-dialog-container">
+    <h2 mat-dialog-title>
+        <i-tabler name="star"></i-tabler>
+        {{ 'SPA.RATE_APPOINTMENT' | translate }}
+    </h2>
+
+    <mat-dialog-content>
+        <form [formGroup]="ratingForm">
+            <div class="treatment-info">
+                <p class="treatment-name">{{ getTreatmentName() }}</p>
+                <p class="treatment-date">
+                    {{ data.appointment.startUtc | date: 'short' }}
+                </p>
+            </div>
+
+            <!-- Star Rating -->
+            <div class="rating-section">
+                <label class="rating-label">{{ 'SPA.RATING' | translate }} *</label>
+                <div class="stars-container">
+                    @for (i of [1,2,3,4,5]; track i) {
+                    <button type="button" class="star-button" (click)="onStarClick(i)" (mouseenter)="onStarHover(i)"
+                        (mouseleave)="onStarLeave()" [class.active]="i <= (hoveredRating || selectedRating)">
+                        <i-tabler name="star-filled" class="star-icon"></i-tabler>
+                    </button>
+                    }
+                </div>
+                <input type="hidden" formControlName="rating" />
+                @if (ratingForm.get('rating')?.hasError('required') && ratingForm.get('rating')?.touched) {
+                <mat-error>
+                    {{ 'SPA.RATING_REQUIRED' | translate }}
+                </mat-error>
+                }
+            </div>
+
+            <!-- Review Text -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>{{ 'SPA.REVIEW' | translate }} ({{ 'COMMON.OPTIONAL' | translate }})</mat-label>
+                <textarea matInput formControlName="review" rows="4" [maxlength]="500"></textarea>
+                <mat-hint align="end">
+                    {{ ratingForm.get('review')?.value?.length || 0 }} / 500
+                </mat-hint>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button (click)="onCancel()">
+            {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button mat-raised-button color="primary" (click)="onSubmit()"
+            [disabled]="ratingForm.invalid || selectedRating === 0">
+            <i-tabler name="check"></i-tabler>
+            {{ 'SPA.SUBMIT_RATING' | translate }}
+        </button>
+    </mat-dialog-actions>
+</div>
+
+<style scoped>
+    .rating-dialog-container {
+        min-width: 400px;
+        padding: 8px;
+    }
+
+    .treatment-info {
+        text-align: center;
+        margin-bottom: 24px;
+        padding: 16px;
+        background: #f5f5f5;
+        border-radius: 4px;
+    }
+
+    .treatment-name {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+    }
+
+    .treatment-date {
+        color: rgba(0, 0, 0, 0.54);
+        margin: 0;
+    }
+
+    .rating-section {
+        margin-bottom: 24px;
+    }
+
+    .rating-label {
+        display: block;
+        margin-bottom: 12px;
+        font-weight: 500;
+    }
+
+    .stars-container {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 8px;
+    }
+
+    .star-button {
+        background: none;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .star-button:hover {
+        transform: scale(1.2);
+    }
+
+    .star-button .star-icon {
+        font-size: 32px;
+        color: rgba(0, 0, 0, 0.38);
+        transition: color 0.2s;
+    }
+
+    .star-button.active .star-icon {
+        color: #ffc107;
+    }
+
+    .full-width {
+        width: 100%;
+    }
+
+    .text-warning {
+        color: #ffc107;
+    }
+
+    .text-muted {
+        color: rgba(0, 0, 0, 0.38);
+    }
+</style>

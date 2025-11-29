@@ -1,0 +1,328 @@
+<div class="row" *ngIf="(tenant$ | async) as tenant">
+  <!-- Welcome Card -->
+  <div class="col-lg-6">
+    <mat-card class="cardWithShadow">
+      <mat-card-content>
+        <div class="row justify-content-between">
+          <div class="col-sm-6">
+            <mat-card-title>Welcome {{ tenant?.name || 'Tenant' }}</mat-card-title>
+            <mat-card-subtitle class="m-b-30">
+              Manage your hotel group and services
+            </mat-card-subtitle>
+            <button mat-flat-button color="primary" (click)="onEdit()">
+              Edit
+            </button>
+          </div>
+          <div class="col-sm-5">
+            <img
+              src="assets/images/backgrounds/welcome-bg.png"
+              alt="welcome"
+              width="340"
+              class="welcome-img d-none d-lg-flex"
+            />
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="col-lg-6">
+    <div class="row">
+      <!-- Total Hotels Card -->
+      <div class="col-4">
+        <mat-card class="cardWithShadow bg-primary text-white overflow-hidden">
+          <img
+            src="assets/images/backgrounds/top-warning-shape.png"
+            class="top-img"
+            alt=""
+          />
+          <mat-card-content>
+            <i-tabler name="building" class="icon-30 d-flex"></i-tabler>
+            <div class="m-t-30 p-t-10">
+              <h5 class="f-w-600 f-s-21 m-0">
+                {{ totalHotels$ | async }}
+                <span class="f-s-12 f-w-400 m-l-4" *ngIf="(activeHotels$ | async) as active">
+                  ({{ active }} active)
+                </span>
+              </h5>
+              <span class="f-s-14">Total Hotels</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Total Rooms Card -->
+      <div class="col-4">
+        <mat-card class="cardWithShadow bg-primary text-white overflow-hidden">
+          <img
+            src="assets/images/backgrounds/top-error-shape.png"
+            class="top-img"
+            alt=""
+          />
+          <mat-card-content>
+            <i-tabler name="door" class="icon-30 d-flex"></i-tabler>
+            <div class="m-t-30 p-t-10">
+              <h5 class="f-w-600 f-s-21 m-0">
+                {{ totalRooms$ | async }}
+                <span class="f-s-12 f-w-400 m-l-4" *ngIf="(availableRooms$ | async) as available">
+                  ({{ available }} available)
+                </span>
+              </h5>
+              <span class="f-s-14">Total Rooms</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Services Card -->
+      <div class="col-4">
+        <mat-card class="cardWithShadow bg-primary text-white overflow-hidden">
+          <img
+            src="assets/images/backgrounds/top-info-shape.png"
+            class="top-img"
+            alt=""
+          />
+          <mat-card-content>
+            <i-tabler name="apps" class="icon-30 d-flex"></i-tabler>
+            <div class="m-t-30 p-t-10">
+              <h5 class="f-w-600 f-s-21 m-0">
+                {{ servicesCount$ | async }}
+              </h5>
+              <span class="f-s-14">Active Services</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tenant Information Card -->
+  <div class="col-lg-8">
+    <mat-card class="cardWithShadow">
+      <mat-card-header>
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <mat-card-title>Tenant Overview</mat-card-title>
+          <button mat-icon-button color="inherit" (click)="onSettings()">
+            <mat-icon class="f-s-24 d-flex align-items-center justify-content-center">
+              settings
+            </mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="p-t-30">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="d-flex align-items-center m-t-24 gap-16">
+              <span class="text-primary bg-light-primary rounded-circle icon-46 d-flex align-items-center justify-content-center">
+                <i-tabler name="building-community" class="icon-24 d-flex"></i-tabler>
+              </span>
+              <div>
+                <h5 class="f-w-600 m-t-4 f-s-16">{{ tenant?.name }}</h5>
+                <span class="f-s-14">Tenant Name</span>
+              </div>
+            </div>
+            <div class="d-flex align-items-center m-t-24 gap-16">
+              <span class="text-success bg-light-success rounded-circle icon-46 d-flex align-items-center justify-content-center">
+                <i-tabler name="mail" class="icon-24 d-flex"></i-tabler>
+              </span>
+              <div>
+                <h5 class="f-w-600 m-t-4 f-s-16">{{ tenant?.contactEmail || 'N/A' }}</h5>
+                <span class="f-s-14">Contact Email</span>
+              </div>
+            </div>
+            <div class="d-flex align-items-center m-t-24 gap-16">
+              <span class="text-warning bg-light-warning rounded-circle icon-46 d-flex align-items-center justify-content-center">
+                <i-tabler name="phone" class="icon-24 d-flex"></i-tabler>
+              </span>
+              <div>
+                <h5 class="f-w-600 m-t-4 f-s-16">{{ tenant?.contactPhone || 'N/A' }}</h5>
+                <span class="f-s-14">Contact Phone</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="d-flex align-items-center m-t-24 gap-16">
+              <span class="text-info bg-light-info rounded-circle icon-46 d-flex align-items-center justify-content-center">
+                <i-tabler name="map-pin" class="icon-24 d-flex"></i-tabler>
+              </span>
+              <div>
+                <h5 class="f-w-600 m-t-4 f-s-16">
+                  {{ tenant?.headquartersCity }}, {{ tenant?.headquartersCountry }}
+                </h5>
+                <span class="f-s-14">Location</span>
+              </div>
+            </div>
+            <div class="d-flex align-items-center m-t-24 gap-16">
+              <span class="text-secondary bg-light-secondary rounded-circle icon-46 d-flex align-items-center justify-content-center">
+                <i-tabler name="world" class="icon-24 d-flex"></i-tabler>
+              </span>
+              <div>
+                <h5 class="f-w-600 m-t-4 f-s-16">{{ tenant?.website || 'N/A' }}</h5>
+                <span class="f-s-14">Website</span>
+              </div>
+            </div>
+            <div class="d-flex align-items-center m-t-24 gap-16">
+              <span class="text-error bg-light-error rounded-circle icon-46 d-flex align-items-center justify-content-center">
+                <i-tabler name="chart-line" class="icon-24 d-flex"></i-tabler>
+              </span>
+              <div>
+                <h5 class="f-w-600 m-t-4 f-s-16">{{ tenant?.propertyCount || 0 }}</h5>
+                <span class="f-s-14">Property Count</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button mat-flat-button color="primary" class="m-t-16" (click)="onEdit()">
+          Edit Tenant Details
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Quick Actions Card -->
+  <div class="col-lg-4">
+    <mat-card class="cardWithShadow">
+      <mat-card-header>
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <mat-card-title>Quick Actions</mat-card-title>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="p-t-30">
+        <div class="row g-2">
+          <div class="col-6">
+            <mat-card 
+              class="cardWithShadow bg-light-primary text-center p-12 cursor-pointer d-flex align-items-center justify-content-center"
+              (click)="onManageUsers()"
+              matTooltip="Manage Users"
+            >
+              <mat-card-content class="d-flex align-items-center justify-content-center p-0">
+                <span class="bg-primary rounded-circle icon-40 d-flex align-items-center justify-content-center">
+                  <i-tabler name="users" class="icon-24 d-flex text-white"></i-tabler>
+                </span>
+              </mat-card-content>
+            </mat-card>
+          </div>
+          
+          <div class="col-6">
+            <mat-card 
+              class="cardWithShadow bg-light-success text-center p-12 cursor-pointer d-flex align-items-center justify-content-center"
+              (click)="onSettings()"
+              matTooltip="Settings"
+            >
+              <mat-card-content class="d-flex align-items-center justify-content-center p-0">
+                <span class="bg-success rounded-circle icon-40 d-flex align-items-center justify-content-center">
+                  <i-tabler name="settings" class="icon-24 d-flex text-white"></i-tabler>
+                </span>
+              </mat-card-content>
+            </mat-card>
+          </div>
+          
+          <div class="col-6">
+            <mat-card 
+              class="cardWithShadow bg-light-warning text-center p-12 cursor-pointer d-flex align-items-center justify-content-center"
+              (click)="onAnalytics()"
+              matTooltip="Analytics"
+            >
+              <mat-card-content class="d-flex align-items-center justify-content-center p-0">
+                <span class="bg-warning rounded-circle icon-40 d-flex align-items-center justify-content-center">
+                  <i-tabler name="chart-bar" class="icon-24 d-flex text-white"></i-tabler>
+                </span>
+              </mat-card-content>
+            </mat-card>
+          </div>
+          
+          <div class="col-6">
+            <mat-card 
+              class="cardWithShadow bg-light-secondary text-center p-12 cursor-pointer d-flex align-items-center justify-content-center"
+              (click)="onBackToDashboard()"
+              matTooltip="Back to Dashboard"
+            >
+              <mat-card-content class="d-flex align-items-center justify-content-center p-0">
+                <span class="bg-secondary rounded-circle icon-40 d-flex align-items-center justify-content-center">
+                  <i-tabler name="dashboard" class="icon-24 d-flex text-white"></i-tabler>
+                </span>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Room Status Summary -->
+  <div class="col-lg-6">
+    <mat-card class="cardWithShadow">
+      <mat-card-header>
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <mat-card-title>Room Status</mat-card-title>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="p-t-30">
+        <div class="row">
+          <div class="col-6">
+            <div class="text-center p-16">
+              <h3 class="f-w-600 text-success m-0">{{ availableRooms$ | async }}</h3>
+              <span class="f-s-14">Available</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="text-center p-16">
+              <h3 class="f-w-600 text-warning m-0">{{ occupiedRooms$ | async }}</h3>
+              <span class="f-s-14">Occupied</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Tenant Status Card -->
+  <div class="col-lg-6">
+    <mat-card class="cardWithShadow">
+      <mat-card-header>
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <mat-card-title>Tenant Status</mat-card-title>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="p-t-30">
+        <div class="d-flex align-items-center gap-16">
+          <span
+            [class]="tenant?.isActive ? 'text-success bg-light-success' : 'text-error bg-light-error'"
+            class="rounded-circle icon-46 d-flex align-items-center justify-content-center"
+          >
+            <i-tabler [name]="tenant?.isActive ? 'check' : 'x'" class="icon-24 d-flex"></i-tabler>
+          </span>
+          <div>
+            <h5 class="f-w-600 m-t-4 f-s-16">
+              {{ tenant?.isActive ? 'Active' : 'Inactive' }}
+            </h5>
+            <span class="f-s-14">Status</span>
+          </div>
+        </div>
+        <div class="m-t-24">
+          <div class="d-flex justify-content-between align-items-center m-b-8">
+            <span class="f-s-14">Onboarding Progress</span>
+            <span class="f-s-14 f-w-600">{{ tenant?.onboardingProgress || 0 }}%</span>
+          </div>
+          <mat-progress-bar
+            mode="determinate"
+            [value]="tenant?.onboardingProgress || 0"
+            color="primary"
+          ></mat-progress-bar>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="isLoading$ | async" class="text-center p-30">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p class="m-t-16">Loading tenant details...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="(error$ | async) as error" class="alert alert-danger m-16">
+  <strong>Error:</strong> {{ error }}
+</div>
